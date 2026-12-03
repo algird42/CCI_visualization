@@ -118,3 +118,67 @@ def load_gse162183() -> ad.AnnData:
 
 def _safe(s: str) -> str:
     return "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in s)
+
+
+# ---------------------------------------------------------------- Castillo 2023 Visium (psoriasis, PsA, healthy)
+_CASTILLO_COND = {"Healthy skin": "healthy", "Non-Lesional": "nonlesional", "Lesional": "lesional"}
+
+
+def load_castillo() -> ad.AnnData:
+    """All 30 Visium sections (7 healthy, 23 psoriasis / psoriatic arthritis) from the batch-corrected object.
+
+    Spots hold several cells, so ``celltype`` stays Unassigned; per-spot type fractions come from
+    deconvolution later. ``obsm['spatial']`` is in micrometres (spot pitch scaled to 100 um)."""
+    f = PROCESSED / "castillo.h5ad"
+    if f.exists():
+        return ad.read_h5ad(f)
+    import scipy.io
+    from scipy.spatial import cKDTree
+
+    d = PROCESSED / "castillo" / "psoriasis"  # written by scripts/export_castillo_seurat.R
+    X = scipy.io.mmread(d / "counts.mtx").T.tocsr().astype(np.float32)
+    genes = (d / "genes.tsv").read_text().split("\n")[: X.shape[1]]
+    cells = (d / "barcodes.tsv").read_text().split("\n")[: X.shape[0]]
+    meta = pd.read_csv(d / "meta.csv", index_col=0).reindex(cells)
+    co = pd.read_csv(d / "coords.csv").drop_duplicates("cell").set_index("cell").reindex(cells)
+    xy = co[["col", "row"]].to_numpy(np.float64)
+    um = np.full_like(xy, np.nan)
+    for img, ix in co.groupby("image_index").indices.items():
+        pts = xy[ix]
+        dist, _ = cKDTree(pts).query(pts, k=2)
+        pitch = np.median(dist[:, 1])  # neighbouring Visium spots are 100 um apart
+        um[ix] = pts * (100.0 / pitch)
+    a = ad.AnnData(X=X, obs=meta, var=pd.DataFrame(index=genes))
+    a.obsm["spatial"] = um.astype(np.float32)
+    o = a.obs
+    o["sample_id"] = o["sample.id"].astype(str)
+    o["donor_id"] = o["sample_id"].str.replace(r"_(R\d|S\d)$", "", regex=True).str.replace(r"_S\d$", "", regex=True)
+    o["donor_id"] = o["donor_id"].str.replace("_NON_LES", "").str.replace("_LES", "")
+    o["condition"] = o["DISEASE_STATUS"].map(_CASTILLO_COND).fillna("other")
+    o["disease"] = np.where(o["SPECIFIC_STATUS"].str.contains("PSA"), "psoriatic_arthritis",
+                            np.where(o["SPECIFIC_STATUS"].str.contains("PSO"), "psoriasis", "healthy"))
+    o["region"] = o["Spatial.regions"].astype(str)
+    a = _finish(a, "castillo_visium")
+    a.write_h5ad(f, compression="gzip")
+    return a
+
+
+# ---------------------------------------------------------------- Haniffa scRNA atlas (balanced subset)
+_SCRNA_COND = {"Nonlesional": "nonlesional", "Lesional": "lesional", "PostRx": "treated"}
+
+
+def load_haniffa_scrna(sample_ids: list[str] | None = None) -> ad.AnnData:
+    """Balanced scRNA subset (<=100 cells per sample and lvl5 type). Healthy donors -> condition 'healthy'."""
+    d = PROCESSED / "haniffa_scrna"
+    idx = pd.read_csv(d / "index.tsv", sep="\t")
+    if sample_ids is not None:
+        idx = idx[idx.sample_id.isin(sample_ids)]
+    a = ad.concat([ad.read_h5ad(d / f) for f in idx.file], join="outer", merge="same")
+    o = a.obs
+    o["donor_id"] = o["sample_id"].astype(str)
+    o["disease"] = o["Patient_status"].astype(str).map({"AD": "AD", "Psoriasis": "psoriasis", "Healthy": "healthy"})
+    o["condition"] = o["Site_status_simple"].astype(str).map(_SCRNA_COND).fillna("other")
+    o.loc[o["disease"] == "healthy", "condition"] = "healthy"
+    o["celltype_fine"] = o["lvl5_annotation"].astype(str)
+    o["celltype"] = map_haniffa(o["lvl5_annotation"])
+    return _finish(a, "haniffa_scrna")
