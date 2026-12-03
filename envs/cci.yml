@@ -30,3 +30,5 @@ dependencies:
       - decoupler
       - commot
       - cellxgene-census
+      - cell2location
+      - pyro-ppl==1.9.1   # cell2location 0.1.5 breaks with pyro 1.9.2
