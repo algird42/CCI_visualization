@@ -48,6 +48,21 @@ def _finish(a: ad.AnnData, dataset: str) -> ad.AnnData:
     return a
 
 
+def _apply_labels(a: ad.AnnData, name: str) -> ad.AnnData:
+    """Fill celltype from label transfer (scripts/transfer_labels.py) where the source has no labels."""
+    f = PROCESSED / "labels" / f"{name}.tsv"
+    if not f.exists():
+        return a
+    lab = pd.read_csv(f, sep="\t", index_col=0).reindex(a.obs_names.astype(str))
+    miss = a.obs["celltype"].astype(str).eq(UNASSIGNED).to_numpy() & lab["celltype"].notna().to_numpy()
+    ct = a.obs["celltype"].astype(str).to_numpy(dtype=object)
+    ct[miss] = lab["celltype"].to_numpy()[miss]
+    a.obs["celltype"] = pd.Categorical(ct, categories=VOCAB + [UNASSIGNED])
+    a.obs["celltype_source"] = np.where(miss, "label_transfer", "original")
+    a.obs["celltype_prob"] = lab["prob"].to_numpy()
+    return a
+
+
 # ---------------------------------------------------------------- Haniffa Xenium 5k (per section)
 def haniffa_xenium_index() -> pd.DataFrame:
     """One row per Xenium section with condition, disease and cell count."""
@@ -67,7 +82,7 @@ def load_haniffa_xenium(sample_id: str) -> ad.AnnData:
     o["celltype_fine"] = o["lvl5_annotation"].astype(str)
     o["celltype"] = map_haniffa(o["lvl5_annotation"], o["niche19"])
     a.obsm["spatial"] = np.asarray(a.obsm["spatial"], dtype=np.float32)
-    return _finish(a, "haniffa_xenium")
+    return _apply_labels(_finish(a, "haniffa_xenium"), f"haniffa_xenium_{sample_id}")
 
 
 # ---------------------------------------------------------------- 10x Xenium human skin preview
@@ -87,14 +102,14 @@ def load_10x_xenium() -> ad.AnnData:
     a.obs["condition"] = "other"
     a.obs["disease"] = "melanoma"
     a.X = sp.csr_matrix(a.X, dtype=np.float32)
-    return _finish(a, "10x_xenium_skin")
+    return _apply_labels(_finish(a, "10x_xenium_skin"), "10x_xenium")
 
 
 # ---------------------------------------------------------------- GSE162183 psoriasis scRNA (3 + 3)
 def load_gse162183() -> ad.AnnData:
     f = PROCESSED / "gse162183.h5ad"
     if f.exists():
-        return ad.read_h5ad(f)
+        return _apply_labels(ad.read_h5ad(f), "gse162183")
     src = RAW / "GSE162183_psoriasis_scrna" / "GSE162183_Raw_gene_counts_matrix.tab.gz"
     chunks = []
     reader = pd.read_csv(src, sep="\t", index_col=0, chunksize=2000, dtype={0: str})
@@ -182,3 +197,50 @@ def load_haniffa_scrna(sample_ids: list[str] | None = None) -> ad.AnnData:
     o["celltype_fine"] = o["lvl5_annotation"].astype(str)
     o["celltype"] = map_haniffa(o["lvl5_annotation"])
     return _finish(a, "haniffa_scrna")
+
+
+def haniffa_scrna_reference(per_type: int = 3000, seed: int = 0) -> ad.AnnData:
+    """Small balanced reference (<= per_type cells per shared type) read lazily, for label transfer.
+    The full balanced subset is ~1e9 non-zeros and does not fit in 15 GB RAM with its counts layer."""
+    d = PROCESSED / "haniffa_scrna"
+    idx = pd.read_csv(d / "index.tsv", sep="\t")
+    obs = []
+    for f in idx.file:
+        b = ad.read_h5ad(d / f, backed="r")
+        o = b.obs[["lvl5_annotation"]].copy()
+        o["file"] = f
+        o["row"] = np.arange(b.n_obs)
+        obs.append(o)
+        b.file.close()
+    obs = pd.concat(obs)
+    obs["celltype"] = np.asarray(map_haniffa(obs["lvl5_annotation"]))
+    rng = np.random.default_rng(seed)
+    pick = np.concatenate([rng.choice(ix, min(per_type, len(ix)), replace=False)
+                           for ix in obs.groupby("celltype").indices.values()])
+    sel = obs.iloc[np.sort(pick)]
+    # Read only X rows straight from HDF5 (CSR): AnnData backed slicing keeps per-file copies of var,
+    # layers etc. and grew to >8 GB for 286 files, which froze the laptop once.
+    import h5py
+
+    mats, obs_parts, var_names = [], [], None
+    for f, g in sel.groupby("file"):
+        rows = np.sort(g["row"].to_numpy())
+        with h5py.File(d / f, "r") as h:
+            x = h["X"]
+            indptr = x["indptr"][:]
+            data, indices = x["data"], x["indices"]
+            pieces_d, pieces_i, ptr = [], [], [0]
+            for r in rows:
+                s, e = indptr[r], indptr[r + 1]
+                pieces_d.append(data[s:e]); pieces_i.append(indices[s:e]); ptr.append(ptr[-1] + e - s)
+            n_genes = int(x.attrs["shape"][1])
+            mats.append(sp.csr_matrix((np.concatenate(pieces_d).astype(np.float32),
+                                       np.concatenate(pieces_i), np.array(ptr)), shape=(len(rows), n_genes)))
+            if var_names is None:
+                var_names = ad.io.read_elem(h["var"]).index.astype(str)
+        obs_parts.append(g.set_index(g["file"].str.replace(".h5ad", "", regex=False) + ":" + g["row"].astype(str))
+                         .loc[:, ["lvl5_annotation"]].iloc[np.argsort(g["row"].to_numpy(), kind="stable")])
+    a = ad.AnnData(X=sp.vstack(mats, format="csr"), obs=pd.concat(obs_parts), var=pd.DataFrame(index=var_names))
+    a.obs["celltype_fine"] = a.obs["lvl5_annotation"].astype(str)
+    a.obs["celltype"] = map_haniffa(a.obs["lvl5_annotation"])
+    return a

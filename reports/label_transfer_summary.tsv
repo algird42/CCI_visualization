@@ -1,0 +1,5 @@
+query	cells	shared_genes	ref_heldout_acc	unassigned_frac	KC_suprabasal	Fibroblast	Pericyte_SMC	Endothelial	KC_basal	KC_appendage	T_cell	Mono_Mac	Mast_cell	DC	Melanocyte	Schwann_neural	ILC_NK	Other	LC	B_plasma
+gse162183	24234	19159	0.95	0.005	0.205	0.161	0.158	0.144	0.127	0.06	0.053	0.024	0.023	0.018	0.008	0.004	0.004	0.002	0.002	0.0
+10x_xenium	106980	281	0.921	0.046	0.135	0.024	0.018	0.008	0.041	0.036	0.033	0.044	0.001	0.028	0.204	0.36	0.001	0.008	0.011	0.001
+haniffa_xenium_Healthy1	29833	4993	0.944	0.01	0.274	0.187	0.062	0.069	0.158	0.083	0.038	0.034	0.014	0.024	0.011	0.021	0.004	0.002	0.01	0.001
+haniffa_xenium_Healthy2	29482	4993	0.944	0.01	0.304	0.168	0.053	0.061	0.171	0.084	0.04	0.029	0.012	0.024	0.013	0.018	0.003	0.002	0.01	0.001

@@ -22,7 +22,7 @@
 15 типов + `Unassigned`, см. `src/cci/celltypes.py`, маппинг Haniffa в `docs/celltype_mapping_haniffa.tsv`:
 KC_basal, KC_suprabasal, KC_appendage, Melanocyte, Fibroblast, Endothelial, Pericyte_SMC, Schwann_neural, T_cell, ILC_NK, B_plasma, DC, LC, Mono_Mac, Mast_cell, Other.
 
-Метки есть только у Haniffa. Для GSE162183, 10x-превью и здоровых срезов Haniffa (`beacon_ffpe`) типы будут перенесены с атласа Haniffa scRNA. Для спотов Visium доли типов дадут деконволюция (cell2location) по тому же атласу.
+Метки есть только у Haniffa. Для GSE162183, 10x-превью и двух здоровых срезов Haniffa (`beacon_ffpe`) типы перенесены с атласа Haniffa scRNA логистической регрессией (`scripts/transfer_labels.py`, итоги в `reports/label_transfer_summary.tsv`). Точность на отложенных клетках атласа 0.92–0.95; доля «Unassigned» (вероятность < 0.5) 0.5–4.6 %. Загрузчики подставляют эти метки сами (`obs['celltype_source'] = 'label_transfer'`). В 10x-срезе меланомы 36 % клеток попали в Schwann_neural и 20 % в Melanocyte: это опухолевые клетки нейрогребневого происхождения, а не настоящие шванновские клетки. Для Visium доли типов даст деконволюция (cell2location) по тому же атласу.
 
 ## Панели генов и лиганд-рецепторные пары
 
