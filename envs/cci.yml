@@ -1,0 +1,32 @@
+name: cci
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - scipy
+  - scanpy
+  - anndata
+  - squidpy
+  - leidenalg
+  - python-igraph
+  - h5py
+  - zarr>=3
+  - pyarrow
+  - matplotlib
+  - seaborn
+  - jupyterlab
+  - ipykernel
+  - requests
+  - tqdm
+  - pip:
+      - spatialdata
+      - spatialdata-io
+      - spatialdata-plot
+      - liana
+      - decoupler
+      - commot
+      - cellxgene-census

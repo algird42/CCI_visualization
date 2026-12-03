@@ -1,0 +1,19 @@
+# данные: качаются заново скриптом scripts/fetch_all.sh
+data/raw/
+data/processed/
+*.part
+*.h5ad
+*.zarr/
+*.RDS
+*.rds
+*.zip
+*.tar
+*.tar.gz
+*.ome.tif
+# логи и служебное
+logs/
+*.lock
+__pycache__/
+.ipynb_checkpoints/
+.env
+.DS_Store
