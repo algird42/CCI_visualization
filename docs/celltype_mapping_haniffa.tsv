@@ -1,0 +1,109 @@
+fine_label	celltype
+ASIC2+_Mechanoreceptor	Schwann_neural
+Adipocyte	Other
+Bcell	B_plasma
+Cartilage	Other
+Eosinophil	Other
+F1: Superficial	Fibroblast
+F2/3: Perivascular	Fibroblast
+F2: Universal	Fibroblast
+F3: FRC-like	Fibroblast
+F4: DP_HHIP+	Fibroblast
+F4: DS_DPEP1+	Fibroblast
+F4: TNN+COCH+	Fibroblast
+F5: NGFR+	Fibroblast
+F5: RAMP1+	Fibroblast
+F6: Inflammatory myofibroblast	Fibroblast
+ILC1	ILC_NK
+ILC1_NCR2+P2RX7+	ILC_NK
+ILC2	ILC_NK
+ILC3	ILC_NK
+ILC3_CCL1+PTGDS+	ILC_NK
+ILC_Prolif	ILC_NK
+KC	KC_suprabasal
+KC1	KC_basal
+KC1-2_cycling	KC_basal
+KC2	KC_suprabasal
+KC2/3_cycling	KC_suprabasal
+KC3	KC_suprabasal
+KC4	KC_suprabasal
+KC5	KC_suprabasal
+KC_HF: HFSC	KC_appendage
+KC_HF: HS	KC_appendage
+KC_HF: IRS0	KC_appendage
+KC_HF: IRS1	KC_appendage
+KC_HF: IRS_Cuticle	KC_appendage
+KC_HF: Matrix	KC_appendage
+KC_HF: ORS0	KC_appendage
+KC_HF: ORS1	KC_appendage
+KC_HF: ORS2	KC_appendage
+KC_HF: ORS_junction	KC_appendage
+KC_HF: SPON2+	KC_appendage
+KC_Sebocyte_DuctInner	KC_appendage
+KC_Sebocyte_DuctInner_Junction	KC_appendage
+KC_Sebocyte_DuctOuter	KC_appendage
+KC_Sebocyte_GlandBasal	KC_appendage
+KC_Sebocyte_GlandInner	KC_appendage
+KCinflamm_basal	KC_basal
+KCinflamm_int/late	KC_suprabasal
+LC	LC
+LE	Endothelial
+Mac1	Mono_Mac
+Mac2	Mono_Mac
+Mac2_CCL14hi	Mono_Mac
+Mac_CX3CR1+	Mono_Mac
+Mac_TREM2+LPL+	Mono_Mac
+Mast cell	Mast_cell
+Melanocyte	Melanocyte
+Merkel cell	Other
+MigDC (cDC1)	DC
+MigDC (cDC2)	DC
+MoDC	DC
+Monocyte	Mono_Mac
+NK	ILC_NK
+Neutrophil	Other
+Pericyte1	Pericyte_SMC
+Pericyte2_VSMC	Pericyte_SMC
+Plasma cell	B_plasma
+Satellite cell	Other
+Skeletal muscle	Other
+Smooth muscle	Pericyte_SMC
+Sweat gland	KC_appendage
+Sweat gland Myoepithelial	KC_appendage
+Sweat gland channel inner	KC_appendage
+Sweat gland channel outer	KC_appendage
+T	T_cell
+TR1	T_cell
+TRM_IL13+	T_cell
+TRM_IL17+	T_cell
+T_Prolif	T_cell
+T_γδ	T_cell
+Tc0	T_cell
+Tc1	T_cell
+Tc2	T_cell
+Tc3_IFNGhi	T_cell
+Tc_Prolif	T_cell
+Th	T_cell
+Th/TRM prolif	T_cell
+Th_PPARGhi	T_cell
+Tnaive	T_cell
+Tnaive_CD8	T_cell
+TransitionalDC	DC
+Treg	T_cell
+Treg/Tnaive_prolif	T_cell
+Treg_LRRC32+	T_cell
+VE1_Art	Endothelial
+VE2	Endothelial
+VE3_Ven	Endothelial
+VE3_Ven_APLN+	Endothelial
+VE4_Cap	Endothelial
+beacon_ffpe	Unassigned
+cDC	DC
+cDC1	DC
+cDC2	DC
+cDC2: EREG+CCR7+	DC
+cDC2: MMP12hi	DC
+cDC2_cycling	DC
+mSchwann	Schwann_neural
+nmSchwann	Schwann_neural
+pDC	DC
