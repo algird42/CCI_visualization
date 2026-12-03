@@ -1,0 +1,111 @@
+sample_id	donor_id	site_status	condition	disease	n_cells	frac_unassigned
+3D_BK22_Lesional_baseline-A1	nan	3D_Lesional_baseline	lesional	AD	23013	0.0
+3D_BK22_Lesional_baseline-A2	nan	3D_Lesional_baseline	lesional	AD	19147	0.0
+3D_BK22_Lesional_baseline-B1	nan	3D_Lesional_baseline	lesional	AD	20444	0.0
+3D_BK22_Lesional_baseline-B2	nan	3D_Lesional_baseline	lesional	AD	24315	0.0
+3D_BK22_Lesional_baseline-C2	nan	3D_Lesional_baseline	lesional	AD	22069	0.0
+3D_BK22_Lesional_baseline-D1	nan	3D_Lesional_baseline	lesional	AD	23777	0.0
+3D_BK22_Lesional_baseline-D2	nan	3D_Lesional_baseline	lesional	AD	20714	0.0
+3D_BK25_week12-A1	nan	3D_Week12	treated	AD	14728	0.0
+3D_BK25_week12-A2	nan	3D_Week12	treated	AD	20084	0.0
+3D_BK25_week12-B1	nan	3D_Week12	treated	AD	16608	0.0
+3D_BK25_week12-B2	nan	3D_Week12	treated	AD	17723	0.0
+3D_BK25_week12-C1	nan	3D_Week12	treated	AD	16095	0.0
+3D_BK25_week12-C2	nan	3D_Week12	treated	AD	19688	0.0
+3D_BK25_week12-D1orE1a	nan	3D_Week12	treated	AD	16887	0.0
+3D_BK25_week12-D1orE1b	nan	3D_Week12	treated	AD	17173	0.0
+3D_BK25_week12-D2	nan	3D_Week12	treated	AD	41325	0.0
+BK18_Lesional Baseline	BK18	Lesional	lesional	AD	17731	0.0
+BK18_Non-lesional Baseline	BK18	Non-lesional	nonlesional	AD	7620	0.0
+BK18_Week 12	BK18	Week 12	treated	AD	15091	0.0
+BK20_Lesional Baseline	BK20	Lesional	lesional	AD	2290	0.0
+BK20_Non-lesional Baseline	BK20	Non-lesional	nonlesional	AD	6870	0.0
+BK20_Week 12	BK20	Week 12	treated	AD	14893	0.0
+BK21_Lesional Baseline	BK21	Lesional	lesional	AD	15508	0.0
+BK21_Non-lesional Baseline	BK21	Non-lesional	nonlesional	AD	6127	0.0
+BK21_Week 12	BK21	Week 12	treated	AD	8978	0.0
+BK22_Lesional Baseline	BK22	Lesional	lesional	AD	21567	0.0
+BK22_Non-lesional Baseline	BK22	Non-lesional	nonlesional	AD	9152	0.0
+BK22_Week 12	BK22	Week 12	treated	AD	9649	0.0
+BK23_Lesional Baseline	BK23	Lesional	lesional	AD	24433	0.0
+BK23_Non-lesional Baseline	BK23	Non-lesional	nonlesional	AD	17684	0.0
+BK23_Week 12	BK23	Week 12	treated	AD	11247	0.0
+BK24_Lesional Baseline	BK24	Lesional	lesional	AD	12954	0.0
+BK24_Non-lesional Baseline	BK24	Non-lesional	nonlesional	AD	12069	0.0
+BK24_Week 12	BK24	Week 12	treated	AD	11265	0.0
+BK25_Lesional Baseline	BK25	Lesional	lesional	AD	11638	0.0
+BK25_Non-lesional Baseline	BK25	Non-lesional	nonlesional	AD	13511	0.0
+BK25_Week 12	BK25	Week 12	treated	AD	13999	0.0
+BK27_Lesional Baseline	BK27	Lesional	lesional	AD	7907	0.0
+BK27_Non-lesional Baseline	BK27	Non-lesional	nonlesional	AD	8579	0.0
+BK27_Week 12	BK27	Week 12	treated	AD	13422	0.0
+BK30_Day 14	BK30	Day 14_HF	other	AD	30438	0.0
+BK30_Lesional Baseline	BK30	Lesional	lesional	AD	13456	0.0
+BK30_Non-lesional Baseline	BK30	Non-lesional	nonlesional	AD	16910	0.0
+BK30_Week 12	BK30	Week 12	treated	AD	18678	0.0
+BK39_Lesional Baseline	BK39	Lesional	lesional	AD	16503	0.0
+BK39_Non-lesional Baseline	BK39	Non-lesional	nonlesional	AD	16377	0.0
+BK39_Week 12	BK39	Week 12	treated	AD	32058	0.0
+BK43_Never Lesional	BK43	Remission_longterm (never)	other	AD	12110	0.0
+BK43_Past Lesional	BK43	Remission_longterm (past)	other	AD	6883	0.0
+BK46_Never Lesional	BK46	Remission_longterm (never)	other	AD	18754	0.0
+BK46_Past Lesional	BK46	Remission_longterm (past)	other	AD	18353	0.0
+BK49_Never Lesional	BK49	Remission_longterm (never)	other	AD	13472	0.0
+BK49_Past Lesional	BK49	Remission_longterm (past)	other	AD	27387	0.0
+BK49_Past Lesional wk8 relaspe	BK49	No disease signs (at time of relapse)	other	AD	12682	0.0
+BK49_wk8 Relapse	BK49	Relapse	lesional	AD	11403	0.0
+BK50_Never Lesional	BK50	Remission_longterm (never)	other	AD	14673	0.0
+BK50_Past Lesional	BK50	Remission_longterm (past)	other	AD	9800	0.0
+BK51_Never Lesional	BK51	Remission_longterm (never)	other	AD	15454	0.0
+BK51_Past Lesional	BK51	Remission_longterm (past)	other	AD	12627	0.0
+BK51_Past Lesional wk8 relaspe	BK51	No disease signs (at time of relapse)	other	AD	10690	0.0
+BK51_wk8 Relapse	BK51	Relapse	lesional	AD	14433	0.0
+Baseline_never_CE3-SKI-28-FO-2-S22-C1	CE3	Non-lesional	nonlesional	psoriasis	14745	0.0
+Baseline_never_CE3-SKI-28-FO-2-S22_replicate	nan	Psoriasis_replicate_non-lesional	nonlesional	psoriasis	14257	0.0
+Baseline_never_CE4-SKI-21-FO-1-S22-C2	CE4	Non-lesional	nonlesional	psoriasis	9319	0.0
+Baseline_never_CE4-SKI-21-FO-1-S22_replicate	nan	Psoriasis_replicate_non-lesional	nonlesional	psoriasis	9119	0.0
+Baseline_never_CE5-SKI-27-FO-2-S22-C1	CE5	Non-lesional	nonlesional	psoriasis	11041	0.0
+Baseline_never_CE5-SKI-27-FO-2-S22_replicate	nan	Psoriasis_replicate_non-lesional	nonlesional	psoriasis	10700	0.0
+Baseline_resolved_CE3-SKI-28-FO-1-S22-B1	CE3	Non-lesional	nonlesional	psoriasis	6193	0.0
+Baseline_resolved_CE3-SKI-28-FO-1-S22_replicate	nan	Psoriasis_replicate_non-lesional	nonlesional	psoriasis	6214	0.0
+Baseline_resolved_CE4-SKI-27-FO-1-S22-B2	CE4	Non-lesional	nonlesional	psoriasis	5642	0.0
+Baseline_resolved_CE4-SKI-27-FO-1-S22_replicate	nan	Psoriasis_replicate_non-lesional	nonlesional	psoriasis	5477	0.0
+Baseline_resolved_CE5-SKI-27-FO-1-S22-B1	CE5	Non-lesional	nonlesional	psoriasis	15680	0.0
+Baseline_resolved_CE5-SKI-27-FO-1-S22_replicate	nan	Psoriasis_replicate_non-lesional	nonlesional	psoriasis	15256	0.0
+Baseline_resolved_CE6-SKI-20-FO-1-S22-C2	CE6	Non-lesional	nonlesional	psoriasis	6046	0.0
+Baseline_resolved_CE6-SKI-20-FO-1-S22_replicate	nan	Psoriasis_replicate_non-lesional	nonlesional	psoriasis	5853	0.0
+Baseline_resolved_CE6-SKI-28-FO-1-S22-B2	CE6	Non-lesional	nonlesional	psoriasis	9387	0.0
+Baseline_resolved_CE6-SKI-28-FO-4-S22_replicate	nan	Psoriasis_replicate_non-lesional	nonlesional	psoriasis	9172	0.0
+Healthy1	nan	Healthy	healthy	healthy	29833	1.0
+Healthy2	nan	Healthy	healthy	healthy	29482	1.0
+Lesional_Baseline_resolved_CE3-SKI-24-FO-1-S22_replicate	nan	Psoriasis_replicate_Lesional	lesional	psoriasis	21443	0.0
+Lesional_CE3-SKI-24-FO-1-S22-A1	CE3	Lesional	lesional	psoriasis	22124	0.0
+Lesional_CE4-SKI-27-FO-4-S22-A2	CE4	Lesional	lesional	psoriasis	20471	0.0
+Lesional_CE4-SKI-27-FO-4-S22_replicate	nan	Psoriasis_replicate_Lesional	lesional	psoriasis	20573	0.0
+Lesional_CE5-SKI-28-FO-1-S22-A1	CE5	Lesional	lesional	psoriasis	11082	0.0
+Lesional_CE5-SKI-28-FO-1-S22_replicate	nan	Psoriasis_replicate_Lesional	lesional	psoriasis	10902	0.0
+Lesional_CE6-SKI-28-FO-4-S22-A1	CE6	Lesional	lesional	psoriasis	8121	0.0
+Lesional_CE6-SKI-28-FO-4-S22_replicate	nan	Psoriasis_replicate_Lesional	lesional	psoriasis	7729	0.0
+Week 8 (resolved)_CE3-SKI-28-FO-4-S22-E1_a	CE3	Week 8 Psoriasis	treated	psoriasis	12801	0.0
+Week 8 (resolved)_CE3-SKI-28-FO-4-S22-E1_b	CE3	Week 8 Psoriasis	treated	psoriasis	9924	0.0
+Week 8 (resolved)_CE3-SKI-28-FO-4-S22_replicate	nan	Psoriasis_replicate_PostRx	treated	psoriasis	12504	0.0
+Week 8 (resolved)_CE4-SKI-27-FO-3-S22-E2_a	CE4	Week 8 Psoriasis	treated	psoriasis	11135	0.0
+Week 8 (resolved)_CE4-SKI-27-FO-3-S22-E2_b	CE4	Week 8 Psoriasis	treated	psoriasis	11694	0.0
+Week 8 (resolved)_CE4-SKI-27-FO-3-S22_replicate	nan	Psoriasis_replicate_PostRx	treated	psoriasis	10820	0.0
+Week 8 (resolved)_CE5-SKI-27-FO-4-S22-E1	CE5	Week 8 Psoriasis	treated	psoriasis	18088	0.0
+Week 8 (resolved)_CE5-SKI-27-FO-4-S22_replicate	nan	Psoriasis_replicate_PostRx	treated	psoriasis	17704	0.0
+Week 8 (resolved)_CE6-SKI-28-FO-3-S22-E2	CE6	Week 8 Psoriasis	treated	psoriasis	8452	0.0
+Week 8 (resolved)_CE6-SKI-28-FO-3-S22_replicate	nan	Psoriasis_replicate_PostRx	treated	psoriasis	8357	0.0
+output-XETG00272__0080896__BK70-SKI-0-FO-1-s5__20260413__125221	BK70	No disease signs (at time of relapse)	other	AD	20903	0.0
+output-XETG00272__0080896__BK70-SKI-22-FO-1-s5_BK72-SKI-26-FO-1-s5__20260413__125221	BK72	No disease signs (at time of relapse)	other	AD	24514	0.0
+output-XETG00272__0080896__BK70-SKI-27-FO-1-s5__20260413__125221	BK70	Remission_longterm (past)	other	AD	16999	0.0
+output-XETG00272__0080896__BK70-SKI-28-FO-1-s5__20260413__125220	BK70	Remission_longterm (never)	other	AD	13737	0.0
+output-XETG00272__0080896__BK72-SKI-0-FO-1-s5_BK72-SKI-22-FO-1-s5__20260413__125221	BK72	Relapse	lesional	AD	27877	0.0
+output-XETG00272__0080896__BK72-SKI-27-FO-1-s3__20260413__125221	BK72	Remission_longterm (past)	other	AD	16497	0.0
+output-XETG00272__0080896__BK72-SKI-28-FO-1-s5__20260413__125221	BK72	Remission_longterm (never)	other	AD	6631	0.0
+output-XETG00272__0081038__BK73-SKI-26-FO-1-s2__20260413__125221	BK73	Remission_longterm (past)	other	AD	14358	0.0
+output-XETG00272__0081038__BK73-SKI-26-FO-3-s2_BK74-SKI-27-FO-1-s2__20260413__125221	BK74	Remission_longterm (past)	other	AD	32171	0.0
+output-XETG00272__0081038__BK73-SKI-27-FO-1-s2__20260413__125221	BK73	Remission_longterm (never)	other	AD	7602	0.0
+output-XETG00272__0081038__BK74-SKI-26-FO-1-s2__20260413__125221	BK74	Remission_longterm (never)	other	AD	24599	0.0
+output-XETG00272__0081038__BK74-SKI-27-FO-3-s3__20260413__125221	BK74	Relapse	lesional	AD	18584	0.0
+output-XETG00272__0081038__BK74-SKI-27-FO-4-s3__20260413__125221	BK74	No disease signs (at time of relapse)	other	AD	17601	0.0
