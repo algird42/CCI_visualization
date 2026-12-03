@@ -6,14 +6,25 @@
 
 ## Структура
 ```
-data/raw/<набор>/     исходные файлы, как скачаны (не редактировать)
-data/processed/       AnnData / JSON после обработки
-data/manifests/       списки файлов для загрузки атласа Haniffa
-notebooks/            анализ
-src/                  код пайплайна
-scripts/              загрузка данных
+data/raw/<набор>/     исходные файлы, как скачаны (вне git)
+data/processed/       AnnData после обработки (вне git)
+data/manifests/       списки файлов атласа Haniffa
+data/DATASETS.md      опись наборов, условий, панелей генов
+docs/PLAN.md          план по этапам (копия Claude Doc)
+src/cci/              пакет: io.py (загрузчики), celltypes.py (общий словарь), zarr_rows.py
+scripts/              загрузка и сборка обработанных данных
+reports/              небольшие таблицы-результаты (в git)
 envs/cci.yml          conda-окружение
 ```
+
+## Сборка обработанных данных
+```bash
+conda activate cci
+python -I scripts/build_haniffa_xenium.py   # 110 срезов Xenium 5k -> data/processed/haniffa_xenium/
+python -I scripts/build_haniffa_scrna.py    # сбалансированный scRNA-атлас -> data/processed/haniffa_scrna/
+Rscript scripts/export_castillo_seurat.R "data/raw/castillo2023_psoriasis_visium/zenodo_7562864/ALL_SPATIAL_SAMPLES(HM_BATCH_CORRECTED).RDS" data/processed/castillo/psoriasis
+```
+В Python: `import sys; sys.path.insert(0, "src"); from cci.io import load_castillo, load_haniffa_xenium, ...`
 
 ## Окружение
 ```bash
