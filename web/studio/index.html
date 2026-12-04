@@ -66,6 +66,9 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 .mgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:10px}
 .mctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0 14px;max-width:760px}
 .msg{font-size:13px;color:var(--mut);margin-top:6px;min-height:1.2em}
+.scope{display:inline-block;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:20px;margin:0 0 6px;vertical-align:2px}
+.scope.c{background:#ffd16622;color:var(--acc);border:1px dashed var(--acc)}.scope.w{background:#5b6cff22;color:#aab4ff;border:1px solid #5b6cff66}
+.warn{font-size:13px;color:var(--acc);margin-top:8px}
 .note{font-size:13px;color:var(--mut);margin-top:14px;max-width:110ch}
 @media(max-width:1150px){.studio{grid-template-columns:240px minmax(0,1fr)}.side{grid-column:1/-1}.side .figs{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}}
 @media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
@@ -85,14 +88,20 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <p class="hint" id="dsd" style="margin-top:6px"></p>
    <label for="sl">Tissue section</label>
    <select id="sl"></select>
+   <p class="hint" style="margin-top:6px">Changes the whole map and switches the measured panel below to this disease.</p>
    <label for="pert">Intervention</label>
    <select id="pert"></select>
+   <p class="hint" style="margin-top:6px">Changes only the After half: cells inside the dashed circle, fading out about 100 µm beyond it. Before stays as is.</p>
+   <p class="warn" id="adw" hidden>Atopic dermatitis is driven by IL-13 / IL-4R, which this toy model does not have yet: it runs the psoriasis IL-23 / IL-17 loop, so AD predictions are not meaningful.</p>
    <label for="rad">Region radius <span id="radv"></span></label>
    <input type="range" id="rad" min="40" max="320" step="10" value="150">
+   <p class="hint" style="margin-top:0">Size of the treated circle. The numbers, signals and network count only the cells inside it.</p>
    <label>Colour cells by</label>
    <div class="seg three" id="colby"><button data-v="type" aria-pressed="true">Type</button><button data-v="state" aria-pressed="false">Activity</button><button data-v="delta" aria-pressed="false">Change</button></div>
+   <p class="hint" style="margin-top:6px">Only recolours the cells. Type is the same on both halves. Activity is an inflammation score from 0 to 1 (from the toy model). Change is after minus before; blue fell, red rose.</p>
    <label>View</label>
    <div class="seg three" id="view"><button data-v="before" aria-pressed="false">Before</button><button data-v="split" aria-pressed="true">Split</button><button data-v="after" aria-pressed="false">After</button></div>
+   <p class="hint" style="margin-top:6px">Which half of the section to show.</p>
    <button class="run" id="run">Run prediction</button>
    <p class="hint">Click or tap the tissue to move the region. In split view, drag the white line to compare. Nothing is recomputed until you press Run.</p>
   </aside>
@@ -100,21 +109,25 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <section class="pan stage" aria-label="Tissue map">
    <div class="fig" id="fig" tabindex="0" aria-label="Tissue map, before and after"><canvas id="cv"></canvas>
     <span class="tag l">Before</span><span class="tag r" id="tagr">After · predicted</span><div class="tip" id="tip"></div></div>
-   <div class="legend" id="legend"></div>
+   <p class="hint" style="margin:0;padding:10px 14px 0;border-top:1px solid var(--line)"><span class="scope w">Whole section</span> The map shows the whole window. The dashed circle is the treated region; only the cells inside it feed the network, numbers and signals.</p>
+   <div class="legend" id="legend" style="border-top:0"></div>
   </section>
-  <section class="pan"><h2>Who talks to whom in the region</h2><p class="fig-l">Toy model inside the ringed region. Line width = predicted strength after the intervention; red rose, blue fell, grey unchanged.</p>
+  <section class="pan"><span class="scope c">Inside the circle only</span><h2>Who talks to whom in the circle</h2><p class="fig-l">Dots are the cell types present inside the circle, sized by how many there are. Line width = predicted signal strength after the intervention; red rose, blue fell, grey unchanged. A blocked pair almost disappears, pairs that depend on it weaken, the rest stay. Toy model with 8 signals for now, not all measured pairs.</p>
    <div class="net"><svg id="net" role="img" aria-label="Cell-type interaction network in the region"></svg></div></section>
   </div>
   <aside class="pan side" aria-label="Results">
+   <span class="scope c">Inside the circle only</span>
+   <p class="fig-l" style="margin-bottom:8px">Change in the cells inside the circle, after vs before. “Back to healthy” = how much of the gap between this section and healthy skin the intervention closes.</p>
    <div class="figs" id="figs"></div>
-   <h2>Signals in the region</h2>
-   <p class="fig-l" style="margin-bottom:10px">Ligand–receptor score, hollow = before, filled = after</p>
+   <h2>Signals in the circle</h2>
+   <p class="fig-l" style="margin-bottom:10px">Ligand–receptor score summed over the circle, hollow = before, filled = after. The blocked signal should drop most.</p>
    <div class="rows" id="lr"></div>
   </aside>
  </div>
  <section class="pan meas" aria-label="Measured cell-cell communication">
+  <span class="scope w">Whole skin samples from patients</span>
   <h2>Measured in patients: how communication differs in lesions</h2>
-  <p class="fig-l">Real data, not the model. Haniffa skin atlas scRNA, LIANA+ run per sample, then samples compared (Mann–Whitney, BH FDR). Hollow / start = reference skin, filled / line width = lesional skin. Inferred from ligand and receptor mRNA, so a hypothesis about signalling, not a direct measurement.</p>
+  <p class="fig-l"><b>Does not depend on the section, circle or intervention above</b>, only on the comparison and pathway chosen here. A good treatment should reverse what rose here in lesional skin. Real data, not the model. Haniffa skin atlas scRNA, LIANA+ run per sample, then samples compared (Mann–Whitney, BH FDR). Hollow / start = reference skin, filled / line width = lesional skin. Inferred from ligand and receptor mRNA, so a hypothesis about signalling, not a direct measurement.</p>
   <div class="mctl"><div><label for="ct">Comparison</label><select id="ct"></select></div><div><label for="pw">Pathway</label><select id="pw"></select></div></div>
   <p class="msg" id="mmsg"></p>
   <div class="mgrid">
@@ -334,7 +347,7 @@ function figures(){const m=D.m,ref=D.r.reference?.healthy_kc_activation,[b,a]=m.
  $('#figs').innerHTML=F.map(f=>`<div class="fig-b"><div class="fig-n ${f[2]}">${esc(f[0])}</div><div class="fig-l">${esc(f[1])}</div></div>`).join('');
  const p=D.r.perturbation,ch=pct(...m.kc),cond=(D.r.sample.label||'tissue').replace(/ \(synthetic\)/,'');
  $('#title').textContent=p.kind==='none'?`Untreated ${cond.toLowerCase()}: keratinocyte activation ${b==null?'n/a':b.toFixed(2)}${ref!=null?` vs ${ref.toFixed(2)} in healthy skin`:''}`
-  :`${p.label.replace(/ \(.*\)/,'')} in a ${2*p.radius} µm region ${ch==null||Math.abs(ch)<2?'barely changes':ch<0?'lowers':'raises'} keratinocyte activation${ch==null||Math.abs(ch)<2?'':' by '+Math.abs(ch).toFixed(0)+'%'}`;
+  :`${p.label.replace(/ \(.*\)/,'')} in a ${2*p.radius} µm-wide circle ${ch==null||Math.abs(ch)<2?'barely changes':ch<0?'lowers':'raises'} keratinocyte activation${ch==null||Math.abs(ch)<2?'':' by '+Math.abs(ch).toFixed(0)+'%'}`;
  $('#lede').textContent=`${D.r.sample.id} · ${cond}${D.r.sample.sample_id?' (atlas sample '+D.r.sample.sample_id+')':''} · ${p.label} · region centre (${p.center.join(', ')}) µm, radius ${p.radius} µm · ${D.r.source}`}
 function lrRows(){const by={};for(const x of D.r.prediction.interactions){const o=by[x.lr]||(by[x.lr]={b:0,a:0});o.b+=x.before||0;o.a+=x.after||0}
  const rows=Object.entries(by).sort((p,q)=>(q[1].b-q[1].a)-(p[1].b-p[1].a)),mx=Math.max(1e-9,...rows.map(r=>Math.max(r[1].b,r[1].a)));
@@ -389,7 +402,8 @@ function show(res,animate){D=derive(res);S.res=res;legend();figures();lrRows();d
 function pending(){S.stale=true;const b=$('#run');b.classList.add('pending');b.textContent='Run updated prediction';draw()}
 function run(animate){S.stale=false;const b=$('#run');b.classList.remove('pending');b.textContent='Run prediction';show(buildResult(tis(),S.pert,S.cx,S.cy,S.R,healthyRef()),animate)}
 const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
-const newSection=()=>{run(false);syncMeasured()};
+const adWarn=()=>{$('#adw').hidden=tis()?.disease!=='AD'};
+const newSection=()=>{run(false);syncMeasured();adWarn()};
 $('#ds').addEventListener('change',e=>{S.ds=e.target.value;S.sl=0;fillSl();newSection()});
 $('#sl').addEventListener('change',e=>{S.sl=+e.target.value;newSection()});
 seg('#colby','colby',()=>{legend();draw()});seg('#view','view',draw);
@@ -403,7 +417,7 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return
   const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json')));
   recs.forEach(r=>{REAL[r.id]=realTissue(r)});HREF=null;
   DS.xenium.sl=meta.map(m=>[m.id,m.condition,0,secLabel(m)+' · '+m.n_cells.toLocaleString('en')+' cells']);
-  S.ds='xenium';S.sl=0;fillDs();fillSl();run(true);
+  S.ds='xenium';S.sl=0;fillDs();fillSl();run(true);adWarn();
  }catch(e){$('#lede').textContent='Could not load the Xenium sections, showing the synthetic demo. ('+e.message+')'}
  try{$('#mmsg').textContent='Loading measured communication…';MEAS=await getJ('data/cci_measured.json');
   $('#ct').innerHTML=Object.keys(MEAS).map(k=>`<option value="${esc(k)}">${esc(CTL(k))}</option>`).join('');syncMeasured();
