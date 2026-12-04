@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+import numpy as np
 import pandas as pd
 
 VOCAB = [
@@ -89,3 +90,27 @@ def mapping_table(labels) -> pd.DataFrame:
     """Fine label -> shared type, for review (written to docs/celltype_mapping.tsv)."""
     labels = sorted(set(map(str, labels)))
     return pd.DataFrame({"fine_label": labels, "celltype": [_match(x) for x in labels]})
+
+
+# ---------------------------------------------------------------- CCI grouping
+# For CCI the coarse T_cell type hides the biology: in the Haniffa scRNA atlas IL17A sits in
+# tissue-resident memory T cells (TRM_IL17+: 48 % IL17A+ in psoriasis lesions) and IL13 in
+# TRM_IL13+ (40 % IL13+ in AD lesions), while Tregs and naive T cells express neither.
+# So CCI uses VOCAB with T_cell split into three groups.
+CCI_GROUPS = [t for t in VOCAB if t != "T_cell"][:8] + ["T_TRM", "Treg", "T_other"] + \
+             [t for t in VOCAB if t != "T_cell"][8:]
+_T_TRM = re.compile(r"^TRM_|^Th/TRM prolif$")
+_TREG = re.compile(r"^Treg|^TR1$")
+
+
+def cci_group(celltype: pd.Series, fine: pd.Series) -> pd.Categorical:
+    """Shared type -> CCI group; T cells split by their fine label (T_other when unknown)."""
+    ct = celltype.astype(str).to_numpy(dtype=object)
+    fine = fine.astype(str).to_numpy()
+    t = ct == "T_cell"
+    is_trm = np.array([bool(_T_TRM.search(x)) for x in fine])
+    is_treg = np.array([bool(_TREG.search(x)) for x in fine])
+    ct[t] = "T_other"
+    ct[t & is_trm] = "T_TRM"
+    ct[t & is_treg] = "Treg"
+    return pd.Categorical(ct, categories=CCI_GROUPS + [UNASSIGNED])
