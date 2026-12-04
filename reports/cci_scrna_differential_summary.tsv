@@ -1,0 +1,7 @@
+contrast	up	down	tested
+AD: lesional vs healthy	4083	2987	19982
+AD: lesional vs nonlesional	577	12	17971
+AD: nonlesional vs healthy	614	2100	17283
+psoriasis: lesional vs healthy	6350	1296	22096
+psoriasis: lesional vs nonlesional	2527	74	21748
+psoriasis: nonlesional vs healthy	31	0	17547

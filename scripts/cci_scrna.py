@@ -8,6 +8,8 @@ import pandas as pd, scanpy as sc, anndata as ad, liana as li
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from cci import PROCESSED
 from cci.celltypes import map_haniffa, cci_group, UNASSIGNED
+from cci.resource import resource
+RES = resource()
 
 src = PROCESSED / "haniffa_scrna"
 out = PROCESSED / "cci_scrna"; out.mkdir(parents=True, exist_ok=True)
@@ -35,7 +37,7 @@ for f in pd.read_csv(src / "index.tsv", sep="\t").file:
     if a.obs.cci_group.nunique() < 3:
         continue
     sc.pp.normalize_total(a, target_sum=1e4); sc.pp.log1p(a)
-    li.mt.rank_aggregate(a, groupby="cci_group", resource_name="consensus", expr_prop=0.1,
+    li.mt.rank_aggregate(a, groupby="cci_group", resource=RES, expr_prop=0.1,
                          use_raw=False, n_perms=100, seed=0, verbose=False)
     r = a.uns["liana_res"]; r.insert(0, "sample_id", s)
     r.to_csv(res.with_suffix(".part"), sep="\t", index=False, compression="gzip")

@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from cci import PROCESSED
 from cci.io import haniffa_xenium_index, load_haniffa_xenium
 from cci.celltypes import UNASSIGNED, cci_group
+from cci.resource import resource
+RES = resource()
 
 N_PERMS = int(sys.argv[1]) if len(sys.argv) > 1 else 100
 ONLY = sys.argv[2:]  # optional sample ids
@@ -31,7 +33,7 @@ for s in idx.sample_id:
     a.obs["cci_group"] = a.obs["cci_group"].cat.remove_unused_categories()
     sc.pp.normalize_total(a, target_sum=1e4)
     sc.pp.log1p(a)
-    li.mt.rank_aggregate(a, groupby="cci_group", resource_name="consensus", expr_prop=0.1,
+    li.mt.rank_aggregate(a, groupby="cci_group", resource=RES, expr_prop=0.1,
                          use_raw=False, n_perms=N_PERMS, seed=0, verbose=False)
     r = a.uns["liana_res"]
     r.insert(0, "sample_id", s)

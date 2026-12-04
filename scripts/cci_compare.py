@@ -65,7 +65,7 @@ summ = res.assign(up=(res.fdr < 0.05) & (res.log2fc > 0), down=(res.fdr < 0.05) 
 summ.to_csv(ROOT / f"reports/{name}_differential_summary.tsv", sep="\t")
 print(summ.to_string(), flush=True)
 # sanity checks from the plan
-checks = res[((res.ligand_complex.isin(["IL17A", "IL17F", "IL23A", "IL22"])) & res.contrast.str.startswith("psoriasis")) |
+checks = res[((res.ligand_complex.isin(["IL17A", "IL17F", "IL17A_IL17F", "IL12B_IL23A", "IL22"])) & res.contrast.str.startswith("psoriasis")) |
              ((res.ligand_complex.isin(["IL13", "IL4", "IL31", "TSLP", "CCL17", "CCL22"])) & res.contrast.str.startswith("AD"))]
 checks = checks.sort_values(["contrast", "pval"]).groupby("contrast").head(12)
 checks.to_csv(ROOT / f"reports/{name}_sanity_checks.tsv", sep="\t", index=False)
