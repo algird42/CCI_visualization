@@ -69,6 +69,17 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 .scope{display:inline-block;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:20px;margin:0 0 6px;vertical-align:2px}
 .scope.c{background:#ffd16622;color:var(--acc);border:1px dashed var(--acc)}.scope.w{background:#5b6cff22;color:#aab4ff;border:1px solid #5b6cff66}
 .warn{font-size:13px;color:var(--acc);margin-top:8px}
+.cmp{margin-top:14px}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.col{background:var(--pan2);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.col h3{font:600 17px Sora,Inter,sans-serif;margin:0}
+.circ{position:relative;aspect-ratio:1/1;max-height:560px}.circ svg{position:absolute;inset:0;width:100%;height:100%}
+.tis{position:relative;aspect-ratio:1000/560}.tis canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;background:#05050a}
+.circ path.e{transition:opacity .15s}.circ svg.hl path.e{opacity:.06}.circ svg.hl path.e.on{opacity:1}
+.circ circle.n{cursor:pointer}
+.cctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:0 14px}
+.cctl label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+@media(max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:13px;color:var(--mut);margin-top:14px;max-width:110ch}
 @media(max-width:1150px){.studio{grid-template-columns:240px minmax(0,1fr)}.side{grid-column:1/-1}.side .figs{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}}
 @media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
@@ -124,6 +135,23 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <div class="rows" id="lr"></div>
   </aside>
  </div>
+ <section class="pan cmp" aria-label="Compare conditions">
+  <span class="scope w">Patient data, not the model</span>
+  <h2>Compare: how the communication circle changes from <span id="cref">non-lesional</span> to lesional skin</h2>
+  <p class="fig-l">Each column is a circle over tissue. <b>Circle:</b> average over all patient samples of that condition (Haniffa scRNA, LIANA+); dots are cell types, dot size = share of cells in that condition’s Xenium sections; arcs = signals from sender to receiver, width = strength. <b>Tissue:</b> one example Xenium section of that condition; cells of the types that send the shown signals are filled, receivers ringed, the rest dimmed. Does not depend on the studio controls above. Hover a dot to show only its signals in both circles.</p>
+  <div class="cctl">
+   <div><label for="cdis">Disease</label><div class="seg" id="cdis"><button data-v="psoriasis" aria-pressed="true">Psoriasis</button><button data-v="AD" aria-pressed="false">Atopic dermatitis</button></div></div>
+   <div><label for="cref2">Left column</label><div class="seg" id="cref2"><button data-v="nonlesional" aria-pressed="true">Non-lesional</button><button data-v="healthy" aria-pressed="false">Healthy</button></div></div>
+   <div><label for="cpw">Pathway</label><select id="cpw"></select></div>
+   <div><label>Arc colour</label><div class="seg" id="cmode"><button data-v="diff" aria-pressed="true">Difference</button><button data-v="path" aria-pressed="false">Pathway</button></div></div>
+  </div>
+  <p class="msg" id="cmsg"></p>
+  <div class="cgrid">
+   <div class="col"><h3 id="clt">Non-lesional</h3><p class="fig-l" id="cls"></p><div class="circ"><svg id="cL" role="img" aria-label="Communication circle, left condition"></svg></div><div class="tis"><canvas id="tL"></canvas></div><p class="fig-l" id="ctl"></p></div>
+   <div class="col"><h3 id="crt">Lesional</h3><p class="fig-l" id="crs"></p><div class="circ"><svg id="cR" role="img" aria-label="Communication circle, lesional"></svg></div><div class="tis"><canvas id="tR"></canvas></div><p class="fig-l" id="ctr"></p></div>
+  </div>
+  <div class="legend" id="clg" style="border-top:0;padding:10px 0 0"></div>
+ </section>
  <section class="pan meas" aria-label="Measured cell-cell communication">
   <span class="scope w">Whole skin samples from patients</span>
   <h2>Measured in patients: how communication differs in lesions</h2>
@@ -393,6 +421,62 @@ function syncMeasured(){if(!MEAS)return;const T=tis(),dis=T.disease==='AD'?'AD':
  const ct=`${dis}: lesional vs ${ref}`;if(MEAS[ct])$('#ct').value=ct;fillPw(dis==='AD'?'Type 2 (IL-4/13, IL-31, TSLP, IL-33)':'IL-17');measured()}
 $('#ct').addEventListener('change',()=>{fillPw($('#pw').value);measured()});$('#pw').addEventListener('change',measured);
 const rm=new ResizeObserver(measured);rm.observe($('#mnet'));
+// ---- compare: circle over tissue, two conditions (stage 2 JSON) ----
+const PWC={'IL-17':'#ff4d6d','IL-23':'#ff9f43','Type 2 (IL-4/13, IL-31, TSLP, IL-33)':'#ffd166','IL-22 / IL-20 family':'#f78fb3','IL-1 family':'#c56cf0','TNF':'#ff7b54','Interferon':'#4aa3ff','Other cytokines':'#9aa5ff','Chemokines':'#2ed3a5','TGF-beta / BMP':'#a3cb38','WNT':'#7bed9f','NOTCH':'#70a1ff','EGF / ERBB':'#eccc68','Growth factors':'#c8c2a8','Extracellular matrix':'#8a8699','Adhesion / immune contact':'#7f7fa0','Guidance cues':'#6b7b8c','Antimicrobial / alarmins':'#ff6b81','Other':'#56566a'};
+const CC={dis:'psoriasis',ref:'nonlesional',pw:'IL-17',mode:'diff',hl:null},CDATA={};
+const SEC2={psoriasis:{healthy:'HEALTHY-1',nonlesional:'PSO-NL-CE5',lesional:'PSO-L-CE5'},AD:{healthy:'HEALTHY-1',nonlesional:'AD-NL-BK22',lesional:'AD-L-BK22'}};
+const CNL={healthy:'Healthy',nonlesional:'Non-lesional',lesional:'Lesional'};
+let CSEL=null;
+function cAgg(cond){const m=new Map();for(const e of CDATA[CC.dis].conditions[cond].edges){if(CC.pw!=='all'&&e.pathway!==CC.pw)continue;
+ const k=e.s+'>'+e.t+'>'+e.pathway,o=m.get(k)||{s:e.s,t:e.t,pw:e.pathway,v:0,pairs:[]};o.v+=e.strength;o.pairs.push(e);m.set(k,o)}return m}
+function cPrep(){const D0=CDATA[CC.dis];if(!D0)return null;const L=cAgg(CC.ref),R=cAgg('lesional'),keys=new Set([...L.keys(),...R.keys()]);
+ let E=[...keys].map(k=>{const a=L.get(k),b=R.get(k),o=a||b;return {k,s:o.s,t:o.t,pw:o.pw,l:a?a.v:0,r:b?b.v:0,pl:a?a.pairs:[],pr:b?b.pairs:[]}});
+ const n=E.length;E.sort((x,y)=>CC.mode==='diff'?Math.abs(y.r-y.l)-Math.abs(x.r-x.l):Math.max(y.l,y.r)-Math.max(x.l,x.r));
+ E=E.slice(0,CC.pw==='all'?70:140);return {E,n,mx:Math.max(1e-9,...E.map(e=>Math.max(e.l,e.r)))}}
+function arcCol(e,side){if(CC.mode==='path')return PWC[e.pw]||'#888';if(side==='L')return '#9c98ad';
+ const lr=Math.log2((e.r+.02)/(e.l+.02));return lr>.3?div(Math.min(.4,lr/5+.1)):lr<-.3?div(-Math.min(.4,-lr/5+.1)):'#9c98ad'}
+function cCircle(svg,cond,side){const W2=svg.clientWidth,H2=svg.clientHeight;if(!W2||!CSEL)return;const D0=CDATA[CC.dis],c=D0.conditions[cond];
+ const ids=D0.groups.map(g=>g.id),fr=Object.fromEntries(c.nodes.map(n=>[n.id,n.fraction])),cx=W2/2,cy=H2/2,R=Math.max(40,Math.min(W2,H2)/2-(W2<380?44:96)),pos={};
+ ids.forEach((id,i)=>{const t=-Math.PI/2+i*2*Math.PI/ids.length;pos[id]={x:cx+R*Math.cos(t),y:cy+R*Math.sin(t),t}});
+ const ed=CSEL.E.filter(e=>(side==='L'?e.l:e.r)>0).sort((a,b)=>(side==='L'?a.l-b.l:a.r-b.r));
+ const tt=ps=>ps.slice().sort((a,b)=>b.strength-a.strength).slice(0,4).map(p=>`${p.l} → ${p.r} ${p.strength.toFixed(2)}`).join('\n');
+ const ln=ed.map(e=>{const A=pos[e.s],B=pos[e.t],v=side==='L'?e.l:e.r,wd=Math.max(.7,10*Math.sqrt(v/CSEL.mx)),col=arcCol(e,side);
+  let d;if(e.s===e.t){const ox=Math.cos(A.t),oy=Math.sin(A.t);d=`M${A.x},${A.y} c${(ox*34-oy*16).toFixed(1)},${(oy*34+ox*16).toFixed(1)} ${(ox*34+oy*16).toFixed(1)},${(oy*34-ox*16).toFixed(1)} 0,0`}
+  else{const qx=cx+((A.x+B.x)/2-cx)*.25,qy=cy+((A.y+B.y)/2-cy)*.25,rb=3+Math.sqrt(fr[e.t]||0)*34+3,dx=qx-B.x,dy=qy-B.y,dl=Math.hypot(dx,dy)||1,ex=B.x+dx/dl*rb,ey=B.y+dy/dl*rb;d=`M${A.x},${A.y} Q${qx},${qy} ${ex.toFixed(1)},${ey.toFixed(1)}`}
+  return `<path class="e" data-s="${esc(e.s)}" data-t="${esc(e.t)}" d="${d}" fill="none" stroke="${col}" stroke-width="${wd.toFixed(1)}" stroke-opacity=".8" stroke-linecap="round" marker-end="url(#ca${svg.id})"><title>${esc(glab(e.s)+' → '+glab(e.t)+' · '+e.pw)}\n${esc(CNL[CC.ref])} ${e.l.toFixed(2)} → lesional ${e.r.toFixed(2)}\n${esc(tt(side==='L'?e.pl:e.pr))}</title></path>`}).join('');
+ const nd=ids.map(id=>{const p=pos[id],f=fr[id]||0,r=3+Math.sqrt(f)*34,right=Math.cos(p.t)>.25,left=Math.cos(p.t)<-.25,lx=p.x+Math.cos(p.t)*(r+6),ly=p.y+Math.sin(p.t)*(r+6)+4;
+  return `<circle class="n" data-id="${esc(id)}" cx="${p.x}" cy="${p.y}" r="${r.toFixed(1)}" fill="${esc(GCOL[id]||'#888')}" stroke="var(--pan2)" stroke-width="2"><title>${esc(glab(id))}: ${(f*100).toFixed(1)}% of cells</title></circle><text x="${lx}" y="${ly}" text-anchor="${right?'start':left?'end':'middle'}">${esc(W2<380?id.replace('KC_suprabasal','KC sb').replace('KC_basal','KC b').replace('KC_appendage','KC app').replace(/_.*/,''):glab(id))}</text>`}).join('');
+ svg.innerHTML=`<defs><marker id="ca${svg.id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ddd"/></marker></defs>${ln}${nd}`;cHl()}
+function cHl(){for(const id of ['cL','cR']){const s=$('#'+id);s.classList.toggle('hl',!!CC.hl);if(CC.hl)s.querySelectorAll('path.e').forEach(p=>p.classList.toggle('on',p.dataset.s===CC.hl||p.dataset.t===CC.hl))}}
+function cTissue(cv2,cond){const T=REAL[SEC2[CC.dis][cond]];const w=cv2.clientWidth,h=cv2.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;cv2.width=w*dpr;cv2.height=h*dpr;
+ const g=cv2.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);if(!T){g.fillStyle='#a59fb8';g.font='13px Inter';g.fillText('Section not loaded',12,22);return}
+ const s=Math.min(w/W,h/H),side=cond==='lesional'?'r':'l',snd=new Set(),rcv=new Set();
+ if(CSEL)for(const e of CSEL.E){if((side==='l'?e.l:e.r)>0&&(!CC.hl||e.s===CC.hl||e.t===CC.hl)){snd.add(e.s);rcv.add(e.t)}}
+ const rad=Math.max(1.2,4*s),all=CC.pw==='all'&&!CC.hl;
+ for(const c of T.cells){const X=c.x*s,Y=c.y*s,gc=GCOL[c.g]||'#777';
+  if(all||snd.has(c.g)){g.fillStyle=gc;g.beginPath();g.arc(X,Y,rad,0,7);g.fill()}
+  else if(rcv.has(c.g)){g.strokeStyle=gc;g.lineWidth=1.3;g.beginPath();g.arc(X,Y,rad,0,7);g.stroke()}
+  else{g.fillStyle='#24242f';g.beginPath();g.arc(X,Y,rad*.8,0,7);g.fill()}}
+ const L=100*s;g.fillStyle='#fff';g.fillRect(w-12-L,h-12,L,2.5);g.font='11px Inter';g.textAlign='right';g.fillText('100 µm',w-12,h-17)}
+function cDraw(){const D0=CDATA[CC.dis];if(!D0)return;CSEL=cPrep();const c=D0.conditions;
+ $('#cref').textContent=CNL[CC.ref].toLowerCase();$('#clt').textContent=CNL[CC.ref]+(CC.ref==='healthy'?' skin':' '+(CC.dis==='AD'?'AD':'psoriasis')+' skin');$('#crt').textContent='Lesional '+(CC.dis==='AD'?'AD':'psoriasis')+' skin';
+ const sub=k=>`Circle: ${c[k].n_samples} scRNA samples · dot sizes: ${c[k].n_xenium_sections} Xenium section${c[k].n_xenium_sections===1?'':'s'}`;$('#cls').textContent=sub(CC.ref);$('#crs').textContent=sub('lesional');
+ const tl=k=>{const T=REAL[SEC2[CC.dis][k]];return T?`Tissue: example section ${T.id} (atlas sample ${T.sample}), ${T.cells.length.toLocaleString('en')} cells`:''};$('#ctl').textContent=tl(CC.ref);$('#ctr').textContent=tl('lesional');
+ $('#cmsg').textContent=CSEL.E.length?`Showing ${CSEL.E.length} of ${CSEL.n} sender → receiver links${CC.pw==='all'?' (all pathways, strongest'+(CC.mode==='diff'?' changes':'')+' first)':''}. An arc missing on one side: that signal was not among the strong, recurrent ones there (significant in fewer than 25% of samples).`:'No signals from this pathway in either condition.';
+ cCircle($('#cL'),CC.ref,'L');cCircle($('#cR'),'lesional','R');cTissue($('#tL'),CC.ref);cTissue($('#tR'),'lesional');
+ const used=[...new Set(CSEL.E.map(e=>e.pw))];
+ $('#clg').innerHTML=(CC.mode==='diff'?`<span>Right circle vs left: <span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},#9c98ad,${div(.4)})"></span> weaker · same · stronger</span>`:used.map(k=>`<span><i style="background:${esc(PWC[k]||'#888')}"></i>${esc(k)}</span>`).join(''))+`<span>Tissue: <i style="background:#ccc"></i>sender type <i style="border:1.5px solid #ccc;background:none"></i>receiver type</span>`}
+function cFillPw(){const D0=CDATA[CC.dis],cnt={};for(const k of [CC.ref,'lesional'])for(const e of D0.conditions[k].edges)cnt[e.pathway]=(cnt[e.pathway]||0)+1;
+ const ks=D0.pathways.filter(k=>cnt[k]);$('#cpw').innerHTML='<option value="all">All pathways</option>'+ks.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+ if(!ks.includes(CC.pw))CC.pw=CC.dis==='AD'&&ks.includes('Type 2 (IL-4/13, IL-31, TSLP, IL-33)')?'Type 2 (IL-4/13, IL-31, TSLP, IL-33)':ks.includes('IL-17')?'IL-17':'all';$('#cpw').value=CC.pw}
+async function cLoad(){try{if(!CDATA[CC.dis]){$('#cmsg').textContent='Loading…';CDATA[CC.dis]=await getJ('data/cci_'+CC.dis+'.json')}cFillPw();cDraw()}catch(e){$('#cmsg').textContent='Could not load the communication data ('+e.message+').'}}
+const cseg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CC[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
+cseg('#cdis','dis',()=>{CC.pw=CC.dis==='AD'?'Type 2 (IL-4/13, IL-31, TSLP, IL-33)':'IL-17';CC.hl=null;cLoad()});cseg('#cref2','ref',()=>{cFillPw();cDraw()});cseg('#cmode','mode',cDraw);
+$('#cpw').addEventListener('change',e=>{CC.pw=e.target.value;cDraw()});
+for(const id of ['cL','cR']){const sv=$('#'+id);
+ sv.addEventListener('pointerover',e=>{const n=e.target.closest('circle.n');if(n&&CC.hl!==n.dataset.id){CC.hl=n.dataset.id;cHl();cTissue($('#tL'),CC.ref);cTissue($('#tR'),'lesional')}});
+ sv.addEventListener('pointerleave',()=>{if(CC.hl){CC.hl=null;cHl();cTissue($('#tL'),CC.ref);cTissue($('#tR'),'lesional')}})}
+const rc=new ResizeObserver(()=>{if(CDATA[CC.dis])cDraw()});rc.observe($('#cL'));
 // ---- run ----
 let raf=0;
 function show(res,animate){D=derive(res);S.res=res;legend();figures();lrRows();drawNet();cancelAnimationFrame(raf);
@@ -417,7 +501,7 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return
   const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json')));
   recs.forEach(r=>{REAL[r.id]=realTissue(r)});HREF=null;
   DS.xenium.sl=meta.map(m=>[m.id,m.condition,0,secLabel(m)+' · '+m.n_cells.toLocaleString('en')+' cells']);
-  S.ds='xenium';S.sl=0;fillDs();fillSl();run(true);adWarn();
+  S.ds='xenium';S.sl=0;fillDs();fillSl();run(true);adWarn();cLoad();
  }catch(e){$('#lede').textContent='Could not load the Xenium sections, showing the synthetic demo. ('+e.message+')'}
  try{$('#mmsg').textContent='Loading measured communication…';MEAS=await getJ('data/cci_measured.json');
   $('#ct').innerHTML=Object.keys(MEAS).map(k=>`<option value="${esc(k)}">${esc(CTL(k))}</option>`).join('');syncMeasured();
