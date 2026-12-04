@@ -35,6 +35,7 @@ COLORS = {
     "KC_basal": "#1f6f8b", "KC_suprabasal": "#5fa8c9", "KC_appendage": "#a6cee3",
     "Melanocyte": "#6a3d9a", "Fibroblast": "#b8860b", "Endothelial": "#d95f02",
     "Pericyte_SMC": "#f4a261", "Schwann_neural": "#8c6d31", "T_cell": "#c0392b",
+    "T_TRM": "#b2182b", "Treg": "#fb9a99", "T_other": "#d6604d",
     "ILC_NK": "#e78ac3", "B_plasma": "#7f3c8d", "DC": "#2ca02c", "LC": "#98df8a",
     "Mono_Mac": "#17becf", "Mast_cell": "#bcbd22", "Other": "#9e9e9e", "Unassigned": "#d9d9d9",
 }
