@@ -123,7 +123,8 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <div class="seg five" id="colby"><button data-v="type" aria-pressed="true">Type</button><button data-v="state" aria-pressed="false">Activity</button><button data-v="delta" aria-pressed="false">Change</button><button data-v="lig" aria-pressed="false">mRNA</button><button data-v="fld" aria-pressed="false">Field</button></div>
    <div id="ligw" hidden><label for="lig">Ligand mRNA to show</label><select id="lig"></select></div>
    <div id="fldw" hidden><label for="fld">Cytokine field to show</label><select id="fld"></select></div>
-   <p class="hint" style="margin-top:6px">Only recolours the cells. Type is the same on both halves. Activity: keratinocyte inflammation score from 0 to 1, measured from their genes (SERPINB4, DEFB4A and 6 more) on Xenium sections; After = measured × the change the field model predicts; T cells and neutrophils use the model. Change is after minus before; blue fell, red rose. mRNA: cells where that cytokine’s mRNA was detected glow, measured, same on both halves. Field: modelled cytokine level in the tissue, before and after; 1 = half the receptors occupied.</p>
+   <div id="progw"><label for="prog">Keratinocyte response</label><select id="prog"></select></div>
+   <p class="hint" style="margin-top:6px">Only recolours the cells. Type is the same on both halves. Activity: for keratinocytes, the response program chosen below (IL-17, TNF / NF-κB, interferon or type 2), measured from its genes on the Xenium section; After = measured + the change the response GNN predicts from the new cytokine fields. T cells and neutrophils use the field model. Change is after minus before; blue fell, red rose. mRNA: cells where that cytokine’s mRNA was detected glow, measured, same on both halves. Field: modelled cytokine level in the tissue, before and after; 1 = half the receptors occupied.</p>
    <label>View</label>
    <div class="seg three" id="view"><button data-v="before" aria-pressed="false">Before</button><button data-v="split" aria-pressed="true">Split</button><button data-v="after" aria-pressed="false">After</button></div>
    <p class="hint" style="margin-top:6px">Which half of the section to show.</p>
@@ -137,7 +138,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <p class="hint" style="margin:0;padding:10px 14px 0;border-top:1px solid var(--line)"><span class="scope w">Whole section</span> The map shows the whole window. The dashed circle is the treated region; only the cells inside it feed the network, numbers and signals.</p>
    <div class="legend" id="legend" style="border-top:0"></div>
   </section>
-  <section class="pan"><span class="scope c">Inside the circle only</span><h2>Who talks to whom in the circle</h2><p class="fig-l">Dots are the cell types present inside the circle, sized by how many there are. Line width = predicted signal strength after the intervention; red rose, blue fell, grey unchanged. A blocked pair almost disappears, pairs that depend on it weaken, the rest stay. Field model with 7 cytokines, not all measured pairs; a source’s share of each arrow falls with distance.</p>
+  <section class="pan"><span class="scope c">Inside the circle only</span><h2>Who talks to whom in the circle</h2><p class="fig-l">Dots are the cell types present inside the circle, sized by how many there are. Line width = predicted signal strength after the intervention; red rose, blue fell, grey unchanged. A blocked pair almost disappears, pairs that depend on it weaken, the rest stay. Field model with 8 cytokines, not all measured pairs; a source’s share of each arrow falls with distance.</p>
    <div class="net"><svg id="net" role="img" aria-label="Cell-type interaction network in the region"></svg></div></section>
   </div>
   <aside class="pan side" aria-label="Results">
@@ -186,12 +187,8 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <div class="vgrid"><div><div class="vis"><canvas id="vcl"></canvas><div class="tip" id="vtl"></div></div><p class="fig-l" id="vsl"></p></div><div><div class="vis"><canvas id="vcr"></canvas><div class="tip" id="vtr"></div></div><p class="fig-l" id="vsr"></p></div></div>
   <div class="legend" id="vlg" style="border-top:0;padding:10px 0 0"></div>
  </section>
- <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes). What an intervention changes comes from a ligand-field model run on those real cells: each of 7 cytokines (IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, CXCL8, CCL20) is secreted by its source cell types, more where its mRNA was measured (for the T-cell cytokines IL-17, IL-22 and IL-13 only there, so which axis dominates comes from the data), diffuses, decays and is taken up by cells with the receptor (steady state of D∇²c − kc − u(x)c + s(x) = 0, solved in the browser on an 8 µm grid). Each cell responds to receptor occupancy x/(1+x), half-occupied at about the level that three transcripts' worth of secretion gives 30 µm away (twenty for the keratinocyte chemokines, made by many weak sources). IL-23 switches on T cells, their cytokines switch on keratinocytes, and keratinocytes send CXCL8 to neutrophils. Keratinocyte response weights are fitted to the measured activity of 383,000 keratinocytes on 109 Xenium sections from 25 donors (IL-17 7.9, IL-22 1.2, TNF 0.2, IL-13 −0.3 per unit occupancy, plus suprabasal 1.1; the negative IL-13 weight reflects AD sections having IL-13 but a low score and is set to 0 here): the measured score mostly follows IL-17, so blocking TNF or IL-4Rα changes little here. TRM cells stand in for the main IL-17 and IL-13 producers.</p>
- <details class="note" id="mcard"><summary>How well does the keratinocyte response model predict? (held-out donors)</summary>
- <p>Each model predicts a keratinocyte's measured inflammation score from its layer and surroundings. Five-fold cross-validation with whole donors held out (383,000 keratinocytes, 109 sections, 25 donors). r: correlation with the measured score over all held-out cells; R²: variance explained; sections: correlation of section averages; within: median correlation inside one section.</p>
- <table class="mc"><tr><th>Model</th><th>Parameters</th><th>r</th><th>R²</th><th>sections</th><th>within</th></tr><tr><td>Layer mean only (no neighbours)</td><td>2</td><td>0.19</td><td>0.04</td><td>0.25</td><td>0.20</td></tr><tr><td>Field model, fitted weights (used on this page)</td><td>6</td><td>0.35</td><td>0.12</td><td>0.75</td><td>0.19</td></tr><tr><td>Small graph model: neighbour cell types</td><td>6,529</td><td>0.56</td><td>0.29</td><td>0.76</td><td>0.25</td></tr><tr><td>Graph model: + neighbours’ cytokine mRNA</td><td>8,065</td><td>0.69</td><td>0.48</td><td>0.91</td><td>0.24</td></tr><tr><td>Graph model: + field</td><td>8,321</td><td>0.69</td><td>0.47</td><td>0.94</td><td>0.24</td></tr></table>
- <p>Neighbours explain much more than the field model (r 0.69 vs 0.35), and both rank sections well (0.91–0.94 vs 0.75), but inside one section all models do little better than layer alone (within ≈ 0.2): they mostly tell inflamed sections from calm ones. Neighbours’ cytokine mRNA partly echoes the same inflammation, so the graph model is a description of the niche, not a cause. The page uses the 6-parameter field model because only it can be perturbed.</p>
- </details>
+ <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes). What an intervention changes comes from a ligand-field model run on those real cells: each of 8 cytokines (IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, IFN-γ, CXCL8, CCL20) is secreted by its source cell types, more where its mRNA was measured (for the T-cell cytokines IL-17, IL-22 and IL-13 only there, so which axis dominates comes from the data), diffuses, decays and is taken up by cells with the receptor (steady state of D∇²c − kc − u(x)c + s(x) = 0, solved in the browser on an 8 µm grid). Each cell responds to receptor occupancy x/(1+x), half-occupied at about the level that three transcripts' worth of secretion gives 30 µm away (twenty for the keratinocyte chemokines, made by many weak sources). IL-23 switches on T cells, their cytokines switch on keratinocytes, and keratinocytes send CXCL8 to neutrophils. Keratinocyte response comes from a graph neural network (2-layer GraphSAGE over cells within 30 µm) trained on 556,000 keratinocytes of 109 Xenium sections from 25 donors: from each cell's type, its neighbours and the five cytokine fields (IL-17, IL-22, TNF, IL-13, IFN-γ) it predicts 27 response genes, read as four programs. An intervention changes the fields, the network gives the new programs; its inputs are capped at the highest field levels seen in the sections. The keratinocyte chemokines CXCL8 and CCL20 still follow a simpler fitted rule. TRM cells stand in for the main IL-17 and IL-13 producers.</p>
+ <details class="note" id="mcard"><summary>How well does the keratinocyte response model predict? (held-out donors)</summary><div id="mcb">Loading…</div></details>
 </div>
 <script>
 {
@@ -259,7 +256,7 @@ const secLabel=m=>(DIS[m.disease]||String(m.disease))+(CONDL[m.condition]?' '+CO
 function realTissue(rec){
  const sc=rec.score||[],cells=rec.cells.map((q,i)=>{const g=String(rec.groups[q[2]]);return {id:'c'+i,x:+q[0],y:+q[1],type:G2T[g]||'OTH',g,m:sc[i]==null?null:+sc[i]}});
  const cond=rec.condition==='lesional'?'psoriasis':rec.condition==='nonlesional'?'nonlesional':'healthy';
- return {cond,id:rec.id,expr:rec.expr||null,label:secLabel(rec),disease:rec.disease,sample:rec.sample_id,cells,...nbrs(cells)};
+ return {cond,id:rec.id,expr:rec.expr||null,prog:rec.prog||null,label:secLabel(rec),disease:rec.disease,sample:rec.sample_id,cells,...nbrs(cells)};
 }
 const sig=z=>1/(1+Math.exp(-z));
 // ---- Layer 1: ligand field model ----
@@ -275,6 +272,7 @@ const FL=[
  {id:'IL22',base:0,lab:'IL-22',lr:'IL22-IL22RA1',genes:['IL22'],src:{TH17:.6,T:.3,NK:.4},gate:1,rcv:['KCb','KCs']},
  {id:'TNF',base:.1,lab:'TNF',lr:'TNF-TNFRSF1A',genes:['TNF'],src:{DC:.6,MAC:.6,TH17:.3,T:.2},gate:1,rcv:['KCb','KCs']},
  {id:'IL13',base:0,lab:'IL-13 / IL-4',lr:'IL13-IL4R',genes:['IL13','IL4'],src:{TH17:.6,T:.4,MAST:.5,NK:.3},gate:1,rcv:['KCb','KCs']},
+ {id:'IFNG',base:0,lab:'IFN-γ',lr:'IFNG-IFNGR1',genes:['IFNG'],src:{TH17:.5,T:.5,NK:.6},gate:1,rcv:['KCb','KCs']},
  {id:'CXCL8',kh:20,lab:'CXCL8',lr:'CXCL8-CXCR2',genes:[],src:{KCb:1,KCs:1},kc:1,rcv:['NEU']},
  {id:'CCL20',kh:20,lab:'CCL20',lr:'CCL20-CCR6',genes:['CCL20'],src:{KCb:1,KCs:1},kc:1,rcv:['TH17','DC']}];
 const FLI=Object.fromEntries(FL.map(f=>[f.id,f]));
@@ -323,7 +321,7 @@ function simulate(T,pert,cx,cy,R,lam,ref){
   const x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=c[vox[i]]*(rb?1-w[i]:1);
   F[f.id]=c;X[f.id]=x;SRC[f.id]={s,inj:inj&&inj.length?1:0}};
  field(FLI.IL23);for(let i=0;i<n;i++)if(TGATE.includes(ty[i])&&alive[i])aT[i]=sig(4*(occ(X.IL23[i])-.4));
- for(const id of ['IL17','IL22','TNF','IL13'])field(FLI[id]);
+ for(const id of ['IL17','IL22','TNF','IL13','IFNG'])field(FLI[id]);
  for(let i=0;i<n;i++)if((ty[i]==='KCb'||ty[i]==='KCs')&&alive[i])sK[i]=sig(KW.b+KW.s*(ty[i]==='KCs')+KW.IL17*occ(X.IL17[i])+KW.IL22*occ(X.IL22[i])+KW.TNF*occ(X.TNF[i])+KW.IL13*occ(X.IL13[i]));
  field(FLI.CXCL8);field(FLI.CCL20);
  for(let i=0;i<n;i++)if(ty[i]==='NEU'&&alive[i])aN[i]=sig(-2+3*occ(X.CXCL8[i]));
@@ -337,8 +335,39 @@ function simulate(T,pert,cx,cy,R,lam,ref){
    if(S0.inj){const d=Math.hypot(cx-C[i].x,cy-C[i].y);if(d<=cut){const v=INJ*Math.exp(-d/lam)/Math.sqrt(d+4);sh.INJ=(sh.INJ||0)+v;tot+=v}}
    if(!tot)continue;for(const t in sh){const k=t+'>'+ty[i];acc[k]=(acc[k]||0)+sigv*sh[t]/tot}}
   for(const k in acc){const [s,t]=k.split('>');inter.push({lr:f.lr,source:s,target:t,score:acc[k]})}}
- return {state,alive,inter,F,nx,ny,ref:R0};
+ return {state,alive,inter,F,nx,ny,ref:R0,prog:GNN?gnnPredict(T,X,alive):null};
 }
+// ---- Layer 2: keratinocyte response GNN (scripts/train_gnn.py) ----
+// 2-layer GraphSAGE (mean over neighbours within 30 µm). Input per cell: type one-hot + receptor occupancy of IL-17, IL-22, TNF, IL-13, IFN-γ
+// from the field above. Output per keratinocyte: 27 response genes (standardised), averaged into 4 programs. Trained on 109 Xenium sections.
+let GNN=null;
+const PROGL={IL17:'IL-17 program',TNF:'TNF / NF-κB program',IFN:'Interferon program',T2:'Type 2 (IL-13) program'};
+function mcard(M){const N={baseline:'Layer mean only',field_lin:'Own field, linear',mlp_own:'Own field, MLP (no neighbours)',gnn_struct:'GNN, neighbour cell types only',gnn_field:'GNN, cell types + fields (used here)',celcomen:'Celcomen (official package)'},cv={...M.cv,...(M.celcomen?{celcomen:M.celcomen}:{})},ps=Object.keys(PROGL);
+ const f=v=>v==null||isNaN(v)?'–':v.toFixed(2);
+ $('#mcb').innerHTML=`<p>Each model predicts ${M.genes.length} response genes in every keratinocyte; five-fold cross-validation with whole donors held out (${M.n_kc.toLocaleString('en')} keratinocytes, ${M.n_sections} sections, ${M.n_donors} donors). Numbers: correlation of the program score (mean of its standardised genes) with the measured one over all held-out keratinocytes; in brackets, the median correlation inside one section.</p><table class="mc"><tr><th>Model</th><th>genes, mean r</th>${ps.map(p=>`<th>${esc(PROGL[p].replace(' program',''))}</th>`).join('')}</tr>${Object.entries(cv).map(([k,v])=>`<tr><td>${esc(N[k]||k)}</td><td>${f(v.gene_r_mean)}</td>${ps.map(p=>`<td>${f(v.programs[p]?.r)} (${f(v.programs[p]?.within_r)})</td>`).join('')}</tr>`).join('')}</table><p>${esc(M.card_note||'')}</p>`}
+function gnnInit(M){mcard(M);const f=(k,r,c)=>Float32Array.from(M.weights[k].flat());
+ const d=M.types.length+M.fields.length,h=M.hidden||64,g=M.genes.length;
+ M.W={s1:f('s1.weight'),b1:f('s1.bias'),n1:f('n1.weight'),s2:f('s2.weight'),b2:f('s2.bias'),n2:f('n2.weight'),o:f('out.weight'),bo:f('out.bias'),d,h,g};
+ M.pidx=Object.fromEntries(Object.entries(M.programs).map(([p,gs])=>[p,gs.map(x=>M.genes.indexOf(x))]));GNN=M}
+function gnnAdj(T){if(T._adj)return T._adj;const C=T.cells,n=C.length,r=GNN.radius_um,cs=r,grid=new Map();
+ C.forEach((c,i)=>{const k=Math.floor(c.x/cs)+','+Math.floor(c.y/cs);(grid.get(k)||grid.set(k,[]).get(k)).push(i)});
+ const nb=[];for(let i=0;i<n;i++){const gx=Math.floor(C[i].x/cs),gy=Math.floor(C[i].y/cs),l=[];
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of grid.get((gx+dx)+','+(gy+dy))||[])if(j!==i&&Math.hypot(C[j].x-C[i].x,C[j].y-C[i].y)<r)l.push(j);nb.push(l)}
+ return T._adj=nb}
+function gnnPredict(T,X,alive){const W=GNN.W,{d,h,g}=W,C=T.cells,n=C.length,nb=gnnAdj(T),ti=Object.fromEntries(GNN.types.map((t,i)=>[t,i])),nt=GNN.types.length;
+ const x=new Float32Array(n*d);for(let i=0;i<n;i++){x[i*d+(ti[C[i].type]??ti.OTH)]=1;GNN.fields.forEach((f,k)=>{x[i*d+nt+k]=Math.min(occ(X[f][i]),GNN.occ_max?GNN.occ_max[f]:1)})}
+ const layer=(inp,din,Ws,b,Wn)=>{const out=new Float32Array(n*h),agg=new Float32Array(din);
+  for(let i=0;i<n;i++){if(!alive[i])continue;agg.fill(0);let q=0;for(const j of nb[i])if(alive[j]){q++;for(let k=0;k<din;k++)agg[k]+=inp[j*din+k]}
+   if(q)for(let k=0;k<din;k++)agg[k]/=q;
+   for(let o=0;o<h;o++){let v=b[o];const r=o*din;for(let k=0;k<din;k++)v+=Ws[r+k]*inp[i*din+k]+Wn[r+k]*agg[k];out[i*h+o]=v>0?v:0}}
+  return out};
+ const h1=layer(x,d,W.s1,W.b1,W.n1),h2=layer(h1,h,W.s2,W.b2,W.n2);
+ const P=Object.fromEntries(Object.keys(GNN.programs).map(p=>[p,new Float32Array(n).fill(NaN)])),z=new Float32Array(g);
+ for(let i=0;i<n;i++){if(!alive[i]||(C[i].type!=='KCb'&&C[i].type!=='KCs'))continue;
+  for(let o=0;o<g;o++){let v=W.bo[o];for(let k=0;k<h;k++)v+=W.o[o*h+k]*h2[i*h+k];z[o]=v}
+  for(const p in P){const ix=GNN.pidx[p];let v=0;for(const j of ix)v+=z[j];P[p][i]=v/ix.length}}
+ return P}
+const zc=z=>Math.max(0,Math.min(1,(z+.5)/2.5));
 // Units: 1 = the level that a single cell secreting one transcript-equivalent produces 30 µm away, times kh
 // (kh = how many such sources half-occupy the receptor). The same scale for every section, so differences come from the data.
 const FREF={};
@@ -352,8 +381,17 @@ function buildResult(T,pi,cx,cy,R,href){
  a.inter.forEach(x=>{const o=m.get(key(x))||{lr:x.lr,source:x.source,target:x.target,before:0};o.after=x.score;m.set(key(x),o)});
  const r3=v=>v==null?null:Math.round(v*1000)/1000;
  // measured KC score where available: before = measured, after = measured x model ratio
- const bs=i=>T.cells[i].m!=null?T.cells[i].m:b.state[i];
- const as=i=>{const m=T.cells[i].m;if(m==null||a.state[i]==null||b.state[i]==null)return a.state[i];return Math.min(1,m*(b.state[i]>.01?a.state[i]/b.state[i]:1))};
+ let bs=i=>T.cells[i].m!=null?T.cells[i].m:b.state[i];
+ let as=i=>{const m=T.cells[i].m;if(m==null||a.state[i]==null||b.state[i]==null)return a.state[i];return Math.min(1,m*(b.state[i]>.01?a.state[i]/b.state[i]:1))};
+ let programs=null;
+ if(b.prog){// keratinocytes: before = measured program (standardised), after = measured + GNN(after) - GNN(before)
+  const zb=(p,i)=>{const m=T.prog&&T.prog[p]&&T.prog[p][i];return m!=null?m:b.prog[p][i]};
+  const za=(p,i)=>a.alive[i]?zb(p,i)+(a.prog[p][i]-b.prog[p][i]):null;
+  const isK=i=>T.cells[i].type==='KCb'||T.cells[i].type==='KCs';
+  bs=(f=>i=>isK(i)&&!isNaN(b.prog[S.prog][i])?zc(zb(S.prog,i)):f(i))(bs);as=(f=>i=>isK(i)&&!isNaN(b.prog[S.prog][i])?(a.alive[i]?zc(za(S.prog,i)):null):f(i))(as);
+  const dis=T.disease==='AD'?'AD':'psoriasis',nl=(GNN.ref_nl||{})[dis]||{};programs={};
+  for(const p in GNN.programs){let sb=0,sa=0,q=0;for(let i=0;i<T.cells.length;i++){if(!isK(i)||isNaN(b.prog[p][i])||!a.alive[i])continue;if(Math.hypot(T.cells[i].x-cx,T.cells[i].y-cy)>R)continue;sb+=zb(p,i);sa+=za(p,i);q++}
+   const ex=q?sb/q-(nl[p]??0):0;programs[p]=q?{before:sb/q,after:sa/q,excess:ex,frac:ex>.15?(sa-sb)/q/ex:null,dis}:null}}
  return {schema:'dermalink.perturbation/v1',source:(T.sample?'ligand-field model on real Xenium cells':'ligand-field model on a synthetic section')+', signal range '+S.lam+' µm',
   sample:{id:T.id,label:T.label,sample_id:T.sample||null,condition:T.cond,units:'um',width:W,height:H},
   cell_types:TYPES.map(t=>({id:t.id,label:t.label})),
@@ -362,12 +400,12 @@ function buildResult(T,pi,cx,cy,R,href){
   prediction:{cells:T.cells.map((c,i)=>({id:c.id,state:r3(as(i)),removed:!a.alive[i]})),
    interactions:[...m.values()].map(o=>({...o,before:r3(o.before),after:r3(o.after)}))},
   field:{nx:b.nx,ny:b.ny,h:GH,b:b.F,a:a.F},
-  reference:{healthy_kc_activation:href}};
+  programs,reference:{healthy_kc_activation:href}};
 }
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TCOL=Object.fromEntries(TYPES.map(t=>[t.id,t.c])),TLAB=Object.fromEntries(TYPES.map(t=>[t.id,t.label]));
-const S={lam:50,fld:'IL17',lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:470,cy:190,colby:'type',view:'split',split:.5,anim:1,res:null};
+const S={prog:'IL17',lam:50,fld:'IL17',lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:470,cy:190,colby:'type',view:'split',split:.5,anim:1,res:null};
 const DS={
  xenium:{label:'Xenium skin atlas (Haniffa lab)',d:'Real Xenium 5k sections, single-cell resolution. One 1000 × 560 µm window per section, chosen where immune cells meet the epidermis.',sl:[]},
  demo:{label:'Synthetic demo',d:'Two generated sections for trying the studio.',sl:[['demo-healthy','healthy',0,'Healthy skin (synthetic)'],['demo-psoriasis','psoriasis',0,'Psoriasis lesion (synthetic)']]}};
@@ -454,8 +492,18 @@ function legend(){const L=$('#legend');
  if(S.colby==='fld'){const f=FLI[S.fld];L.innerHTML=`<span>${esc(f.lab)} level, modelled:<span class="ramp" style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(seq).join(',')})"></span>${fMax().toFixed(1)}× half-occupancy (top 2% of this section, Before)</span><span>Sources: ${esc(Object.keys(f.src).map(t=>TLAB[t]).join(', '))}${f.genes.length?' (more where '+esc(f.genes.join('/'))+' mRNA was measured)':', in proportion to their activity'}</span><span>Taken up by: ${esc(f.rcv.map(t=>TLAB[t]).join(', '))}</span>`}
  else if(S.colby==='lig'){const T=tis(),n=(T&&T.expr&&T.expr[S.lig]||[]).length;L.innerHTML=T&&T.expr?`<span><i style="background:radial-gradient(#ffd166,#ff5a6e)"></i>${esc(S.lig)} mRNA detected in ${n} of ${T.cells.length.toLocaleString('en')} cells (brighter = more transcripts), measured</span>`:'<span>Ligand expression exists only for the Xenium sections, not the synthetic demo.</span>'}
  else if(S.colby==='type'){const ids=TYPES.map(t=>t.id).filter(id=>D.cells.some(c=>c.type===id));L.innerHTML=ids.map(id=>`<span><i style="background:${esc(TCOL[id]||'#888')}"></i>${esc(TLAB[id]||id)}</span>`).join('')}
- else L.innerHTML=`<span>Activity: quiet<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>inflamed</span>`+(S.colby==='delta'?`<span>After side, change:<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>up</span>`:'')+`<span><i style="background:${GHOST}"></i>no activity readout</span><span><i style="border:1px solid #fff8"></i>removed</span>`}
-function figures(){const m=D.m,ref=D.r.reference?.healthy_kc_activation,[b,a]=m.kc;
+ else L.innerHTML=(GNN?`<span>${esc(PROGL[S.prog])} (${esc(GNN.programs[S.prog].slice(0,4).join(', '))}…), keratinocytes; before measured, after = measured + GNN change</span>`:'')+`<span>Activity: quiet<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>inflamed</span>`+(S.colby==='delta'?`<span>After side, change:<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>up</span>`:'')+`<span><i style="background:${GHOST}"></i>no activity readout</span><span><i style="border:1px solid #fff8"></i>removed</span>`}
+function figures(){if(D.r.programs)return figuresP();figuresOld()}
+const fmtG=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(0)+'%';
+function figuresP(){const m=D.m,P=D.r.programs,pr=P[S.prog]||{},dl=pr.dis==='AD'?'AD':'psoriasis';
+ const F=Object.keys(PROGL).map(p=>{const o=P[p];if(!o)return ['–',PROGL[p],'',p===S.prog];if(o.frac!=null)return [fmtG(o.frac),PROGL[p],Math.abs(o.frac)<.03?'':o.frac<0?'dn':'up',p===S.prog];const dz=o.after-o.before;return [(dz>=0?'+':'−')+Math.abs(dz).toFixed(2)+' SD',PROGL[p]+' (circle at non-lesional level: change in SD)',Math.abs(dz)<.03?'':dz<0?'dn':'up',p===S.prog]});
+ F.push([fmtP(pct(...m.th)),'TRM / Th17 activity',cls(pct(...m.th))],[fmtP(pct(...m.ne)),'neutrophil activation',cls(pct(...m.ne))],[String(m.rem),'cells removed',''],[String(m.n),'cells in region','']);
+ $('#figs').innerHTML=`<p class="fig-l" style="grid-column:1/-1;margin:0">Keratinocyte programs (GNN): change as a share of how far this circle is above non-lesional ${dl} skin (−100% = back to non-lesional); where it is not above, change in SD of the program across keratinocytes</p>`+F.map(f=>`<div class="fig-b"${f[3]?' style="outline:1px solid var(--mut)"':''}><div class="fig-n ${f[2]}">${esc(f[0])}</div><div class="fig-l">${esc(f[1])}</div></div>`).join('');
+ const p=D.r.perturbation,ch=pr.frac,cond=(D.r.sample.label||'tissue').replace(/ \(synthetic\)/,''),pl=PROGL[S.prog];
+ $('#title').textContent=p.kind==='none'?`Untreated ${cond.toLowerCase()}: ${pl.toLowerCase()} ${pr.before==null?'n/a':(pr.before>0?'+':'')+pr.before.toFixed(2)} (0 = average keratinocyte of 109 sections)`
+  :`${p.label.replace(/ \(.*\)/,'').replace(' at the circle centre','')}${p.kind==='inj'?' at the centre of a':' in a'} ${2*p.radius} µm-wide circle ${ch==null?((d=>Math.abs(d)<.03?'barely changes the '+pl:(d<0?'lowers':'raises')+' the '+pl+' by '+Math.abs(d).toFixed(2)+' SD')((pr.after??0)-(pr.before??0))):Math.abs(ch)<.03?'barely changes the '+pl:(ch<0?'lowers':'raises')+' the '+pl+' by '+Math.abs(ch*100).toFixed(0)+'% of its excess over non-lesional skin'}`;
+ $('#lede').textContent=`${D.r.sample.id} · ${cond}${D.r.sample.sample_id?' (atlas sample '+D.r.sample.sample_id+')':''} · ${p.label} · region centre (${p.center.join(', ')}) µm, radius ${p.radius} µm · ${D.r.source} + keratinocyte response GNN`}
+function figuresOld(){const m=D.m,ref=D.r.reference?.healthy_kc_activation,[b,a]=m.kc;
  const rescue=ref!=null&&b!=null&&a!=null&&b-ref>.05?(b-a)/(b-ref)*100:null;
  const F=[[fmtP(pct(...m.kc)),'keratinocyte activation',cls(pct(...m.kc))],[fmtP(pct(...m.th)),'TRM / Th17 activity',cls(pct(...m.th))],[fmtP(pct(...m.ne)),'neutrophil activation',cls(pct(...m.ne))],
   [rescue==null?'–':Math.round(rescue)+'%','of the way back to healthy keratinocytes',rescue>2?'dn':''],[String(m.rem),'cells removed',''],[String(m.n),'cells in region','']];
@@ -605,7 +653,7 @@ const GAL=[
  ['Inflamed keratinocytes in a plaque','Measured inflammation score (SERPINB4, DEFB4A…) of every keratinocyte; compare with the non-lesional section in the list.','Tissue · measured',()=>studio('PSO-L-CE5',{colby:'state'})],
  ['Block IL-17A in part of a plaque','Field model on real cells: an antibody soaks up IL-17 in the circle and keratinocyte activity drops.','Studio · field model',()=>studio('PSO-L-CE5',{pert:2,colby:'delta',cx:700,cy:252})],
  ['Where IL-17 reaches (modelled field)','IL-17 spreading from TRM cells into the epidermis, before and after an anti-IL-17A antibody.','Studio · field model',()=>studio('PSO-L-CE5',{pert:2,colby:'fld',fld:'IL17',cx:700,cy:252})],
- ['IL-13 injected into non-lesional AD skin','A point source of IL-13: how far it reaches. The activity score is built from IL-17 target genes, so keratinocytes show no response to it here.','Studio · field model',()=>studio('AD-NL-BK22',{pert:7,colby:'fld',fld:'IL13',cx:800,cy:196})],
+ ['IL-13 injected into non-lesional AD skin','A point source of IL-13: how far it reaches and what the response network predicts for each keratinocyte program (it only knows the IL-13 levels seen in the sections).','Studio · field model',()=>studio('AD-NL-BK22',{pert:7,colby:'fld',fld:'IL13',cx:800,cy:196})],
  ['CCL17 in an AD lesion','Dendritic cells making CCL17, a type 2 chemokine, across the dermis.','Tissue · measured',()=>studio('AD-L-BK22',{colby:'lig',lig:'CCL17'})],
  ['Thicker epidermis in a plaque (Visium)','Patient 5, non-lesional vs lesional: suprabasal keratinocytes go from 10% to 35% of an average spot. Patient 4 (also in the list) shows no such change.','Visium · patient data',()=>{VS.type='KC_suprabasal';VS.l='PSO_NON_LES_P5';VS.r='PSO_LES_P5';if(VIS){$('#vtype').value=VS.type;$('#vl').value=VS.l;$('#vr').value=VS.r;vAll()}$('#visp').scrollIntoView({behavior:'smooth',block:'start'})}],
  ['Everything that changes in psoriasis','All pathways, strongest changes first, coloured by pathway.','Compare · patient data',()=>compare('psoriasis','all','path')]];
@@ -627,6 +675,8 @@ const newSection=()=>{fillLig();run(false);syncMeasured();adWarn()};
 $('#ds').addEventListener('change',e=>{S.ds=e.target.value;S.sl=0;fillSl();newSection()});
 $('#sl').addEventListener('change',e=>{S.sl=+e.target.value;newSection()});
 seg('#colby','colby',()=>{$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld';legend();draw()});
+$('#prog').innerHTML=Object.entries(PROGL).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('#prog').value=S.prog;
+$('#prog').addEventListener('change',e=>{S.prog=e.target.value;if(S.res)run(false)});
 $('#fld').innerHTML=FL.map(f=>`<option value="${f.id}">${esc(f.lab)}</option>`).join('');$('#fld').value=S.fld;
 $('#fld').addEventListener('change',e=>{S.fld=e.target.value;legend();draw()});
 $('#lam').addEventListener('input',e=>{S.lam=+e.target.value;$('#lamv').textContent=S.lam+' µm';HREF=null;pending()});$('#lamv').textContent=S.lam+' µm';
@@ -637,6 +687,7 @@ $('#run').addEventListener('click',()=>run(true));
 run(false);
 const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return r.json()});
 (async()=>{
+ try{gnnInit(await getJ('data/gnn_model.json'))}catch(e){console.warn('GNN not loaded',e)}
  try{const meta=(await getJ('data/sections.json')).filter(m=>/^[\w-]+$/.test(m.id));
   const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json')));
   recs.forEach(r=>{REAL[r.id]=realTissue(r)});HREF=null;

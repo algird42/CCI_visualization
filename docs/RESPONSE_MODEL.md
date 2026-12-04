@@ -1,29 +1,52 @@
 # Stage 4, layer 2: keratinocyte response model
 
-Data: 382,729 keratinocytes (up to 4000 per section) from 109 Haniffa Xenium 5k sections, 25 donors
-(`scripts/build_response_features.py`). Target: measured inflammation score of each keratinocyte
-(SERPINB4, DEFB4A, TYMP, ZC3H12A, A2ML1, MX1, TGM1, SGK1; raw / q, q = 0.714, capped at 1).
-Evaluation: 5-fold cross-validation with whole donors held out (`scripts/train_response.py`).
+## v2 (current): four response programs and a graph neural network
 
-| Model | Parameters | r | R² | section-mean r | within-section r (median) |
+Data: all 1.67 M cells of 109 Haniffa Xenium 5k sections (25 donors); 556,101 keratinocytes are scored
+(`scripts/build_graph_data.py`). Per cell: Studio cell type and the receptor occupancy of five cytokine fields
+(IL-17, IL-22, TNF, IL-13 and the new IFN-γ field) from the same ligand-field model as the page.
+
+Targets: 27 genes of the 5k panel detected in at least 5% of keratinocytes, in four programs:
+
+| Program | Genes | Source |
+|---|---|---|
+| IL-17 | DEFB4A, SERPINB4, ZC3H12A, IL36G, TYMP | psoriasis literature |
+| TNF / NF-κB | NFKB2, NFKB1, TNIP1, RELB, MAFF, RIPK2 | CytoSig TNF top responders |
+| Interferon | IFIT1, IFIT3, MX1, STAT1, IRF7, OAS1, OAS3, STAT2, IFI44L, RSAD2, GBP1, IRF1 | CytoSig IFN-γ / type I |
+| Type 2 | SERPINB4, ALOX15, TNC, DPP4, SOCS1 | IL-13 keratinocyte signatures |
+
+Classic type 2 keratinocyte genes (CCL26, NTRK1, SH2D1B, CA2, CISH…) are missing from the panel or almost never
+detected, and AD lesional vs non-lesional keratinocytes differ little on all four programs (section means
+0.04–0.10 SD), so the type 2 readout is weak.
+
+Models (`scripts/train_gnn.py`, 5-fold CV, whole donors held out). Correlation of each program score with the
+measured one over held-out keratinocytes (median within a section in brackets):
+
+| Model | genes, mean r | IL-17 | TNF | IFN | Type 2 |
 |---|---:|---:|---:|---:|---:|
-| Layer mean only | 2 | 0.19 | 0.04 | 0.25 | 0.20 |
-| Field model, fitted weights (used on the page) | 6 | 0.35 | 0.12 | 0.75 | 0.19 |
-| MLP on neighbour cell types (40 and 150 µm) | 6.5k | 0.56 | 0.29 | 0.76 | 0.25 |
-| + neighbours' cytokine mRNA | 8.1k | 0.70 | 0.48 | 0.91 | 0.24 |
-| + field occupancies | 8.3k | 0.69 | 0.48 | 0.94 | 0.24 |
+| Layer mean only | 0.04 | 0.14 (0.09) | 0.00 | 0.03 | −0.03 |
+| Own field, linear | 0.10 | 0.36 (0.11) | 0.13 | 0.15 | 0.19 |
+| Own field, MLP | 0.11 | 0.39 (0.10) | 0.13 | 0.18 | 0.21 |
+| GNN, cell types only | 0.11 | 0.28 (0.16) | 0.14 | 0.17 | 0.15 |
+| **GNN, cell types + fields** | **0.14** | **0.51 (0.14)** | **0.16** | **0.18** | **0.26** |
 
-Fitted field weights (all data): intercept −3.57, suprabasal 1.13, IL-17 7.88, IL-22 1.20, TNF 0.24, IL-13 −0.29.
-The page uses them, with IL-13 set to 0: its negative weight comes from AD sections having IL-13 and a
-low score (the score genes are mostly IL-17 targets), not from IL-13 calming keratinocytes.
+Per-cell gene correlations are low because single Xenium transcripts are sparse; program scores are the readout.
+The GNN with fields is best on every program, and fields add the most for IL-17 and type 2.
 
-Reading:
-- Neighbourhood explains far more than the 6-parameter field model, and every model ranks sections well.
-- Inside a section no model beats the layer much (r ≈ 0.2): they mostly separate inflamed from calm tissue.
-- Neighbours' cytokine mRNA partly echoes the same inflammation (spatially smooth), so the graph model
-  describes the niche rather than a cause. Only the field model can be perturbed, so the page uses it.
-- Effect on the page: anti-IL-17A in a 300 µm circle of the PSO-L-CE5 plaque now lowers keratinocyte
-  activation by 56% (was 17–24% with hand-set weights); anti-TNF and anti-IL-4Rα change little.
+In-silico perturbations (whole lesional sections, occupancy of one cytokine set to 0, change as a share of the
+lesional − non-lesional gap of the GNN's predictions): psoriasis, IL-17 off → IL-17 program −60%, IFN −36%,
+type 2 −60%; TNF off → TNF program −48%, IFN −44%; IL-13 and IFN-γ off → under 6%.
 
-Next: compare the model's anti-IL-17 / anti-IL-4Rα scenarios with the treated Haniffa sections
-(virtual biologic), and Celcomen.
+In the Studio: the GNN runs in the browser on the window's cells (`gnnPredict`), inputs capped at the 99.9th
+percentile of training occupancies (`scripts/gnn_reference_levels.py`). Before = measured program (exported by
+`scripts/export_studio_programs.py`), After = measured + GNN change; the change is reported as a share of the
+circle's excess over non-lesional skin of the same disease. Example: anti-IL-17A in a 300 µm circle of PSO-L-CE5
+lowers the IL-17 program by 45% of that excess, TNF −22%, type 2 −48%.
+
+Celcomen comparison: `scripts/celcomen_compare.py` (official package, same sections, folds and genes).
+
+## v1 (superseded): one inflammation score
+
+Logistic model on 6 parameters and an MLP on averaged neighbour features (`scripts/train_response.py`,
+`build_response_features.py`): field model r 0.35, neighbour MLP r 0.69 on the 8-gene score; the score followed
+IL-17 targets only, so anti-TNF and anti-IL-4Rα had no effect.
