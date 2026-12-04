@@ -80,6 +80,12 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 .cctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:0 14px}
 .cctl label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
 @media(max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.gal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:14px}
+.card{scroll-snap-align:start;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;min-height:44px}
+.card:hover{border-color:var(--dapi)}.card b{font:600 15px Sora,Inter,sans-serif;line-height:1.25}.card span{font-size:13px;color:var(--mut);line-height:1.35}.card em{font-style:normal;font-size:12px;color:#aab4ff;margin-top:auto}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.vis{position:relative;aspect-ratio:1/1;background:#05050a;border-radius:8px}.vis canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:760px){.vgrid{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:13px;color:var(--mut);margin-top:14px;max-width:110ch}
 @media(max-width:1150px){.studio{grid-template-columns:240px minmax(0,1fr)}.side{grid-column:1/-1}.side .figs{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}}
 @media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
@@ -92,6 +98,8 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <h1 id="title">Predict how a skin section responds to a local intervention</h1>
   <p class="sub" id="lede">Loading Xenium sections…</p>
  </div></div>
+ <h2 style="font-size:17px;margin-bottom:8px">Start here: ready-made views</h2>
+ <div class="gal" id="gal" aria-label="Ready-made views"></div>
  <div class="studio">
   <aside class="pan ctl" aria-label="Inputs">
    <label for="ds">Dataset</label>
@@ -164,6 +172,15 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <div><h2 style="font-size:17px">Largest changes</h2><div class="rows" id="mlr"></div></div>
   </div>
  </section>
+<section class="pan cmp" id="visp" aria-label="Visium sections">
+  <span class="scope w">Patient data, not the model</span>
+  <h2>Visium: which cells sit where (Castillo et al., psoriasis)</h2>
+  <p class="fig-l">A second, independent dataset. Each dot is one Visium spot (55 µm, about 10 cells); its mix of cell types comes from deconvolution (cell2location) against the Haniffa scRNA atlas, so it is an estimate. T cells are one type here. Left and right default to non-lesional and lesional skin of the same patient. Hover a spot for its mix.</p>
+  <div class="cctl"><div><label for="vtype">Show</label><select id="vtype"></select></div><div><label for="vl">Left section</label><select id="vl"></select></div><div><label for="vr">Right section</label><select id="vr"></select></div></div>
+  <p class="msg" id="vmsg"></p>
+  <div class="vgrid"><div><div class="vis"><canvas id="vcl"></canvas><div class="tip" id="vtl"></div></div><p class="fig-l" id="vsl"></p></div><div><div class="vis"><canvas id="vcr"></canvas><div class="tip" id="vtr"></div></div><p class="fig-l" id="vsr"></p></div></div>
+  <div class="legend" id="vlg" style="border-top:0;padding:10px 0 0"></div>
+ </section>
  <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes); everything the intervention changes still comes from a toy IL-23 / IL-17 / TNF signalling model run on those real cells, not from the trained DermaLink model; atopic dermatitis sections get the same psoriasis-style loop. TRM cells stand in for the IL-17 producers.</p>
 </div>
 <script>
@@ -189,7 +206,7 @@ const TYPES=[
  {id:'OTH',label:'Other / unassigned',c:'#55505f'}];
 const G2T={KC_basal:'KCb',KC_suprabasal:'KCs',KC_appendage:'APP',Melanocyte:'MEL',Fibroblast:'FIB',Endothelial:'END',Pericyte_SMC:'PER',Schwann_neural:'SCH',T_TRM:'TH17',Treg:'T',T_other:'T',ILC_NK:'NK',B_plasma:'B',DC:'DC',LC:'DC',Mono_Mac:'MAC',Mast_cell:'MAST',Neutrophil:'NEU'};
 // atlas CCI groups (src/cci/celltypes.py), for the measured network
-const GCOL={KC_basal:'#1f6f8b',KC_suprabasal:'#5fa8c9',KC_appendage:'#a6cee3',Melanocyte:'#6a3d9a',Fibroblast:'#b8860b',Endothelial:'#d95f02',Pericyte_SMC:'#f4a261',Schwann_neural:'#8c6d31',T_TRM:'#e0303f',Treg:'#fb9a99',T_other:'#d6604d',ILC_NK:'#e78ac3',B_plasma:'#9b59b6',DC:'#2ca02c',LC:'#98df8a',Mono_Mac:'#17becf',Mast_cell:'#bcbd22',Other:'#9e9e9e'};
+const GCOL={T_cell:'#e0303f',KC_basal:'#1f6f8b',KC_suprabasal:'#5fa8c9',KC_appendage:'#a6cee3',Melanocyte:'#6a3d9a',Fibroblast:'#b8860b',Endothelial:'#d95f02',Pericyte_SMC:'#f4a261',Schwann_neural:'#8c6d31',T_TRM:'#e0303f',Treg:'#fb9a99',T_other:'#d6604d',ILC_NK:'#e78ac3',B_plasma:'#9b59b6',DC:'#2ca02c',LC:'#98df8a',Mono_Mac:'#17becf',Mast_cell:'#bcbd22',Other:'#9e9e9e'};
 const COND={
  healthy:{label:'Healthy skin',thick:68,ridge:14,per:170,imm:.06,ves:7,seed:11,e23:.35,tnfDC:.25,tnfMAC:.2,bias:0,mix:{TH17:.06,DC:.3,MAC:.38,T:.26}},
  nonlesional:{label:'Psoriasis non-lesional',thick:84,ridge:30,per:160,imm:.14,ves:9,seed:17,e23:.5,tnfDC:.4,tnfMAC:.3,bias:.5,mix:{TH17:.14,DC:.3,MAC:.3,T:.26}},
@@ -486,6 +503,51 @@ for(const id of ['cL','cR']){const sv=$('#'+id);
  sv.addEventListener('pointerover',e=>{const n=e.target.closest('circle.n');if(n&&CC.hl!==n.dataset.id){CC.hl=n.dataset.id;cHl();cTissue($('#tL'),CC.ref);cTissue($('#tR'),'lesional')}});
  sv.addEventListener('pointerleave',()=>{if(CC.hl){CC.hl=null;cHl();cTissue($('#tL'),CC.ref);cTissue($('#tR'),'lesional')}})}
 const rc=new ResizeObserver(()=>{if(CDATA[CC.dis])cDraw()});rc.observe($('#cL'));
+// ---- Visium (Castillo) ----
+let VIS=null;const VS={type:'pie',l:'PSO_NON_LES_P5',r:'PSO_LES_P5'};
+const vName=x=>`${x.id} · ${x.condition==='healthy'?'healthy':'psoriasis '+(x.condition==='nonlesional'?'non-lesional':'lesional')}${x.pasi&&x.pasi!=='0.0'?' (PASI '+x.pasi+')':''}`;
+function vDraw(side){if(!VIS)return;const cvv=$(side==='l'?'#vcl':'#vcr'),sec=VIS.sections.find(x=>x.id===VS[side]);if(!sec)return;
+ const w=cvv.clientWidth,h=cvv.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;cvv.width=w*dpr;cvv.height=h*dpr;const g=cvv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ const mxx=Math.max(...sec.spots.map(p=>p[0]))+60,mxy=Math.max(...sec.spots.map(p=>p[1]))+60,sc=Math.min(w/mxx,h/mxy),ox=(w-mxx*sc)/2+30*sc,oy=(h-mxy*sc)/2+30*sc,r=Math.max(1.5,27.5*sc),ti=VIS.types.indexOf(VS.type);
+ cvv._geo={sc,ox,oy,sec};
+ for(const p of sec.spots){const X=ox+p[0]*sc,Y=oy+p[1]*sc;
+  if(ti<0){let a0=-Math.PI/2;VIS.types.forEach((t,k)=>{const f=p[3+k]/100;if(f<=0)return;g.fillStyle=GCOL[t]||'#888';g.beginPath();g.moveTo(X,Y);g.arc(X,Y,r,a0,a0+f*2*Math.PI);g.closePath();g.fill();a0+=f*2*Math.PI})}
+  else{g.fillStyle=seq(Math.min(1,p[3+ti]/40));g.beginPath();g.arc(X,Y,r,0,7);g.fill()}}
+ const L=500*sc;g.fillStyle='#fff';g.fillRect(w-12-L,h-12,L,2.5);g.font='11px Inter';g.textAlign='right';g.fillText('500 µm',w-12,h-17);
+ const mean=ti<0?null:sec.spots.reduce((a,p)=>a+p[3+ti],0)/sec.spots.length;
+ $(side==='l'?'#vsl':'#vsr').textContent=`${vName(sec)} · ${sec.spots.length} spots`+(mean==null?'':` · ${glab(VS.type)} on average ${mean.toFixed(1)}% of a spot`)}
+function vAll(){vDraw('l');vDraw('r');
+ $('#vlg').innerHTML=VS.type==='pie'?VIS.types.map(t=>`<span><i style="background:${esc(GCOL[t]||'#888')}"></i>${esc(glab(t))}</span>`).join(''):`<span>${esc(glab(VS.type))} share of the spot: 0%<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>40% or more</span>`}
+for(const side of ['l','r']){const cvv=$(side==='l'?'#vcl':'#vcr'),tp=$(side==='l'?'#vtl':'#vtr');
+ cvv.addEventListener('pointermove',e=>{const G=cvv._geo;if(!G)return;const b=cvv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,ux=(x-G.ox)/G.sc,uy=(y-G.oy)/G.sc;
+  let best=null,bd=50*50;for(const p of G.sec.spots){const d=(p[0]-ux)**2+(p[1]-uy)**2;if(d<bd){bd=d;best=p}}
+  if(!best){tp.style.display='none';return}const top=VIS.types.map((t,k)=>[t,best[3+k]]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,f])=>`${glab(t)} ${f}%`).join(', ');
+  tp.textContent=`${G.sec.region_names[best[2]]}: ${top}`;tp.style.display='block';tp.style.left=Math.max(4,Math.min(x+12,b.width-tp.offsetWidth-4))+'px';tp.style.top=Math.max(4,y-34)+'px'});
+ cvv.addEventListener('pointerleave',()=>tp.style.display='none')}
+async function vLoad(){try{VIS=await getJ('data/visium.json');
+ $('#vtype').innerHTML='<option value="pie">All types (pie per spot)</option>'+VIS.types.map(t=>`<option value="${esc(t)}">${esc(glab(t))}</option>`).join('');
+ const opts=VIS.sections.map(x=>`<option value="${esc(x.id)}">${esc(vName(x))}</option>`).join('');$('#vl').innerHTML=opts;$('#vr').innerHTML=opts;$('#vl').value=VS.l;$('#vr').value=VS.r;$('#vtype').value=VS.type;vAll()}
+ catch(e){$('#vmsg').textContent='Could not load the Visium sections ('+e.message+').'}}
+$('#vtype').addEventListener('change',e=>{VS.type=e.target.value;vAll()});$('#vl').addEventListener('change',e=>{VS.l=e.target.value;vDraw('l')});$('#vr').addEventListener('change',e=>{VS.r=e.target.value;vDraw('r')});
+const rv=new ResizeObserver(()=>vAll&&VIS&&vAll());rv.observe($('#vcl'));
+// ---- gallery ----
+const setSeg=(id,v)=>$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
+function studio(sec,o){const i=DS.xenium.sl.findIndex(x=>x[0]===sec);if(i<0)return;S.ds='xenium';S.sl=i;fillDs();fillSl();fillLig();adWarn();syncMeasured();
+ S.pert=o.pert??0;$('#pert').value=S.pert;S.colby=o.colby||'type';setSeg('#colby',S.colby);$('#ligw').hidden=S.colby!=='lig';if(o.lig){S.lig=o.lig;$('#lig').value=o.lig}
+ if(o.cx!=null){S.cx=o.cx;S.cy=o.cy}run(true);$('.studio').scrollIntoView({behavior:'smooth',block:'start'})}
+function compare(dis,pw,mode){CC.dis=dis;CC.ref='nonlesional';CC.mode=mode||'diff';CC.pw=pw;CC.hl=null;setSeg('#cdis',dis);setSeg('#cref2','nonlesional');setSeg('#cmode',CC.mode);
+ (async()=>{if(!CDATA[dis])CDATA[dis]=await getJ('data/cci_'+dis+'.json');cFillPw();CC.pw=pw;$('#cpw').value=pw;cDraw()})();$('.cmp').scrollIntoView({behavior:'smooth',block:'start'})}
+const GAL=[
+ ['IL-17 from resident T cells to keratinocytes','Psoriasis, non-lesional vs lesional: IL-17 arcs appear from TRM cells to keratinocytes and DC.','Compare · patient data',()=>compare('psoriasis','IL-17')],
+ ['IL-13 in atopic dermatitis','The type 2 axis: IL-13 from TRM cells to keratinocytes and myeloid cells rises in AD lesions.','Compare · patient data',()=>compare('AD','Type 2 (IL-4/13, IL-31, TSLP, IL-33)')],
+ ['Where IL-17A mRNA is found','Psoriasis plaque, Xenium: the few IL17A+ cells sit under the epidermis.','Tissue · measured',()=>studio('PSO-L-CE5',{colby:'lig',lig:'IL17A'})],
+ ['Inflamed keratinocytes in a plaque','Measured inflammation score (SERPINB4, DEFB4A…) of every keratinocyte; compare with the non-lesional section in the list.','Tissue · measured',()=>studio('PSO-L-CE5',{colby:'state'})],
+ ['Block IL-17A in part of a plaque','Toy model on real cells: keratinocyte activity drops inside the circle.','Studio · toy model',()=>studio('PSO-L-CE5',{pert:2,colby:'delta'})],
+ ['CCL17 in an AD lesion','Dendritic cells making CCL17, a type 2 chemokine, across the dermis.','Tissue · measured',()=>studio('AD-L-BK22',{colby:'lig',lig:'CCL17'})],
+ ['Thicker epidermis in a plaque (Visium)','Patient 5, non-lesional vs lesional: suprabasal keratinocytes go from 10% to 35% of an average spot. Patient 4 (also in the list) shows no such change.','Visium · patient data',()=>{VS.type='KC_suprabasal';VS.l='PSO_NON_LES_P5';VS.r='PSO_LES_P5';if(VIS){$('#vtype').value=VS.type;$('#vl').value=VS.l;$('#vr').value=VS.r;vAll()}$('#visp').scrollIntoView({behavior:'smooth',block:'start'})}],
+ ['Everything that changes in psoriasis','All pathways, strongest changes first, coloured by pathway.','Compare · patient data',()=>compare('psoriasis','all','path')]];
+$('#gal').innerHTML=GAL.map((c,i)=>`<button class="card" data-i="${i}"><b>${esc(c[0])}</b><span>${esc(c[1])}</span><em>${esc(c[2])}</em></button>`).join('');
+$('#gal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;if(!DS.xenium.sl.length&&GAL[+b.dataset.i][2].startsWith('T'))return;GAL[+b.dataset.i][3]()});
 // ---- run ----
 let raf=0;
 function show(res,animate){D=derive(res);S.res=res;legend();figures();lrRows();drawNet();cancelAnimationFrame(raf);
@@ -518,6 +580,7 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return
  try{$('#mmsg').textContent='Loading measured communication…';MEAS=await getJ('data/cci_measured.json');
   $('#ct').innerHTML=Object.keys(MEAS).map(k=>`<option value="${esc(k)}">${esc(CTL(k))}</option>`).join('');syncMeasured();
  }catch(e){$('#mmsg').textContent='Could not load measured communication ('+e.message+').'}
+ vLoad();
 })();
 }
 </script>
