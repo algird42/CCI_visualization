@@ -50,3 +50,15 @@ Celcomen comparison: `scripts/celcomen_compare.py` (official package, same secti
 Logistic model on 6 parameters and an MLP on averaged neighbour features (`scripts/train_response.py`,
 `build_response_features.py`): field model r 0.35, neighbour MLP r 0.69 on the 8-gene score; the score followed
 IL-17 targets only, so anti-TNF and anti-IL-4Rα had no effect.
+
+### Celcomen result
+
+| Model | genes, mean r | IL-17 | TNF | IFN | Type 2 |
+|---|---:|---:|---:|---:|---:|
+| Celcomen (official package, 5 epochs) | −0.05 | −0.00 | −0.06 | −0.14 | −0.03 |
+| Reference: neighbours' expression of the same genes, ridge (`scripts/neighbour_expr_baseline.py`) | 0.30 | 0.81 (0.12) | 0.20 (0.10) | 0.66 (0.17) | 0.48 (0.16) |
+
+Celcomen's unsupervised energy objective was still falling after 5 epochs (about 13 min per fold; the 15-epoch run
+ran out of 5 GB). Read out as the mean-field prediction from neighbours, it does not predict held-out donors.
+The reference row shows that neighbours of an inflamed keratinocyte share its state (spatial autocorrelation):
+good at telling sections apart, no better than the GNN inside a section, and not usable for interventions.
