@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DermaLink Perturbation Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lab instrument for showing a perturbation model to colleagues and reviewers
+   IDEA a fluorescence spatial-transcriptomics slide (Xenium/Visium) under a microscope, read by a studio console
+   PICTURE one large tissue section with a draggable before/after split, the treated region ringed, the change washing out from it
+   COLOUR fixed microscope-black ground, DAPI blue-violet support, cell-type hues glowing; red = activation up, blue = down
+   TYPE Sora for headings and figures + Inter for text
+   LAYOUT controls column left, tissue large centre, figures and LR changes right; measured patient CCI beneath; stacks title, tissue, controls on phones */
+:root{color-scheme:dark;--bg:#07070c;--pan:#11111a;--pan2:#181824;--line:#2a2a3a;--ink:#eeeaf6;--mut:#a59fb8;--dapi:#5b6cff;--up:#ff5a6e;--dn:#4aa3ff;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.fig-n{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:balance;font-weight:700}
+h2{font-size:20px;margin:0 0 4px;font-weight:600}
+p{margin:0}
+.wrap{max-width:1360px;margin:0 auto;padding:20px max(2.5vw,16px) 40px}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.brand{font:600 15px Sora,sans-serif;color:var(--mut);margin-bottom:8px}.brand b{color:var(--ink)}
+.sub{color:var(--mut);max-width:70ch}
+.studio{display:grid;grid-template-columns:260px minmax(0,1fr) 320px;gap:14px;align-items:start}
+.pan{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px}
+.ctl label,.mctl label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}.ctl label:first-child{margin-top:0}
+select,button,textarea{font:inherit;color:var(--ink)}
+select{width:100%;min-height:44px;background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg button{min-height:38px;border:0;border-radius:6px;background:none;cursor:pointer;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:#2b2b44;color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--dapi);height:30px}
+.run{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:10px;background:var(--dapi);color:#fff;font-weight:600;cursor:pointer;font-size:16px}
+.run:hover{filter:brightness(1.12)}
+.run.pending{background:var(--acc);color:#1a1405}
+.hint{font-size:13px;color:var(--mut);margin-top:10px}
+.stage{position:relative;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.fig{position:relative;width:100%;aspect-ratio:1000/560;cursor:crosshair;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;top:10px;font:600 13px Inter,sans-serif;padding:3px 9px;border-radius:20px;background:#000a;pointer-events:none}
+.tag.l{left:10px}.tag.r{right:10px}
+.tip{position:absolute;pointer-events:none;background:#000e;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;white-space:nowrap;display:none;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ramp{display:inline-block;width:140px;height:10px;border-radius:5px;vertical-align:-1px;margin:0 6px}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fig-b{background:var(--pan2);border-radius:9px;padding:10px 12px}
+.fig-n{font-size:clamp(22px,2.2vw,28px);font-weight:700;white-space:nowrap}
+.fig-l{font-size:13px;color:var(--mut);line-height:1.35}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.rows{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:13px}
+.row .nm{overflow-wrap:anywhere}.row .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row .ex{grid-column:1/-1;color:var(--mut)}
+.trk{grid-column:1/-1;position:relative;height:12px}
+.trk .ln{position:absolute;top:5px;height:2px;background:var(--mut);opacity:.5}
+.trk .d{position:absolute;top:1px;width:10px;height:10px;border-radius:50%;margin-left:-5px}
+.trk .b0{border:2px solid var(--mut);background:var(--bg)}
+.mid{display:grid;gap:14px}
+.net{position:relative;height:420px}.net svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);font:13px Inter,sans-serif}
+.meas{margin-top:14px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:10px}
+.mctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0 14px;max-width:760px}
+.msg{font-size:13px;color:var(--mut);margin-top:6px;min-height:1.2em}
+.note{font-size:13px;color:var(--mut);margin-top:14px;max-width:110ch}
+@media(max-width:1150px){.studio{grid-template-columns:240px minmax(0,1fr)}.side{grid-column:1/-1}.side .figs{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}}
+@media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr)}.mid{order:-1}.fig{min-height:0}.net{height:340px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap">
+ <div class="top"><div>
+  <div class="brand"><b>DermaLink</b> · Perturbation Studio</div>
+  <h1 id="title">Predict how a skin section responds to a local intervention</h1>
+  <p class="sub" id="lede">Loading Xenium sections…</p>
+ </div></div>
+ <div class="studio">
+  <aside class="pan ctl" aria-label="Inputs">
+   <label for="ds">Dataset</label>
+   <select id="ds"></select>
+   <p class="hint" id="dsd" style="margin-top:6px"></p>
+   <label for="sl">Tissue section</label>
+   <select id="sl"></select>
+   <label for="pert">Intervention</label>
+   <select id="pert"></select>
+   <label for="rad">Region radius <span id="radv"></span></label>
+   <input type="range" id="rad" min="40" max="320" step="10" value="150">
+   <label>Colour cells by</label>
+   <div class="seg three" id="colby"><button data-v="type" aria-pressed="true">Type</button><button data-v="state" aria-pressed="false">Activity</button><button data-v="delta" aria-pressed="false">Change</button></div>
+   <label>View</label>
+   <div class="seg three" id="view"><button data-v="before" aria-pressed="false">Before</button><button data-v="split" aria-pressed="true">Split</button><button data-v="after" aria-pressed="false">After</button></div>
+   <button class="run" id="run">Run prediction</button>
+   <p class="hint">Click or tap the tissue to move the region. In split view, drag the white line to compare. Nothing is recomputed until you press Run.</p>
+  </aside>
+  <div class="mid">
+  <section class="pan stage" aria-label="Tissue map">
+   <div class="fig" id="fig" tabindex="0" aria-label="Tissue map, before and after"><canvas id="cv"></canvas>
+    <span class="tag l">Before</span><span class="tag r" id="tagr">After · predicted</span><div class="tip" id="tip"></div></div>
+   <div class="legend" id="legend"></div>
+  </section>
+  <section class="pan"><h2>Who talks to whom in the region</h2><p class="fig-l">Toy model inside the ringed region. Line width = predicted strength after the intervention; red rose, blue fell, grey unchanged.</p>
+   <div class="net"><svg id="net" role="img" aria-label="Cell-type interaction network in the region"></svg></div></section>
+  </div>
+  <aside class="pan side" aria-label="Results">
+   <div class="figs" id="figs"></div>
+   <h2>Signals in the region</h2>
+   <p class="fig-l" style="margin-bottom:10px">Ligand–receptor score, hollow = before, filled = after</p>
+   <div class="rows" id="lr"></div>
+  </aside>
+ </div>
+ <section class="pan meas" aria-label="Measured cell-cell communication">
+  <h2>Measured in patients: how communication differs in lesions</h2>
+  <p class="fig-l">Real data, not the model. Haniffa skin atlas scRNA, LIANA+ run per sample, then samples compared (Mann–Whitney, BH FDR). Hollow / start = reference skin, filled / line width = lesional skin. Inferred from ligand and receptor mRNA, so a hypothesis about signalling, not a direct measurement.</p>
+  <div class="mctl"><div><label for="ct">Comparison</label><select id="ct"></select></div><div><label for="pw">Pathway</label><select id="pw"></select></div></div>
+  <p class="msg" id="mmsg"></p>
+  <div class="mgrid">
+   <div class="net"><svg id="mnet" role="img" aria-label="Measured cell-type communication network"></svg></div>
+   <div><h2 style="font-size:17px">Largest changes</h2><div class="rows" id="mlr"></div></div>
+  </div>
+ </section>
+ <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Activity and the “after” state still come from a toy IL-23 / IL-17 / TNF signalling model run on those real cells, not from the trained DermaLink model; atopic dermatitis sections get the same psoriasis-style loop. TRM cells stand in for the IL-17 producers.</p>
+</div>
+<script>
+{
+const W=1000,H=560,Y0=34;
+const TYPES=[
+ {id:'KCb',label:'Basal keratinocyte',c:'#7d6aa8'},
+ {id:'KCs',label:'Suprabasal keratinocyte',c:'#4f4566'},
+ {id:'APP',label:'Appendage epithelium',c:'#3f6c80'},
+ {id:'MEL',label:'Melanocyte',c:'#00a888'},
+ {id:'FIB',label:'Fibroblast',c:'#6f6a64'},
+ {id:'END',label:'Endothelial',c:'#338ced'},
+ {id:'PER',label:'Pericyte / smooth muscle',c:'#a3683a'},
+ {id:'SCH',label:'Schwann / neural',c:'#8c7a4a'},
+ {id:'TH17',label:'Resident memory T (TRM, IL-17 / IL-13)',c:'#eb6263'},
+ {id:'T',label:'Other T cell (incl. Treg)',c:'#9887ef'},
+ {id:'NK',label:'ILC / NK',c:'#e78ac3'},
+ {id:'B',label:'B / plasma cell',c:'#b07cc6'},
+ {id:'DC',label:'Dendritic / Langerhans cell',c:'#e76624'},
+ {id:'MAC',label:'Monocyte / macrophage',c:'#d28e05'},
+ {id:'MAST',label:'Mast cell',c:'#bcbd22'},
+ {id:'NEU',label:'Neutrophil',c:'#e24d8b'},
+ {id:'OTH',label:'Other / unassigned',c:'#55505f'}];
+const G2T={KC_basal:'KCb',KC_suprabasal:'KCs',KC_appendage:'APP',Melanocyte:'MEL',Fibroblast:'FIB',Endothelial:'END',Pericyte_SMC:'PER',Schwann_neural:'SCH',T_TRM:'TH17',Treg:'T',T_other:'T',ILC_NK:'NK',B_plasma:'B',DC:'DC',LC:'DC',Mono_Mac:'MAC',Mast_cell:'MAST',Neutrophil:'NEU'};
+// atlas CCI groups (src/cci/celltypes.py), for the measured network
+const GCOL={KC_basal:'#1f6f8b',KC_suprabasal:'#5fa8c9',KC_appendage:'#a6cee3',Melanocyte:'#6a3d9a',Fibroblast:'#b8860b',Endothelial:'#d95f02',Pericyte_SMC:'#f4a261',Schwann_neural:'#8c6d31',T_TRM:'#e0303f',Treg:'#fb9a99',T_other:'#d6604d',ILC_NK:'#e78ac3',B_plasma:'#9b59b6',DC:'#2ca02c',LC:'#98df8a',Mono_Mac:'#17becf',Mast_cell:'#bcbd22',Other:'#9e9e9e'};
+const COND={
+ healthy:{label:'Healthy skin',thick:68,ridge:14,per:170,imm:.06,ves:7,seed:11,e23:.35,tnfDC:.25,tnfMAC:.2,bias:0,mix:{TH17:.06,DC:.3,MAC:.38,T:.26}},
+ nonlesional:{label:'Psoriasis non-lesional',thick:84,ridge:30,per:160,imm:.14,ves:9,seed:17,e23:.5,tnfDC:.4,tnfMAC:.3,bias:.5,mix:{TH17:.14,DC:.3,MAC:.3,T:.26}},
+ psoriasis:{label:'Psoriasis lesion',thick:140,ridge:120,per:125,imm:.5,ves:13,seed:29,e23:1,tnfDC:.8,tnfMAC:.5,bias:1.3,mix:{TH17:.32,DC:.26,MAC:.18,T:.14,NEU:.1}}};
+const LR=[
+ {id:'IL23A-IL23R',s:['DC'],r:['TH17'],note:'DC primes Th17'},
+ {id:'IL17A-IL17RA',s:['TH17'],r:['KCb','KCs'],note:'Th17 drives keratinocytes'},
+ {id:'IL22-IL22RA1',s:['TH17'],r:['KCb','KCs'],note:'hyperproliferation'},
+ {id:'TNF-TNFRSF1A',s:['DC','MAC'],r:['KCb','KCs'],note:'inflammatory loop'},
+ {id:'CXCL8-CXCR2',s:['KCb','KCs'],r:['NEU'],note:'neutrophil recruitment'},
+ {id:'CCL20-CCR6',s:['KCb','KCs'],r:['TH17','DC'],note:'Th17 / DC recruitment'},
+ {id:'VEGFA-KDR',s:['KCb','KCs'],r:['END'],note:'angiogenesis'},
+ {id:'CXCL12-CXCR4',s:['FIB'],r:['T','TH17'],note:'T cell retention'}];
+const PERTS=[
+ {k:'none',t:'',label:'No intervention'},
+ {k:'block',t:'IL23A-IL23R',label:'Block IL-23 (IL23A–IL23R)'},
+ {k:'block',t:'IL17A-IL17RA',label:'Block IL-17A (IL17A–IL17RA)'},
+ {k:'block',t:'TNF-TNFRSF1A',label:'Block TNF (TNF–TNFRSF1A)'},
+ {k:'remove',t:'TH17',label:'Remove TRM / Th17 cells'},
+ {k:'remove',t:'DC',label:'Remove dendritic cells'},
+ {k:'remove',t:'NEU',label:'Remove neutrophils'}];
+const rng=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
+const dej=(c,x)=>{const p=COND[c];return Y0+p.thick+p.ridge*Math.max(0,Math.sin(2*Math.PI*x/p.per))**1.5};
+// neighbour lists within 60 um, kernel exp(-d/22)
+function nbrs(cells){
+ const R=60,g=new Map(),key=(a,b)=>a*100+b;
+ cells.forEach((q,i)=>{const k=key(q.x/R|0,q.y/R|0);(g.get(k)||g.set(k,[]).get(k)).push(i)});
+ const off=new Int32Array(cells.length+1),J=[],K=[];
+ cells.forEach((q,i)=>{const gx=q.x/R|0,gy=q.y/R|0;
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const l=g.get(key(gx+a,gy+b));if(!l)continue;
+   for(const j of l){if(j===i)continue;const dd=Math.hypot(cells[j].x-q.x,cells[j].y-q.y);if(dd<R){J.push(j);K.push(Math.exp(-dd/22))}}}
+  off[i+1]=J.length});
+ return {off,J:Int32Array.from(J),K:Float32Array.from(K)};
+}
+function tissue(c,seed,id){
+ const p=COND[c],r=rng(seed||p.seed),cells=[],ves=[];
+ for(let i=0;i<p.ves;i++){const x=30+r()*940;ves.push({x,y:dej(c,x)+28+r()*(c==='psoriasis'?110:200),rad:8+r()*(c==='psoriasis'?9:4)})}
+ const st=11,mix=Object.entries(p.mix),tot=mix.reduce((a,b)=>a+b[1],0);
+ for(let gy=Y0;gy<H-4;gy+=st)for(let gx=2;gx<W-4;gx+=st){
+  const x=gx+r()*st*.8,y=gy+r()*st*.8,d=dej(c,x);let t;
+  if(y<d){const f=(y-Y0)/(d-Y0);
+   t=d-y<13?(r()<.07?'MEL':'KCb'):'KCs';
+   if(c==='psoriasis'){if(f<.25&&r()<.05)t='NEU';else if(r()<.04)t='TH17'}
+  }else{
+   const v=ves.find(v=>Math.hypot(v.x-x,v.y-y)<v.rad+6);
+   if(v){if(Math.hypot(v.x-x,v.y-y)<v.rad-4||r()<.2)continue;t='END'}
+   else{if(r()>.42)continue;
+    if(r()<p.imm*Math.exp(-(y-d)/110)+.03){let u=r()*tot;t=mix.find(m=>(u-=m[1])<0)?.[0]||'T'}else t='FIB'}
+  }
+  cells.push({id:'c'+cells.length,x:+x.toFixed(1),y:+y.toFixed(1),type:t});
+ }
+ return {cond:c,id:id||'demo-'+c,label:COND[c].label+' (synthetic)',cells,...nbrs(cells)};
+}
+const DIS={psoriasis:'Psoriasis',AD:'Atopic dermatitis',healthy:'Healthy skin'},CONDL={healthy:'',nonlesional:'non-lesional',lesional:'lesional'};
+const secLabel=m=>(DIS[m.disease]||String(m.disease))+(CONDL[m.condition]?' '+CONDL[m.condition]:'');
+function realTissue(rec){
+ const cells=rec.cells.map((q,i)=>{const g=String(rec.groups[q[2]]);return {id:'c'+i,x:+q[0],y:+q[1],type:G2T[g]||'OTH',g}});
+ const cond=rec.condition==='lesional'?'psoriasis':rec.condition==='nonlesional'?'nonlesional':'healthy';
+ return {cond,id:rec.id,label:secLabel(rec),disease:rec.disease,sample:rec.sample_id,cells,...nbrs(cells)};
+}
+const sig=z=>1/(1+Math.exp(-z));
+// One forward pass of the toy model. Returns per-cell state (activation 0..1 or null) and LR scores in the region.
+function simulate(T,pert,cx,cy,R){
+ const P=COND[T.cond],C=T.cells,n=C.length,{off,J,K}=T;
+ const alive=new Uint8Array(n).fill(1),w=new Float32Array(n),inR=new Uint8Array(n);
+ for(let i=0;i<n;i++){const d=Math.hypot(C[i].x-cx,C[i].y-cy);inR[i]=d<=R;w[i]=d<=R?1:Math.exp(-(d-R)/35);
+  if(pert.k==='remove'&&C[i].type===pert.t&&inR[i])alive[i]=0}
+ const blk=(lr,i)=>pert.k==='block'&&pert.t===lr?w[i]*.95:0;
+ const ty=C.map(c=>c.type),e23=new Float32Array(n),tnf=new Float32Array(n),aT=new Float32Array(n),sK=new Float32Array(n),aN=new Float32Array(n);
+ for(let i=0;i<n;i++){if(ty[i]==='DC'){e23[i]=P.e23;tnf[i]=P.tnfDC}if(ty[i]==='MAC')tnf[i]=P.tnfMAC}
+ const inp=(i,types,val)=>{let s=0;for(let q=off[i];q<off[i+1];q++){const j=J[q];if(alive[j]&&types.includes(ty[j]))s+=val[j]*K[q]}return s};
+ for(let i=0;i<n;i++)if(ty[i]==='TH17')aT[i]=sig(3*(inp(i,['DC'],e23)*(1-blk('IL23A-IL23R',i))-.3));
+ for(let i=0;i<n;i++)if(ty[i]==='KCb'||ty[i]==='KCs'){
+  const il17=inp(i,['TH17'],aT)*(1-blk('IL17A-IL17RA',i)),il22=inp(i,['TH17'],aT)*.7,tn=inp(i,['DC','MAC'],tnf)*(1-blk('TNF-TNFRSF1A',i));
+  sK[i]=sig(-2.6+P.bias+2.4*il17+.8*il22+1.2*tn)}
+ for(let i=0;i<n;i++)if(ty[i]==='NEU')aN[i]=sig(-2+2.2*inp(i,['KCb','KCs'],sK));
+ const state=C.map((c,i)=>!alive[i]?null:c.type==='TH17'?aT[i]:c.type==='NEU'?aN[i]:(c.type==='KCb'||c.type==='KCs')?sK[i]:null);
+ const one=new Float32Array(n).fill(.5),vegf=sK.map(s=>.3+.5*s);
+ const EX={'IL23A-IL23R':e23,'IL17A-IL17RA':aT,'IL22-IL22RA1':aT.map(a=>a*.7),'TNF-TNFRSF1A':tnf,'CXCL8-CXCR2':sK,'CCL20-CCR6':sK,'VEGFA-KDR':vegf,'CXCL12-CXCR4':one};
+ const inter=[];
+ for(const L of LR){const acc={};
+  for(let i=0;i<n;i++){if(!inR[i]||!alive[i]||!L.r.includes(ty[i]))continue;const b=1-blk(L.id,i);
+   for(let q=off[i];q<off[i+1];q++){const j=J[q];if(!alive[j]||!L.s.includes(ty[j]))continue;const k=ty[j]+'>'+ty[i];acc[k]=(acc[k]||0)+EX[L.id][j]*K[q]*b}}
+  for(const k in acc){const [s,t]=k.split('>');inter.push({lr:L.id,source:s,target:t,score:acc[k]})}}
+ return {state,alive,inter};
+}
+// Build the interface object that the real model will emit.
+function buildResult(T,pi,cx,cy,R,href){
+ const pert=PERTS[pi],b=simulate(T,PERTS[0],cx,cy,R),a=simulate(T,pert,cx,cy,R),key=x=>x.lr+'|'+x.source+'|'+x.target,m=new Map();
+ b.inter.forEach(x=>m.set(key(x),{lr:x.lr,source:x.source,target:x.target,before:x.score,after:0}));
+ a.inter.forEach(x=>{const o=m.get(key(x))||{lr:x.lr,source:x.source,target:x.target,before:0};o.after=x.score;m.set(key(x),o)});
+ const r3=v=>v==null?null:Math.round(v*1000)/1000;
+ return {schema:'dermalink.perturbation/v1',source:T.sample?'toy model on real Xenium cells':'mock simulator',
+  sample:{id:T.id,label:T.label,sample_id:T.sample||null,condition:T.cond,units:'um',width:W,height:H},
+  cell_types:TYPES.map(t=>({id:t.id,label:t.label})),
+  cells:T.cells.map((c,i)=>({id:c.id,x:c.x,y:c.y,type:c.type,group:c.g||null,state:r3(b.state[i])})),
+  perturbation:{kind:pert.k,target:pert.t||null,label:pert.label,center:[Math.round(cx),Math.round(cy)],radius:R},
+  prediction:{cells:T.cells.map((c,i)=>({id:c.id,state:r3(a.state[i]),removed:!a.alive[i]})),
+   interactions:[...m.values()].map(o=>({...o,before:r3(o.before),after:r3(o.after)}))},
+  reference:{healthy_kc_activation:href}};
+}
+
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TCOL=Object.fromEntries(TYPES.map(t=>[t.id,t.c])),TLAB=Object.fromEntries(TYPES.map(t=>[t.id,t.label]));
+const S={stale:false,ds:'demo',sl:1,pert:2,R:150,cx:470,cy:190,colby:'type',view:'split',split:.5,anim:1,res:null};
+const DS={
+ xenium:{label:'Xenium skin atlas (Haniffa lab)',d:'Real Xenium 5k sections, single-cell resolution. One 1000 × 560 µm window per section, chosen where immune cells meet the epidermis.',sl:[]},
+ demo:{label:'Synthetic demo',d:'Two generated sections for trying the studio.',sl:[['demo-healthy','healthy',0,'Healthy skin (synthetic)'],['demo-psoriasis','psoriasis',0,'Psoriasis lesion (synthetic)']]}};
+const REAL={},cache={};
+const tis=()=>{const s=DS[S.ds].sl[S.sl];if(S.ds==='xenium')return REAL[s[0]];const k=S.ds+'/'+s[0];return cache[k]||(cache[k]=tissue(s[1],s[2],s[0]))};
+const fillDs=()=>{$('#ds').innerHTML=Object.entries(DS).filter(([,d])=>d.sl.length).map(([k,d])=>`<option value="${k}">${esc(d.label)}</option>`).join('');$('#ds').value=S.ds};
+const fillSl=()=>{$('#sl').innerHTML=DS[S.ds].sl.map((s,i)=>`<option value="${i}">${esc(s[0])} · ${esc(s[3])}</option>`).join('');$('#sl').value=S.sl;$('#dsd').textContent=DS[S.ds].d};
+fillDs();fillSl();
+let HREF=null;
+const healthyRef=()=>{if(HREF==null){const T=REAL['HEALTHY-1']||tissue('healthy'),r=simulate(T,PERTS[0],0,0,0);const v=T.cells.map((c,i)=>c.type==='KCb'||c.type==='KCs'?r.state[i]:null).filter(v=>v!=null);HREF=Math.round(v.reduce((a,b)=>a+b,0)/v.length*1000)/1000}return HREF};
+$('#pert').innerHTML=PERTS.map((p,i)=>`<option value="${i}">${esc(p.label)}</option>`).join('');$('#pert').value=S.pert;
+// colour helpers
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const SEQ=[hex('#1a1530'),hex('#7a2a8c'),hex('#ff5a6e'),hex('#ffe08a')];
+const seq=v=>{v=Math.max(0,Math.min(1,v))*3;const i=Math.min(2,v|0);return 'rgb('+mix(SEQ[i],SEQ[i+1],v-i)+')'};
+const DN=hex('#4aa3ff'),MID=hex('#3a3a4a'),UP=hex('#ff5a6e');
+const div=d=>{const t=Math.max(-1,Math.min(1,d/.4));return 'rgb('+(t<0?mix(MID,DN,-t):mix(MID,UP,t))+')'};
+const GHOST='#2c2c38';
+function derive(r){
+ const P=new Map(r.prediction.cells.map(c=>[c.id,c]));const [cx,cy]=r.perturbation.center,R=r.perturbation.radius;
+ const cells=r.cells.map(c=>{const p=P.get(c.id)||{state:c.state,removed:false};return {...c,after:p.state,removed:!!p.removed,d:Math.hypot(c.x-cx,c.y-cy)}});
+ const agg=(f,k)=>{const v=cells.filter(c=>c.d<=R&&f(c)).map(c=>c[k]).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+ const isKC=c=>c.type==='KCb'||c.type==='KCs';
+ const m={kc:[agg(isKC,'state'),agg(isKC,'after')],th:[agg(c=>c.type==='TH17','state'),agg(c=>c.type==='TH17'&&!c.removed,'after')],
+  ne:[agg(c=>c.type==='NEU','state'),agg(c=>c.type==='NEU'&&!c.removed,'after')],rem:cells.filter(c=>c.removed).length,n:cells.filter(c=>c.d<=R).length};
+ return {r,cells,m,cx,cy,R};
+}
+const pct=(a,b)=>a&&b!=null?(b-a)/a*100:null;
+const fmtP=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(0)+'%';
+const cls=v=>v==null||Math.abs(v)<2?'':v<0?'dn':'up';
+// ---- map ----
+const cv=$('#cv'),fig=$('#fig'),tip=$('#tip');let D=null,geo=null;
+function geom(){const w=fig.clientWidth,h=fig.clientHeight,W0=D.r.sample.width||1000,H0=D.r.sample.height||560,s=Math.min(w/W0,h/H0);return {w,h,s,ox:(w-W0*s)/2,oy:(h-H0*s)/2,W0,H0}}
+function draw(){
+ if(!D)return;const dpr=devicePixelRatio||1;geo=geom();const {w,h,s,ox,oy}=geo;
+ cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ const sx=S.view==='before'?w:S.view==='after'?0:S.split*w,rad=Math.max(1.6,4.6*s);
+ const reveal=S.anim>=1?Infinity:S.anim*(D.R+420);
+ const pass=(side)=>{g.save();g.beginPath();side==='b'?g.rect(0,0,sx,h):g.rect(sx,0,w-sx,h);g.clip();
+  for(const c of D.cells){const X=ox+c.x*s,Y=oy+c.y*s;
+   const after=side==='a'&&c.d<=reveal;let col,st=after?c.after:c.state;
+   if(after&&c.removed){g.strokeStyle='#ffffff55';g.lineWidth=1;g.beginPath();g.arc(X,Y,rad,0,7);g.stroke();continue}
+   if(S.colby==='type')col=TCOL[c.type]||'#888';
+   else if(S.colby==='delta'&&side==='a')col=c.state==null||c.after==null?GHOST:div(after?c.after-c.state:0);
+   else col=st==null?GHOST:seq(st);
+   g.fillStyle=col;g.beginPath();g.arc(X,Y,rad,0,7);g.fill();
+   if(S.colby!=='type'&&st==null&&['TH17','DC','MAC','NEU','T'].includes(c.type)){g.strokeStyle=TCOL[c.type]+'aa';g.lineWidth=1;g.stroke()}}
+  g.restore()};
+ pass('b');pass('a');
+ g.setLineDash([6,5]);g.strokeStyle='#ffffffcc';g.lineWidth=1.5;g.beginPath();g.arc(ox+D.cx*s,oy+D.cy*s,D.R*s,0,7);g.stroke();g.setLineDash([]);
+ if(S.stale){g.setLineDash([3,4]);g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();g.arc(ox+S.cx*s,oy+S.cy*s,S.R*s,0,7);g.stroke();g.setLineDash([])}
+ if(S.anim<1){g.strokeStyle='#ffd16699';g.lineWidth=2;g.beginPath();g.arc(ox+D.cx*s,oy+D.cy*s,reveal*s,0,7);g.stroke()}
+ if(S.view==='split'){g.fillStyle='#fff';g.fillRect(sx-1,0,2,h);g.beginPath();g.arc(sx,h/2,13,0,7);g.fill();g.fillStyle='#07070c';g.font='600 13px Inter';g.textAlign='center';g.textBaseline='middle';g.fillText('⇆',sx,h/2+1)}
+ const L=100*s;g.fillStyle='#fff';g.fillRect(w-16-L,h-18,L,3);g.font='12px Inter';g.textAlign='right';g.textBaseline='bottom';g.fillText('100 µm',w-16,h-23);
+ $('.tag.l').style.display=S.view==='after'?'none':'';$('#tagr').style.display=S.view==='before'?'none':'';
+}
+const ro=new ResizeObserver(()=>{draw();drawNet()});ro.observe(fig);
+const toUm=e=>{const b=fig.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;return {x,y,ux:(x-geo.ox)/geo.s,uy:(y-geo.oy)/geo.s}};
+let drag=false;
+fig.addEventListener('pointerdown',e=>{if(!geo)return;const p=toUm(e);if(S.view==='split'&&Math.abs(p.x-S.split*geo.w)<22){drag=true;fig.setPointerCapture(e.pointerId);return}
+ S.cx=Math.max(0,Math.min(geo.W0,p.ux));S.cy=Math.max(0,Math.min(geo.H0,p.uy));pending()});
+fig.addEventListener('pointermove',e=>{if(!geo||!D)return;const p=toUm(e);
+ if(drag){S.split=Math.max(.02,Math.min(.98,p.x/geo.w));draw();return}
+ let best=null,bd=(9/geo.s)**2;for(const c of D.cells){const d=(c.x-p.ux)**2+(c.y-p.uy)**2;if(d<bd){bd=d;best=c}}
+ if(!best){tip.style.display='none';return}
+ const lab=best.group?best.group.replace(/_/g,' '):TLAB[best.type]||best.type,f=v=>v==null?'n/a':v.toFixed(2);
+ tip.textContent=`${lab} · activity ${f(best.state)} → ${best.removed?'removed':f(best.after)}`;
+ tip.style.display='block';tip.style.left=Math.min(p.x+12,geo.w-tip.offsetWidth-4)+'px';tip.style.top=Math.max(4,p.y-34)+'px'});
+fig.addEventListener('pointerup',()=>drag=false);fig.addEventListener('pointerleave',()=>{tip.style.display='none'});
+fig.addEventListener('keydown',e=>{const k={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(k){e.preventDefault();S.cx+=k[0];S.cy+=k[1];pending()}});
+// ---- legend, figures, LR rows ----
+function legend(){const L=$('#legend');
+ if(S.colby==='type'){const ids=TYPES.map(t=>t.id).filter(id=>D.cells.some(c=>c.type===id));L.innerHTML=ids.map(id=>`<span><i style="background:${esc(TCOL[id]||'#888')}"></i>${esc(TLAB[id]||id)}</span>`).join('')}
+ else L.innerHTML=`<span>Activity: quiet<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>inflamed</span>`+(S.colby==='delta'?`<span>After side, change:<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>up</span>`:'')+`<span><i style="background:${GHOST}"></i>no activity readout</span><span><i style="border:1px solid #fff8"></i>removed</span>`}
+function figures(){const m=D.m,ref=D.r.reference?.healthy_kc_activation,[b,a]=m.kc;
+ const rescue=ref!=null&&b!=null&&a!=null&&b-ref>.05?(b-a)/(b-ref)*100:null;
+ const F=[[fmtP(pct(...m.kc)),'keratinocyte activation',cls(pct(...m.kc))],[fmtP(pct(...m.th)),'TRM / Th17 activity',cls(pct(...m.th))],[fmtP(pct(...m.ne)),'neutrophil activation',cls(pct(...m.ne))],
+  [rescue==null?'–':Math.round(rescue)+'%','of the way back to healthy keratinocytes',rescue>2?'dn':''],[String(m.rem),'cells removed',''],[String(m.n),'cells in region','']];
+ $('#figs').innerHTML=F.map(f=>`<div class="fig-b"><div class="fig-n ${f[2]}">${esc(f[0])}</div><div class="fig-l">${esc(f[1])}</div></div>`).join('');
+ const p=D.r.perturbation,ch=pct(...m.kc),cond=(D.r.sample.label||'tissue').replace(/ \(synthetic\)/,'');
+ $('#title').textContent=p.kind==='none'?`Untreated ${cond.toLowerCase()}: keratinocyte activation ${b==null?'n/a':b.toFixed(2)}${ref!=null?` vs ${ref.toFixed(2)} in healthy skin`:''}`
+  :`${p.label.replace(/ \(.*\)/,'')} in a ${2*p.radius} µm region ${ch==null||Math.abs(ch)<2?'barely changes':ch<0?'lowers':'raises'} keratinocyte activation${ch==null||Math.abs(ch)<2?'':' by '+Math.abs(ch).toFixed(0)+'%'}`;
+ $('#lede').textContent=`${D.r.sample.id} · ${cond}${D.r.sample.sample_id?' (atlas sample '+D.r.sample.sample_id+')':''} · ${p.label} · region centre (${p.center.join(', ')}) µm, radius ${p.radius} µm · ${D.r.source}`}
+function lrRows(){const by={};for(const x of D.r.prediction.interactions){const o=by[x.lr]||(by[x.lr]={b:0,a:0});o.b+=x.before||0;o.a+=x.after||0}
+ const rows=Object.entries(by).sort((p,q)=>(q[1].b-q[1].a)-(p[1].b-p[1].a)),mx=Math.max(1e-9,...rows.map(r=>Math.max(r[1].b,r[1].a)));
+ $('#lr').innerHTML=rows.map(([k,o])=>{const c=pct(o.b,o.a),col=cls(c)==='dn'?'var(--dn)':cls(c)==='up'?'var(--up)':'var(--mut)',x1=o.b/mx*96+2,x2=o.a/mx*96+2;
+  return `<div class="row"><span class="nm">${esc(k.replace('-',' → '))}</span><span class="v ${cls(c)}">${esc(fmtP(c))}</span><div class="trk"><span class="ln" style="left:${Math.min(x1,x2)}%;width:${Math.abs(x2-x1)}%"></span><span class="d b0" style="left:${x1}%"></span><span class="d" style="left:${x2}%;background:${col}"></span></div></div>`}).join('')||'<p class="fig-l">No interactions in this region.</p>'}
+// ---- network (shared by the model and the measured panel) ----
+function netSVG(s,inter,colOf,labOf,sizeOf,shortOf){const W2=s.clientWidth,H2=s.clientHeight;if(!W2)return;
+ const ed={};for(const x of inter){const k=x.source+'>'+x.target,o=ed[k]||(ed[k]={s:x.source,t:x.target,b:0,a:0});o.b+=x.before||0;o.a+=x.after||0}
+ const E=Object.values(ed).filter(e=>Math.max(e.a,e.b)>0),ids=[...new Set(E.flatMap(e=>[e.s,e.t]))];
+ if(!ids.length){s.innerHTML=`<text x="${W2/2}" y="${H2/2}" text-anchor="middle">No interactions to show</text>`;return}
+ const cx=W2/2,cy=H2/2,R=Math.max(60,Math.min(W2*.5-(W2<440?50:150),H2/2-36)),mx=Math.max(...E.map(e=>Math.max(e.a,e.b))),pos={};
+ ids.forEach((id,i)=>{const t=-Math.PI/2+i*2*Math.PI/ids.length;pos[id]={x:cx+R*Math.cos(t),y:cy+R*Math.sin(t),t}});
+ const ln=E.map(e=>{const A=pos[e.s],B=pos[e.t],c=pct(e.b,e.a)??(e.a>0?100:null),col=cls(c)==='dn'?'var(--dn)':cls(c)==='up'?'var(--up)':'#8a8699';
+  const wd=Math.max(.6,9*Math.sqrt(e.a/mx)),mxp=(A.x+B.x)/2+(cy-(A.y+B.y)/2)*.25,myp=(A.y+B.y)/2-(cx-(A.x+B.x)/2)*.25;
+  const self=e.s===e.t;const d=self?`M${A.x},${A.y} c${-40*Math.cos(A.t-.6)},${-40*Math.sin(A.t-.6)} ${-40*Math.cos(A.t+.6)},${-40*Math.sin(A.t+.6)} 0,0`:`M${A.x},${A.y} Q${mxp},${myp} ${B.x},${B.y}`;
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${wd.toFixed(1)}" stroke-opacity="${e.a?0.75:.35}" ${e.a?'':'stroke-dasharray="3 4"'} marker-end="url(#ah)"><title>${esc(labOf(e.s)+' → '+labOf(e.t))}: ${e.b.toFixed(2)} → ${e.a.toFixed(2)}</title></path>`}).join('');
+ const nd=ids.map(id=>{const p=pos[id],r=5+Math.sqrt(sizeOf(id)||1)*1.6,right=Math.cos(p.t)>.2,left=Math.cos(p.t)<-.2;
+  const lx=p.x+(right?r+6:left?-r-6:0),ly=p.y+(right||left?4:(Math.sin(p.t)<0?-r-8:r+16));
+  return `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${esc(colOf(id))}" stroke="var(--pan)" stroke-width="2"/><text x="${lx}" y="${ly}" text-anchor="${right?'start':left?'end':'middle'}">${esc(W2<440?shortOf(id):labOf(id))}</text>`}).join('');
+ s.innerHTML=`<defs><marker id="ah${s.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a8699"/></marker></defs>${ln.replaceAll('url(#ah)','url(#ah'+s.id+')')}${nd}`}
+function drawNet(){if(!D)return;const cnt={};D.cells.forEach(c=>{if(c.d<=D.R)cnt[c.type]=(cnt[c.type]||0)+1});
+ netSVG($('#net'),D.r.prediction.interactions,id=>TCOL[id]||'#888',id=>TLAB[id]||id,id=>cnt[id],id=>id)}
+const rn=new ResizeObserver(drawNet);rn.observe($('#net'));
+// ---- measured CCI (stage 2) ----
+let MEAS=null;
+const CTL=k=>k.replace(/^psoriasis/,'Psoriasis').replace(/^AD/,'Atopic dermatitis').replace('nonlesional','non-lesional').replace(/ vs /,' vs ')+' skin';
+const glab=g=>g.replace(/_/g,' ');
+const fdrF=v=>v<0.001?'<0.001':v.toPrecision(2);
+function measured(){if(!MEAS)return;const ct=$('#ct').value,pw=$('#pw').value,all=MEAS[ct]||[];
+ let rows=pw==='all'?all:all.filter(x=>x.pathway===pw);
+ const dlt=x=>Math.abs(x.after-x.before);rows=[...rows].sort((a,b)=>dlt(b)-dlt(a));
+ const shown=rows.slice(0,pw==='all'?50:120),nsig=rows.filter(x=>x.fdr<0.05).length;
+ $('#mmsg').textContent=rows.length?`${rows.length} pairs listed, ${nsig} with FDR < 0.05${shown.length<rows.length?'; network shows the '+shown.length+' largest changes':''}.`:'No pairs from this pathway passed the filters for this comparison.';
+ const sz={};shown.forEach(x=>{sz[x.source]=(sz[x.source]||0)+1;sz[x.target]=(sz[x.target]||0)+1});
+ netSVG($('#mnet'),shown,id=>GCOL[id]||'#888',glab,id=>sz[id]*2,id=>id.replace('KC_suprabasal','KC sb').replace('KC_basal','KC b').replace(/_/g,' '));
+ const top=rows.slice(0,12),mx=Math.max(1e-9,...top.map(x=>Math.max(x.before,x.after)));
+ $('#mlr').innerHTML=top.map(x=>{const up=x.after>=x.before,col=up?'var(--up)':'var(--dn)',x1=x.before/mx*96+2,x2=x.after/mx*96+2;
+  return `<div class="row"><span class="nm">${esc(x.lr.replace('-',' → ').replace(/_/g,'+'))} · ${esc(glab(x.source))} → ${esc(glab(x.target))}</span><span class="v ${up?'up':'dn'}">FDR ${esc(fdrF(x.fdr))}</span><div class="trk"><span class="ln" style="left:${Math.min(x1,x2)}%;width:${Math.abs(x2-x1)}%"></span><span class="d b0" style="left:${x1}%"></span><span class="d" style="left:${x2}%;background:${col}"></span></div><span class="ex">significant in ${Math.round(x.fs_before*100)}% → ${Math.round(x.fs_after*100)}% of samples (n = ${x.n[0]} vs ${x.n[1]})</span></div>`}).join('')||'<p class="fig-l">Nothing to list.</p>'}
+function fillPw(pref){const all=MEAS[$('#ct').value]||[],cnt={};all.forEach(x=>cnt[x.pathway]=(cnt[x.pathway]||0)+1);
+ const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);$('#pw').innerHTML=`<option value="all">All pathways (${all.length})</option>`+ks.map(k=>`<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join('');
+ $('#pw').value=ks.includes(pref)?pref:'all'}
+function syncMeasured(){if(!MEAS)return;const T=tis(),dis=T.disease==='AD'?'AD':'psoriasis',ref=T.disease==='healthy'?'healthy':'nonlesional';
+ const ct=`${dis}: lesional vs ${ref}`;if(MEAS[ct])$('#ct').value=ct;fillPw(dis==='AD'?'Type 2 (IL-4/13, IL-31, TSLP, IL-33)':'IL-17');measured()}
+$('#ct').addEventListener('change',()=>{fillPw($('#pw').value);measured()});$('#pw').addEventListener('change',measured);
+const rm=new ResizeObserver(measured);rm.observe($('#mnet'));
+// ---- run ----
+let raf=0;
+function show(res,animate){D=derive(res);S.res=res;legend();figures();lrRows();drawNet();cancelAnimationFrame(raf);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!animate||reduce){S.anim=1;draw();return}
+ const t0=performance.now();const step=t=>{S.anim=Math.max(0,Math.min(1,(t-t0)/1100));draw();if(S.anim<1)raf=requestAnimationFrame(step)};S.anim=0;raf=requestAnimationFrame(step)}
+function pending(){S.stale=true;const b=$('#run');b.classList.add('pending');b.textContent='Run updated prediction';draw()}
+function run(animate){S.stale=false;const b=$('#run');b.classList.remove('pending');b.textContent='Run prediction';show(buildResult(tis(),S.pert,S.cx,S.cy,S.R,healthyRef()),animate)}
+const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
+const newSection=()=>{run(false);syncMeasured()};
+$('#ds').addEventListener('change',e=>{S.ds=e.target.value;S.sl=0;fillSl();newSection()});
+$('#sl').addEventListener('change',e=>{S.sl=+e.target.value;newSection()});
+seg('#colby','colby',()=>{legend();draw()});seg('#view','view',draw);
+$('#pert').addEventListener('change',e=>{S.pert=+e.target.value;pending()});
+$('#rad').addEventListener('input',e=>{S.R=+e.target.value;$('#radv').textContent=S.R+' µm';pending()});$('#radv').textContent=S.R+' µm';
+$('#run').addEventListener('click',()=>run(true));
+run(false);
+const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return r.json()});
+(async()=>{
+ try{const meta=(await getJ('data/sections.json')).filter(m=>/^[\w-]+$/.test(m.id));
+  const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json')));
+  recs.forEach(r=>{REAL[r.id]=realTissue(r)});HREF=null;
+  DS.xenium.sl=meta.map(m=>[m.id,m.condition,0,secLabel(m)+' · '+m.n_cells.toLocaleString('en')+' cells']);
+  S.ds='xenium';S.sl=0;fillDs();fillSl();run(true);
+ }catch(e){$('#lede').textContent='Could not load the Xenium sections, showing the synthetic demo. ('+e.message+')'}
+ try{$('#mmsg').textContent='Loading measured communication…';MEAS=await getJ('data/cci_measured.json');
+  $('#ct').innerHTML=Object.keys(MEAS).map(k=>`<option value="${esc(k)}">${esc(CTL(k))}</option>`).join('');syncMeasured();
+ }catch(e){$('#mmsg').textContent='Could not load measured communication ('+e.message+').'}
+})();
+}
+</script>
+</body></html>
