@@ -91,6 +91,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 @media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr)}.mid{order:-1}.fig{min-height:0}.net{height:340px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.mc{border-collapse:collapse;font-size:12px;margin:6px 0}.mc td,.mc th{padding:2px 8px;border-bottom:1px solid #ddd;text-align:right}.mc td:first-child,.mc th:first-child{text-align:left}#mcard summary{cursor:pointer;font-weight:600}
 </style></head><body>
 <div class="wrap">
  <div class="top"><div>
@@ -185,7 +186,12 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <div class="vgrid"><div><div class="vis"><canvas id="vcl"></canvas><div class="tip" id="vtl"></div></div><p class="fig-l" id="vsl"></p></div><div><div class="vis"><canvas id="vcr"></canvas><div class="tip" id="vtr"></div></div><p class="fig-l" id="vsr"></p></div></div>
   <div class="legend" id="vlg" style="border-top:0;padding:10px 0 0"></div>
  </section>
- <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes). What an intervention changes comes from a ligand-field model run on those real cells: each of 7 cytokines (IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, CXCL8, CCL20) is secreted by its source cell types, more where its mRNA was measured (for the T-cell cytokines IL-17, IL-22 and IL-13 only there, so which axis dominates comes from the data), diffuses, decays and is taken up by cells with the receptor (steady state of D∇²c − kc − u(x)c + s(x) = 0, solved in the browser on an 8 µm grid). Each cell responds to receptor occupancy x/(1+x), half-occupied at about the level that three transcripts' worth of secretion gives 30 µm away (twenty for the keratinocyte chemokines, made by many weak sources). IL-23 switches on T cells, their cytokines switch on keratinocytes, and keratinocytes send CXCL8 to neutrophils. Response weights are set by hand, not trained; the trained response model is the next step. TRM cells stand in for the main IL-17 and IL-13 producers.</p>
+ <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes). What an intervention changes comes from a ligand-field model run on those real cells: each of 7 cytokines (IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, CXCL8, CCL20) is secreted by its source cell types, more where its mRNA was measured (for the T-cell cytokines IL-17, IL-22 and IL-13 only there, so which axis dominates comes from the data), diffuses, decays and is taken up by cells with the receptor (steady state of D∇²c − kc − u(x)c + s(x) = 0, solved in the browser on an 8 µm grid). Each cell responds to receptor occupancy x/(1+x), half-occupied at about the level that three transcripts' worth of secretion gives 30 µm away (twenty for the keratinocyte chemokines, made by many weak sources). IL-23 switches on T cells, their cytokines switch on keratinocytes, and keratinocytes send CXCL8 to neutrophils. Keratinocyte response weights are fitted to the measured activity of 383,000 keratinocytes on 109 Xenium sections from 25 donors (IL-17 7.9, IL-22 1.2, TNF 0.2, IL-13 −0.3 per unit occupancy, plus suprabasal 1.1; the negative IL-13 weight reflects AD sections having IL-13 but a low score and is set to 0 here): the measured score mostly follows IL-17, so blocking TNF or IL-4Rα changes little here. TRM cells stand in for the main IL-17 and IL-13 producers.</p>
+ <details class="note" id="mcard"><summary>How well does the keratinocyte response model predict? (held-out donors)</summary>
+ <p>Each model predicts a keratinocyte's measured inflammation score from its layer and surroundings. Five-fold cross-validation with whole donors held out (383,000 keratinocytes, 109 sections, 25 donors). r: correlation with the measured score over all held-out cells; R²: variance explained; sections: correlation of section averages; within: median correlation inside one section.</p>
+ <table class="mc"><tr><th>Model</th><th>Parameters</th><th>r</th><th>R²</th><th>sections</th><th>within</th></tr><tr><td>Layer mean only (no neighbours)</td><td>2</td><td>0.19</td><td>0.04</td><td>0.25</td><td>0.20</td></tr><tr><td>Field model, fitted weights (used on this page)</td><td>6</td><td>0.35</td><td>0.12</td><td>0.75</td><td>0.19</td></tr><tr><td>Small graph model: neighbour cell types</td><td>6,529</td><td>0.56</td><td>0.29</td><td>0.76</td><td>0.25</td></tr><tr><td>Graph model: + neighbours’ cytokine mRNA</td><td>8,065</td><td>0.69</td><td>0.48</td><td>0.91</td><td>0.24</td></tr><tr><td>Graph model: + field</td><td>8,321</td><td>0.69</td><td>0.47</td><td>0.94</td><td>0.24</td></tr></table>
+ <p>Neighbours explain much more than the field model (r 0.69 vs 0.35), and both rank sections well (0.91–0.94 vs 0.75), but inside one section all models do little better than layer alone (within ≈ 0.2): they mostly tell inflamed sections from calm ones. Neighbours’ cytokine mRNA partly echoes the same inflammation, so the graph model is a description of the niche, not a cause. The page uses the 6-parameter field model because only it can be perturbed.</p>
+ </details>
 </div>
 <script>
 {
@@ -257,6 +263,8 @@ function realTissue(rec){
 }
 const sig=z=>1/(1+Math.exp(-z));
 // ---- Layer 1: ligand field model ----
+// keratinocyte response weights fitted on 383k KC from 109 Haniffa Xenium sections (scripts/train_response.py)
+const KW={b:-3.5726,s:1.1338,IL17:7.8821,IL22:1.2021,TNF:0.2353,IL13:0}; // fitted IL-13 weight was -0.29 (AD sections have IL-13 but a low score built from IL-17 target genes); set to 0, a cytokine is not made protective by confounding
 // For each cytokine, the steady state of  D∇²c − k·c − u(x)·c + s(x) = 0  on an 8 µm grid (red-black SOR, no-flux edges).
 // s: secretion of source cells = type weight × (baseline + measured transcripts of that cytokine), × T-cell activation for T-cell cytokines;
 // k = D/λ² (λ = signal range slider); u: uptake by receptor-bearing cells; an antibody adds a sink inside the circle;
@@ -289,8 +297,8 @@ function solve(nx,ny,src,upt,lam){
  const c=new Float32Array(nx*ny),k=(GH/lam)**2,om=1.9;
  for(let it=0;it<500;it++){let dm=0,mx=1e-12;
   for(let col=0;col<2;col++)for(let y=0;y<ny;y++){const r=y*nx;for(let x=(y+col)&1;x<nx;x+=2){const i=r+x;
-   const nb=(x>0?c[i-1]:c[i+1])+(x<nx-1?c[i+1]:c[i-1])+(y>0?c[i-nx]:c[i+nx])+(y<ny-1?c[i+nx]:c[i-nx]);
-   const d=om*((nb+src[i])/(4+k+upt[i])-c[i]);c[i]+=d;const ad=d<0?-d:d;if(ad>dm)dm=ad;if(c[i]>mx)mx=c[i]}}
+   let nb=0,q=0;if(x>0){nb+=c[i-1];q++}if(x<nx-1){nb+=c[i+1];q++}if(y>0){nb+=c[i-nx];q++}if(y<ny-1){nb+=c[i+nx];q++}
+   const d=om*((nb+src[i])/(q+k+upt[i])-c[i]);c[i]+=d;const ad=d<0?-d:d;if(ad>dm)dm=ad;if(c[i]>mx)mx=c[i]}}
   if(it>20&&dm<2e-4*mx)break}
  return c}
 // One scenario. ref: {IL17:level,...} or null to measure this section's own levels (used for the reference section).
@@ -316,7 +324,7 @@ function simulate(T,pert,cx,cy,R,lam,ref){
   F[f.id]=c;X[f.id]=x;SRC[f.id]={s,inj:inj&&inj.length?1:0}};
  field(FLI.IL23);for(let i=0;i<n;i++)if(TGATE.includes(ty[i])&&alive[i])aT[i]=sig(4*(occ(X.IL23[i])-.4));
  for(const id of ['IL17','IL22','TNF','IL13'])field(FLI[id]);
- for(let i=0;i<n;i++)if((ty[i]==='KCb'||ty[i]==='KCs')&&alive[i])sK[i]=sig(-3+2.2*occ(X.IL17[i])+occ(X.IL22[i])+1.2*occ(X.TNF[i])+occ(X.IL13[i]));
+ for(let i=0;i<n;i++)if((ty[i]==='KCb'||ty[i]==='KCs')&&alive[i])sK[i]=sig(KW.b+KW.s*(ty[i]==='KCs')+KW.IL17*occ(X.IL17[i])+KW.IL22*occ(X.IL22[i])+KW.TNF*occ(X.TNF[i])+KW.IL13*occ(X.IL13[i]));
  field(FLI.CXCL8);field(FLI.CCL20);
  for(let i=0;i<n;i++)if(ty[i]==='NEU'&&alive[i])aN[i]=sig(-2+3*occ(X.CXCL8[i]));
  const state=C.map((c,i)=>!alive[i]?null:TGATE.includes(c.type)?aT[i]:c.type==='NEU'?aN[i]:(c.type==='KCb'||c.type==='KCs')?sK[i]:null);
@@ -597,7 +605,7 @@ const GAL=[
  ['Inflamed keratinocytes in a plaque','Measured inflammation score (SERPINB4, DEFB4A…) of every keratinocyte; compare with the non-lesional section in the list.','Tissue · measured',()=>studio('PSO-L-CE5',{colby:'state'})],
  ['Block IL-17A in part of a plaque','Field model on real cells: an antibody soaks up IL-17 in the circle and keratinocyte activity drops.','Studio · field model',()=>studio('PSO-L-CE5',{pert:2,colby:'delta',cx:700,cy:252})],
  ['Where IL-17 reaches (modelled field)','IL-17 spreading from TRM cells into the epidermis, before and after an anti-IL-17A antibody.','Studio · field model',()=>studio('PSO-L-CE5',{pert:2,colby:'fld',fld:'IL17',cx:700,cy:252})],
- ['IL-13 injected into non-lesional AD skin','A point source of IL-13: how far it reaches and which keratinocytes respond.','Studio · field model',()=>studio('AD-NL-BK22',{pert:7,colby:'fld',fld:'IL13',cx:800,cy:196})],
+ ['IL-13 injected into non-lesional AD skin','A point source of IL-13: how far it reaches. The activity score is built from IL-17 target genes, so keratinocytes show no response to it here.','Studio · field model',()=>studio('AD-NL-BK22',{pert:7,colby:'fld',fld:'IL13',cx:800,cy:196})],
  ['CCL17 in an AD lesion','Dendritic cells making CCL17, a type 2 chemokine, across the dermis.','Tissue · measured',()=>studio('AD-L-BK22',{colby:'lig',lig:'CCL17'})],
  ['Thicker epidermis in a plaque (Visium)','Patient 5, non-lesional vs lesional: suprabasal keratinocytes go from 10% to 35% of an average spot. Patient 4 (also in the list) shows no such change.','Visium · patient data',()=>{VS.type='KC_suprabasal';VS.l='PSO_NON_LES_P5';VS.r='PSO_LES_P5';if(VIS){$('#vtype').value=VS.type;$('#vl').value=VS.l;$('#vr').value=VS.r;vAll()}$('#visp').scrollIntoView({behavior:'smooth',block:'start'})}],
  ['Everything that changes in psoriasis','All pathways, strongest changes first, coloured by pathway.','Compare · patient data',()=>compare('psoriasis','all','path')]];

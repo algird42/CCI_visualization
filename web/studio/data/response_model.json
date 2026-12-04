@@ -1,0 +1,108 @@
+{
+ "field_weights": {
+  "intercept": -3.5726,
+  "suprabasal": 1.1338,
+  "IL17": 7.8821,
+  "IL22": 1.2021,
+  "TNF": 0.2353,
+  "IL13": -0.2862
+ },
+ "cv": {
+  "baseline": {
+   "r2": 0.037,
+   "r": 0.193,
+   "section_r": 0.246,
+   "params": 2,
+   "within_section_r": 0.195
+  },
+  "field": {
+   "r2": 0.118,
+   "r": 0.354,
+   "section_r": 0.75,
+   "params": 6,
+   "within_section_r": 0.191
+  },
+  "nbr_comp": {
+   "r2": 0.288,
+   "r": 0.561,
+   "section_r": 0.764,
+   "params": 6529,
+   "within_section_r": 0.254
+  },
+  "nbr_full": {
+   "r2": 0.479,
+   "r": 0.695,
+   "section_r": 0.914,
+   "params": 8065,
+   "within_section_r": 0.242
+  },
+  "nbr_field": {
+   "r2": 0.475,
+   "r": 0.692,
+   "section_r": 0.944,
+   "params": 8321,
+   "within_section_r": 0.243
+  }
+ },
+ "n_cells": 382729,
+ "n_sections": 109,
+ "n_donors": 25,
+ "by_condition": [
+  {
+   "disease": "AD",
+   "condition": "lesional",
+   "score": 0.08299999684095383,
+   "field": 0.06599999964237213,
+   "nbr": 0.08100000023841858
+  },
+  {
+   "disease": "AD",
+   "condition": "nonlesional",
+   "score": 0.054999999701976776,
+   "field": 0.057999998331069946,
+   "nbr": 0.04899999871850014
+  },
+  {
+   "disease": "AD",
+   "condition": "other",
+   "score": 0.02500000037252903,
+   "field": 0.06199999898672104,
+   "nbr": 0.03400000184774399
+  },
+  {
+   "disease": "AD",
+   "condition": "treated",
+   "score": 0.05900000035762787,
+   "field": 0.06700000166893005,
+   "nbr": 0.07699999958276749
+  },
+  {
+   "disease": "healthy",
+   "condition": "healthy",
+   "score": 0.03799999877810478,
+   "field": 0.057999998331069946,
+   "nbr": 0.04100000113248825
+  },
+  {
+   "disease": "psoriasis",
+   "condition": "lesional",
+   "score": 0.2879999876022339,
+   "field": 0.10499999672174454,
+   "nbr": 0.1940000057220459
+  },
+  {
+   "disease": "psoriasis",
+   "condition": "nonlesional",
+   "score": 0.024000000208616257,
+   "field": 0.057999998331069946,
+   "nbr": 0.023000000044703484
+  },
+  {
+   "disease": "psoriasis",
+   "condition": "treated",
+   "score": 0.024000000208616257,
+   "field": 0.057999998331069946,
+   "nbr": 0.023000000044703484
+  }
+ ]
+}
