@@ -4,11 +4,17 @@ For each chosen section, finds a 1000 x 560 um window (either orientation, rotat
 epidermis sits on top) rich in immune cells next to epidermis, and writes the cells with their
 CCI group to web/studio/data/<id>.json: {id, sample_id, condition, disease, width, height, cells:[[x,y,g],...]}
 where g indexes the groups list. Coordinates are um relative to the window.
+
+Also per cell: "score" = measured keratinocyte inflammation score (KC only, else null): mean log-normalised
+expression of genes most raised in lesional vs non-lesional KC in the Xenium 5k panel (SERPINB4, DEFB4A,
+TYMP, ZC3H12A, A2ML1, MX1, TGM1, SGK1; psoriasis pseudobulk, 8 vs 16 sections), scaled so the 99th
+percentile over all exported KC = 1. And "expr" = raw counts of key ligands, sparse {gene: [[cell, count]]}.
 """
 import json
 import sys
 
 import numpy as np
+import scipy.sparse as sp
 
 sys.path.insert(0, "src")
 from cci import ROOT  # noqa: E402
@@ -26,6 +32,8 @@ SECTIONS = [  # (short id, sample_id)
 W, H, STEP = 1000, 560, 100
 KC = {"KC_basal", "KC_suprabasal"}
 IMM = {"T_TRM", "Treg", "T_other", "DC", "LC", "Mono_Mac", "ILC_NK", "Mast_cell", "B_plasma"}
+SCORE_GENES = ["SERPINB4", "DEFB4A", "TYMP", "ZC3H12A", "A2ML1", "MX1", "TGM1", "SGK1"]
+LIGANDS = ["IL17A", "IL17F", "IL22", "IL13", "IL4", "IL31", "TNF", "IFNG", "IL23A", "CCL20", "TSLP", "CCL17"]
 OUT = ROOT / "web" / "studio" / "data"
 
 
@@ -67,7 +75,7 @@ def orient(p, g):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    meta = []
+    meta, recs = [], []
     for sid, sample in SECTIONS:
         a = load_haniffa_xenium(sample)
         g = np.asarray(cci_group(a.obs["celltype"], a.obs["celltype_fine"]).astype(str))
@@ -81,17 +89,32 @@ def main():
         _, x0, y0, w, h = b
         m = (xy[:, 0] >= x0) & (xy[:, 0] < x0 + w) & (xy[:, 1] >= y0) & (xy[:, 1] < y0 + h)
         p, gg = orient(xy[m] - [x0, y0], g[m])
+        X = sp.csr_matrix(a.X[m]).astype(np.float32)
+        lib = np.asarray(X.sum(1)).ravel(); lib[lib == 0] = 1
+        vi = {v: i for i, v in enumerate(a.var_names)}
+        sc = np.asarray(np.log1p(sp.diags(100 / lib) @ X[:, [vi[x] for x in SCORE_GENES]]).mean(1)).ravel()
+        expr = {}
+        for gname in LIGANDS:
+            col = X[:, vi[gname]].toarray().ravel()
+            nz = np.nonzero(col)[0]
+            expr[gname] = [[int(i), int(col[i])] for i in nz]
         groups = sorted(set(gg))
         gi = {k: i for i, k in enumerate(groups)}
         cells = [[round(float(x), 1), round(float(y), 1), gi[t]] for (x, y), t in zip(p, gg)]
         rec = {"id": sid, "sample_id": sample, "condition": str(a.obs["condition"].iloc[0]),
                "disease": str(a.obs["disease"].iloc[0]), "width": W, "height": H,
-               "window_origin_um": [float(x0), float(y0)], "groups": groups, "cells": cells}
-        (OUT / f"{sid}.json").write_text(json.dumps(rec, separators=(",", ":")))
+               "window_origin_um": [float(x0), float(y0)], "groups": groups, "cells": cells,
+               "score_genes": SCORE_GENES, "_score": sc, "_kc": np.isin(gg, list(KC)), "expr": expr}
+        recs.append(rec)
         counts = {k: int((gg == k).sum()) for k in groups}
         meta.append({"id": sid, "sample_id": sample, "condition": rec["condition"], "disease": rec["disease"],
                      "n_cells": len(cells), "counts": counts})
         print(sid, len(cells), counts, flush=True)
+    q = np.quantile(np.concatenate([r["_score"][r["_kc"]] for r in recs]), 0.99)
+    for r in recs:
+        sc, kc = r.pop("_score"), r.pop("_kc")
+        r["score"] = [round(float(min(1, v / q)), 3) if k else None for v, k in zip(sc, kc)]
+        (OUT / f"{r['id']}.json").write_text(json.dumps(r, separators=(",", ":")))
     (OUT / "sections.json").write_text(json.dumps(meta, indent=1))
 
 

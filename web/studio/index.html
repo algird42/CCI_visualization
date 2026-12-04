@@ -28,7 +28,7 @@ p{margin:0}
 select,button,textarea{font:inherit;color:var(--ink)}
 select{width:100%;min-height:44px;background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:3px}
-.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg.three{grid-template-columns:repeat(3,1fr)}.seg.four{grid-template-columns:repeat(4,1fr)}.seg.four button{font-size:13px}
 .seg button{min-height:38px;border:0;border-radius:6px;background:none;cursor:pointer;font-size:14px;color:var(--mut)}
 .seg button[aria-pressed=true]{background:#2b2b44;color:var(--ink)}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -108,8 +108,9 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <input type="range" id="rad" min="40" max="320" step="10" value="150">
    <p class="hint" style="margin-top:0">Size of the treated circle. The numbers, signals and network count only the cells inside it.</p>
    <label>Colour cells by</label>
-   <div class="seg three" id="colby"><button data-v="type" aria-pressed="true">Type</button><button data-v="state" aria-pressed="false">Activity</button><button data-v="delta" aria-pressed="false">Change</button></div>
-   <p class="hint" style="margin-top:6px">Only recolours the cells. Type is the same on both halves. Activity is an inflammation score from 0 to 1 (from the toy model). Change is after minus before; blue fell, red rose.</p>
+   <div class="seg four" id="colby"><button data-v="type" aria-pressed="true">Type</button><button data-v="state" aria-pressed="false">Activity</button><button data-v="delta" aria-pressed="false">Change</button><button data-v="lig" aria-pressed="false">Ligand</button></div>
+   <div id="ligw" hidden><label for="lig">Ligand to show</label><select id="lig"></select></div>
+   <p class="hint" style="margin-top:6px">Only recolours the cells. Type is the same on both halves. Activity: keratinocyte inflammation score from 0 to 1, measured from their genes (SERPINB4, DEFB4A and 6 more) on Xenium sections; After = measured × the change the toy model predicts; other cells still use the model. Change is after minus before; blue fell, red rose. Ligand: cells where that cytokine’s mRNA was detected glow, measured, same on both halves.</p>
    <label>View</label>
    <div class="seg three" id="view"><button data-v="before" aria-pressed="false">Before</button><button data-v="split" aria-pressed="true">Split</button><button data-v="after" aria-pressed="false">After</button></div>
    <p class="hint" style="margin-top:6px">Which half of the section to show.</p>
@@ -163,7 +164,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <div><h2 style="font-size:17px">Largest changes</h2><div class="rows" id="mlr"></div></div>
   </div>
  </section>
- <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Activity and the “after” state still come from a toy IL-23 / IL-17 / TNF signalling model run on those real cells, not from the trained DermaLink model; atopic dermatitis sections get the same psoriasis-style loop. TRM cells stand in for the IL-17 producers.</p>
+ <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes); everything the intervention changes still comes from a toy IL-23 / IL-17 / TNF signalling model run on those real cells, not from the trained DermaLink model; atopic dermatitis sections get the same psoriasis-style loop. TRM cells stand in for the IL-17 producers.</p>
 </div>
 <script>
 {
@@ -245,9 +246,9 @@ function tissue(c,seed,id){
 const DIS={psoriasis:'Psoriasis',AD:'Atopic dermatitis',healthy:'Healthy skin'},CONDL={healthy:'',nonlesional:'non-lesional',lesional:'lesional'};
 const secLabel=m=>(DIS[m.disease]||String(m.disease))+(CONDL[m.condition]?' '+CONDL[m.condition]:'');
 function realTissue(rec){
- const cells=rec.cells.map((q,i)=>{const g=String(rec.groups[q[2]]);return {id:'c'+i,x:+q[0],y:+q[1],type:G2T[g]||'OTH',g}});
+ const sc=rec.score||[],cells=rec.cells.map((q,i)=>{const g=String(rec.groups[q[2]]);return {id:'c'+i,x:+q[0],y:+q[1],type:G2T[g]||'OTH',g,m:sc[i]==null?null:+sc[i]}});
  const cond=rec.condition==='lesional'?'psoriasis':rec.condition==='nonlesional'?'nonlesional':'healthy';
- return {cond,id:rec.id,label:secLabel(rec),disease:rec.disease,sample:rec.sample_id,cells,...nbrs(cells)};
+ return {cond,id:rec.id,expr:rec.expr||null,label:secLabel(rec),disease:rec.disease,sample:rec.sample_id,cells,...nbrs(cells)};
 }
 const sig=z=>1/(1+Math.exp(-z));
 // One forward pass of the toy model. Returns per-cell state (activation 0..1 or null) and LR scores in the region.
@@ -281,19 +282,22 @@ function buildResult(T,pi,cx,cy,R,href){
  b.inter.forEach(x=>m.set(key(x),{lr:x.lr,source:x.source,target:x.target,before:x.score,after:0}));
  a.inter.forEach(x=>{const o=m.get(key(x))||{lr:x.lr,source:x.source,target:x.target,before:0};o.after=x.score;m.set(key(x),o)});
  const r3=v=>v==null?null:Math.round(v*1000)/1000;
+ // measured KC score where available: before = measured, after = measured x model ratio
+ const bs=i=>T.cells[i].m!=null?T.cells[i].m:b.state[i];
+ const as=i=>{const m=T.cells[i].m;if(m==null||a.state[i]==null||b.state[i]==null)return a.state[i];return Math.min(1,m*(b.state[i]>.01?a.state[i]/b.state[i]:1))};
  return {schema:'dermalink.perturbation/v1',source:T.sample?'toy model on real Xenium cells':'mock simulator',
   sample:{id:T.id,label:T.label,sample_id:T.sample||null,condition:T.cond,units:'um',width:W,height:H},
   cell_types:TYPES.map(t=>({id:t.id,label:t.label})),
-  cells:T.cells.map((c,i)=>({id:c.id,x:c.x,y:c.y,type:c.type,group:c.g||null,state:r3(b.state[i])})),
+  cells:T.cells.map((c,i)=>({id:c.id,x:c.x,y:c.y,type:c.type,group:c.g||null,state:r3(bs(i))})),
   perturbation:{kind:pert.k,target:pert.t||null,label:pert.label,center:[Math.round(cx),Math.round(cy)],radius:R},
-  prediction:{cells:T.cells.map((c,i)=>({id:c.id,state:r3(a.state[i]),removed:!a.alive[i]})),
+  prediction:{cells:T.cells.map((c,i)=>({id:c.id,state:r3(as(i)),removed:!a.alive[i]})),
    interactions:[...m.values()].map(o=>({...o,before:r3(o.before),after:r3(o.after)}))},
   reference:{healthy_kc_activation:href}};
 }
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TCOL=Object.fromEntries(TYPES.map(t=>[t.id,t.c])),TLAB=Object.fromEntries(TYPES.map(t=>[t.id,t.label]));
-const S={stale:false,ds:'demo',sl:1,pert:2,R:150,cx:470,cy:190,colby:'type',view:'split',split:.5,anim:1,res:null};
+const S={lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:470,cy:190,colby:'type',view:'split',split:.5,anim:1,res:null};
 const DS={
  xenium:{label:'Xenium skin atlas (Haniffa lab)',d:'Real Xenium 5k sections, single-cell resolution. One 1000 × 560 µm window per section, chosen where immune cells meet the epidermis.',sl:[]},
  demo:{label:'Synthetic demo',d:'Two generated sections for trying the studio.',sl:[['demo-healthy','healthy',0,'Healthy skin (synthetic)'],['demo-psoriasis','psoriasis',0,'Psoriasis lesion (synthetic)']]}};
@@ -303,7 +307,7 @@ const fillDs=()=>{$('#ds').innerHTML=Object.entries(DS).filter(([,d])=>d.sl.leng
 const fillSl=()=>{$('#sl').innerHTML=DS[S.ds].sl.map((s,i)=>`<option value="${i}">${esc(s[0])} · ${esc(s[3])}</option>`).join('');$('#sl').value=S.sl;$('#dsd').textContent=DS[S.ds].d};
 fillDs();fillSl();
 let HREF=null;
-const healthyRef=()=>{if(HREF==null){const T=REAL['HEALTHY-1']||tissue('healthy'),r=simulate(T,PERTS[0],0,0,0);const v=T.cells.map((c,i)=>c.type==='KCb'||c.type==='KCs'?r.state[i]:null).filter(v=>v!=null);HREF=Math.round(v.reduce((a,b)=>a+b,0)/v.length*1000)/1000}return HREF};
+const healthyRef=()=>{if(HREF==null){const T=REAL['HEALTHY-1']||tissue('healthy'),r=simulate(T,PERTS[0],0,0,0);const v=T.cells.map((c,i)=>c.type==='KCb'||c.type==='KCs'?(c.m!=null?c.m:r.state[i]):null).filter(v=>v!=null);HREF=Math.round(v.reduce((a,b)=>a+b,0)/v.length*1000)/1000}return HREF};
 $('#pert').innerHTML=PERTS.map((p,i)=>`<option value="${i}">${esc(p.label)}</option>`).join('');$('#pert').value=S.pert;
 // colour helpers
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
@@ -336,13 +340,17 @@ function draw(){
   for(const c of D.cells){const X=ox+c.x*s,Y=oy+c.y*s;
    const after=side==='a'&&c.d<=reveal;let col,st=after?c.after:c.state;
    if(after&&c.removed){g.strokeStyle='#ffffff55';g.lineWidth=1;g.beginPath();g.arc(X,Y,rad,0,7);g.stroke();continue}
-   if(S.colby==='type')col=TCOL[c.type]||'#888';
+   if(S.colby==='lig')col='#2a2a36';else if(S.colby==='type')col=TCOL[c.type]||'#888';
    else if(S.colby==='delta'&&side==='a')col=c.state==null||c.after==null?GHOST:div(after?c.after-c.state:0);
    else col=st==null?GHOST:seq(st);
    g.fillStyle=col;g.beginPath();g.arc(X,Y,rad,0,7);g.fill();
-   if(S.colby!=='type'&&st==null&&['TH17','DC','MAC','NEU','T'].includes(c.type)){g.strokeStyle=TCOL[c.type]+'aa';g.lineWidth=1;g.stroke()}}
+   if(S.colby!=='type'&&S.colby!=='lig'&&st==null&&['TH17','DC','MAC','NEU','T'].includes(c.type)){g.strokeStyle=TCOL[c.type]+'aa';g.lineWidth=1;g.stroke()}}
   g.restore()};
  pass('b');pass('a');
+ if(S.colby==='lig'){const T=tis(),ex=T&&T.expr&&T.expr[S.lig]||[];g.save();g.globalCompositeOperation='lighter';const gr=Math.max(7,16*s);
+  for(const [i,n] of ex){const c=D.cells[i];if(!c)continue;const X=ox+c.x*s,Y=oy+c.y*s;if(X>sx&&c.removed&&c.d<=reveal)continue;
+   const rg=g.createRadialGradient(X,Y,0,X,Y,gr),al=Math.min(1,.45+.18*n);rg.addColorStop(0,`rgba(255,209,102,${al})`);rg.addColorStop(.35,`rgba(255,90,110,${al*.6})`);rg.addColorStop(1,'rgba(255,90,110,0)');g.fillStyle=rg;g.beginPath();g.arc(X,Y,gr,0,7);g.fill()}
+  g.restore()}
  g.setLineDash([6,5]);g.strokeStyle='#ffffffcc';g.lineWidth=1.5;g.beginPath();g.arc(ox+D.cx*s,oy+D.cy*s,D.R*s,0,7);g.stroke();g.setLineDash([]);
  if(S.stale){g.setLineDash([3,4]);g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();g.arc(ox+S.cx*s,oy+S.cy*s,S.R*s,0,7);g.stroke();g.setLineDash([])}
  if(S.anim<1){g.strokeStyle='#ffd16699';g.lineWidth=2;g.beginPath();g.arc(ox+D.cx*s,oy+D.cy*s,reveal*s,0,7);g.stroke()}
@@ -366,7 +374,8 @@ fig.addEventListener('pointerup',()=>drag=false);fig.addEventListener('pointerle
 fig.addEventListener('keydown',e=>{const k={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(k){e.preventDefault();S.cx+=k[0];S.cy+=k[1];pending()}});
 // ---- legend, figures, LR rows ----
 function legend(){const L=$('#legend');
- if(S.colby==='type'){const ids=TYPES.map(t=>t.id).filter(id=>D.cells.some(c=>c.type===id));L.innerHTML=ids.map(id=>`<span><i style="background:${esc(TCOL[id]||'#888')}"></i>${esc(TLAB[id]||id)}</span>`).join('')}
+ if(S.colby==='lig'){const T=tis(),n=(T&&T.expr&&T.expr[S.lig]||[]).length;L.innerHTML=T&&T.expr?`<span><i style="background:radial-gradient(#ffd166,#ff5a6e)"></i>${esc(S.lig)} mRNA detected in ${n} of ${T.cells.length.toLocaleString('en')} cells (brighter = more transcripts), measured</span>`:'<span>Ligand expression exists only for the Xenium sections, not the synthetic demo.</span>'}
+ else if(S.colby==='type'){const ids=TYPES.map(t=>t.id).filter(id=>D.cells.some(c=>c.type===id));L.innerHTML=ids.map(id=>`<span><i style="background:${esc(TCOL[id]||'#888')}"></i>${esc(TLAB[id]||id)}</span>`).join('')}
  else L.innerHTML=`<span>Activity: quiet<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>inflamed</span>`+(S.colby==='delta'?`<span>After side, change:<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>up</span>`:'')+`<span><i style="background:${GHOST}"></i>no activity readout</span><span><i style="border:1px solid #fff8"></i>removed</span>`}
 function figures(){const m=D.m,ref=D.r.reference?.healthy_kc_activation,[b,a]=m.kc;
  const rescue=ref!=null&&b!=null&&a!=null&&b-ref>.05?(b-a)/(b-ref)*100:null;
@@ -487,10 +496,13 @@ function pending(){S.stale=true;const b=$('#run');b.classList.add('pending');b.t
 function run(animate){S.stale=false;const b=$('#run');b.classList.remove('pending');b.textContent='Run prediction';show(buildResult(tis(),S.pert,S.cx,S.cy,S.R,healthyRef()),animate)}
 const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
 const adWarn=()=>{$('#adw').hidden=tis()?.disease!=='AD'};
-const newSection=()=>{run(false);syncMeasured();adWarn()};
+const LIGS=['IL17A','IL17F','IL22','IL23A','TNF','IFNG','IL13','IL4','IL31','TSLP','CCL17','CCL20'];
+const fillLig=()=>{const T=tis();$('#lig').innerHTML=LIGS.map(k=>`<option value="${k}">${k}${T&&T.expr&&T.expr[k]?' ('+T.expr[k].length+' cells)':''}</option>`).join('');S.lig=T&&T.disease==='AD'?'IL13':'IL17A';$('#lig').value=S.lig};
+const newSection=()=>{fillLig();run(false);syncMeasured();adWarn()};
 $('#ds').addEventListener('change',e=>{S.ds=e.target.value;S.sl=0;fillSl();newSection()});
 $('#sl').addEventListener('change',e=>{S.sl=+e.target.value;newSection()});
-seg('#colby','colby',()=>{legend();draw()});seg('#view','view',draw);
+seg('#colby','colby',()=>{$('#ligw').hidden=S.colby!=='lig';legend();draw()});
+$('#lig').addEventListener('change',e=>{S.lig=e.target.value;legend();draw()});seg('#view','view',draw);
 $('#pert').addEventListener('change',e=>{S.pert=+e.target.value;pending()});
 $('#rad').addEventListener('input',e=>{S.R=+e.target.value;$('#radv').textContent=S.R+' µm';pending()});$('#radv').textContent=S.R+' µm';
 $('#run').addEventListener('click',()=>run(true));
@@ -501,7 +513,7 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return
   const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json')));
   recs.forEach(r=>{REAL[r.id]=realTissue(r)});HREF=null;
   DS.xenium.sl=meta.map(m=>[m.id,m.condition,0,secLabel(m)+' · '+m.n_cells.toLocaleString('en')+' cells']);
-  S.ds='xenium';S.sl=0;fillDs();fillSl();run(true);adWarn();cLoad();
+  S.ds='xenium';S.sl=0;fillDs();fillSl();fillLig();run(true);adWarn();cLoad();
  }catch(e){$('#lede').textContent='Could not load the Xenium sections, showing the synthetic demo. ('+e.message+')'}
  try{$('#mmsg').textContent='Loading measured communication…';MEAS=await getJ('data/cci_measured.json');
   $('#ct').innerHTML=Object.keys(MEAS).map(k=>`<option value="${esc(k)}">${esc(CTL(k))}</option>`).join('');syncMeasured();
