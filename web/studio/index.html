@@ -28,7 +28,7 @@ p{margin:0}
 select,button,textarea{font:inherit;color:var(--ink)}
 select{width:100%;min-height:44px;background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:3px}
-.seg.three{grid-template-columns:repeat(3,1fr)}.seg.four{grid-template-columns:repeat(4,1fr)}.seg.four button{font-size:13px}
+.seg.three{grid-template-columns:repeat(3,1fr)}.seg.four{grid-template-columns:repeat(4,1fr)}.seg.four button{font-size:13px}.seg.five{grid-template-columns:repeat(5,1fr)}.seg.five button{font-size:12px;padding:0 2px}
 .seg button{min-height:38px;border:0;border-radius:6px;background:none;cursor:pointer;font-size:14px;color:var(--mut)}
 .seg button[aria-pressed=true]{background:#2b2b44;color:var(--ink)}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -110,15 +110,19 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <p class="hint" style="margin-top:6px">Changes the whole map and switches the measured panel below to this disease.</p>
    <label for="pert">Intervention</label>
    <select id="pert"></select>
-   <p class="hint" style="margin-top:6px">Changes only the After half: cells inside the dashed circle, fading out about 100 µm beyond it. Before stays as is.</p>
-   <p class="warn" id="adw" hidden>Atopic dermatitis is driven by IL-13 / IL-4R, which this toy model does not have yet: it runs the psoriasis IL-23 / IL-17 loop, so AD predictions are not meaningful.</p>
+   <p class="hint" style="margin-top:6px">Changes only the After half. Antibodies soak up their cytokine inside the dashed circle; a receptor blocker stops cells in the circle from sensing it; an injection adds a source at the centre; removing cells deletes them inside the circle. The effect then spreads as far as the cytokine diffuses. Before stays as is.</p>
+   <p class="warn" id="adw" hidden>Atopic dermatitis: the model now has the IL-13 / IL-4 axis, but the keratinocyte activity genes (SERPINB4, DEFB4A…) lean towards psoriasis, so treat AD numbers as rough.</p>
    <label for="rad">Region radius <span id="radv"></span></label>
    <input type="range" id="rad" min="40" max="320" step="10" value="150">
    <p class="hint" style="margin-top:0">Size of the treated circle. The numbers, signals and network count only the cells inside it.</p>
+   <label for="lam">Signal range <span id="lamv"></span></label>
+   <input type="range" id="lam" min="20" max="150" step="10" value="50">
+   <p class="hint" style="margin-top:0">How far a cytokine travels before it decays (diffusion length √(D/k)). Measured values in tissue are roughly 30–100 µm; larger means each source reaches more cells. Changes both halves.</p>
    <label>Colour cells by</label>
-   <div class="seg four" id="colby"><button data-v="type" aria-pressed="true">Type</button><button data-v="state" aria-pressed="false">Activity</button><button data-v="delta" aria-pressed="false">Change</button><button data-v="lig" aria-pressed="false">Ligand</button></div>
-   <div id="ligw" hidden><label for="lig">Ligand to show</label><select id="lig"></select></div>
-   <p class="hint" style="margin-top:6px">Only recolours the cells. Type is the same on both halves. Activity: keratinocyte inflammation score from 0 to 1, measured from their genes (SERPINB4, DEFB4A and 6 more) on Xenium sections; After = measured × the change the toy model predicts; other cells still use the model. Change is after minus before; blue fell, red rose. Ligand: cells where that cytokine’s mRNA was detected glow, measured, same on both halves.</p>
+   <div class="seg five" id="colby"><button data-v="type" aria-pressed="true">Type</button><button data-v="state" aria-pressed="false">Activity</button><button data-v="delta" aria-pressed="false">Change</button><button data-v="lig" aria-pressed="false">mRNA</button><button data-v="fld" aria-pressed="false">Field</button></div>
+   <div id="ligw" hidden><label for="lig">Ligand mRNA to show</label><select id="lig"></select></div>
+   <div id="fldw" hidden><label for="fld">Cytokine field to show</label><select id="fld"></select></div>
+   <p class="hint" style="margin-top:6px">Only recolours the cells. Type is the same on both halves. Activity: keratinocyte inflammation score from 0 to 1, measured from their genes (SERPINB4, DEFB4A and 6 more) on Xenium sections; After = measured × the change the field model predicts; T cells and neutrophils use the model. Change is after minus before; blue fell, red rose. mRNA: cells where that cytokine’s mRNA was detected glow, measured, same on both halves. Field: modelled cytokine level in the tissue, before and after; 1 = half the receptors occupied.</p>
    <label>View</label>
    <div class="seg three" id="view"><button data-v="before" aria-pressed="false">Before</button><button data-v="split" aria-pressed="true">Split</button><button data-v="after" aria-pressed="false">After</button></div>
    <p class="hint" style="margin-top:6px">Which half of the section to show.</p>
@@ -132,7 +136,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <p class="hint" style="margin:0;padding:10px 14px 0;border-top:1px solid var(--line)"><span class="scope w">Whole section</span> The map shows the whole window. The dashed circle is the treated region; only the cells inside it feed the network, numbers and signals.</p>
    <div class="legend" id="legend" style="border-top:0"></div>
   </section>
-  <section class="pan"><span class="scope c">Inside the circle only</span><h2>Who talks to whom in the circle</h2><p class="fig-l">Dots are the cell types present inside the circle, sized by how many there are. Line width = predicted signal strength after the intervention; red rose, blue fell, grey unchanged. A blocked pair almost disappears, pairs that depend on it weaken, the rest stay. Toy model with 8 signals for now, not all measured pairs.</p>
+  <section class="pan"><span class="scope c">Inside the circle only</span><h2>Who talks to whom in the circle</h2><p class="fig-l">Dots are the cell types present inside the circle, sized by how many there are. Line width = predicted signal strength after the intervention; red rose, blue fell, grey unchanged. A blocked pair almost disappears, pairs that depend on it weaken, the rest stay. Field model with 7 cytokines, not all measured pairs; a source’s share of each arrow falls with distance.</p>
    <div class="net"><svg id="net" role="img" aria-label="Cell-type interaction network in the region"></svg></div></section>
   </div>
   <aside class="pan side" aria-label="Results">
@@ -181,7 +185,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <div class="vgrid"><div><div class="vis"><canvas id="vcl"></canvas><div class="tip" id="vtl"></div></div><p class="fig-l" id="vsl"></p></div><div><div class="vis"><canvas id="vcr"></canvas><div class="tip" id="vtr"></div></div><p class="fig-l" id="vsr"></p></div></div>
   <div class="legend" id="vlg" style="border-top:0;padding:10px 0 0"></div>
  </section>
- <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes); everything the intervention changes still comes from a toy IL-23 / IL-17 / TNF signalling model run on those real cells, not from the trained DermaLink model; atopic dermatitis sections get the same psoriasis-style loop. TRM cells stand in for the IL-17 producers.</p>
+ <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes). What an intervention changes comes from a ligand-field model run on those real cells: each of 7 cytokines (IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, CXCL8, CCL20) is secreted by its source cell types, more where its mRNA was measured (for the T-cell cytokines IL-17, IL-22 and IL-13 only there, so which axis dominates comes from the data), diffuses, decays and is taken up by cells with the receptor (steady state of D∇²c − kc − u(x)c + s(x) = 0, solved in the browser on an 8 µm grid). Each cell responds to receptor occupancy x/(1+x), half-occupied at about the level that three transcripts' worth of secretion gives 30 µm away (twenty for the keratinocyte chemokines, made by many weak sources). IL-23 switches on T cells, their cytokines switch on keratinocytes, and keratinocytes send CXCL8 to neutrophils. Response weights are set by hand, not trained; the trained response model is the next step. TRM cells stand in for the main IL-17 and IL-13 producers.</p>
 </div>
 <script>
 {
@@ -203,7 +207,8 @@ const TYPES=[
  {id:'MAC',label:'Monocyte / macrophage',c:'#d28e05'},
  {id:'MAST',label:'Mast cell',c:'#bcbd22'},
  {id:'NEU',label:'Neutrophil',c:'#e24d8b'},
- {id:'OTH',label:'Other / unassigned',c:'#55505f'}];
+ {id:'OTH',label:'Other / unassigned',c:'#55505f'},
+ {id:'INJ',label:'Injected cytokine',c:'#ffd166'}];
 const G2T={KC_basal:'KCb',KC_suprabasal:'KCs',KC_appendage:'APP',Melanocyte:'MEL',Fibroblast:'FIB',Endothelial:'END',Pericyte_SMC:'PER',Schwann_neural:'SCH',T_TRM:'TH17',Treg:'T',T_other:'T',ILC_NK:'NK',B_plasma:'B',DC:'DC',LC:'DC',Mono_Mac:'MAC',Mast_cell:'MAST',Neutrophil:'NEU'};
 // atlas CCI groups (src/cci/celltypes.py), for the measured network
 const GCOL={T_cell:'#e0303f',KC_basal:'#1f6f8b',KC_suprabasal:'#5fa8c9',KC_appendage:'#a6cee3',Melanocyte:'#6a3d9a',Fibroblast:'#b8860b',Endothelial:'#d95f02',Pericyte_SMC:'#f4a261',Schwann_neural:'#8c6d31',T_TRM:'#e0303f',Treg:'#fb9a99',T_other:'#d6604d',ILC_NK:'#e78ac3',B_plasma:'#9b59b6',DC:'#2ca02c',LC:'#98df8a',Mono_Mac:'#17becf',Mast_cell:'#bcbd22',Other:'#9e9e9e'};
@@ -211,23 +216,6 @@ const COND={
  healthy:{label:'Healthy skin',thick:68,ridge:14,per:170,imm:.06,ves:7,seed:11,e23:.35,tnfDC:.25,tnfMAC:.2,bias:0,mix:{TH17:.06,DC:.3,MAC:.38,T:.26}},
  nonlesional:{label:'Psoriasis non-lesional',thick:84,ridge:30,per:160,imm:.14,ves:9,seed:17,e23:.5,tnfDC:.4,tnfMAC:.3,bias:.5,mix:{TH17:.14,DC:.3,MAC:.3,T:.26}},
  psoriasis:{label:'Psoriasis lesion',thick:140,ridge:120,per:125,imm:.5,ves:13,seed:29,e23:1,tnfDC:.8,tnfMAC:.5,bias:1.3,mix:{TH17:.32,DC:.26,MAC:.18,T:.14,NEU:.1}}};
-const LR=[
- {id:'IL23A-IL23R',s:['DC'],r:['TH17'],note:'DC primes Th17'},
- {id:'IL17A-IL17RA',s:['TH17'],r:['KCb','KCs'],note:'Th17 drives keratinocytes'},
- {id:'IL22-IL22RA1',s:['TH17'],r:['KCb','KCs'],note:'hyperproliferation'},
- {id:'TNF-TNFRSF1A',s:['DC','MAC'],r:['KCb','KCs'],note:'inflammatory loop'},
- {id:'CXCL8-CXCR2',s:['KCb','KCs'],r:['NEU'],note:'neutrophil recruitment'},
- {id:'CCL20-CCR6',s:['KCb','KCs'],r:['TH17','DC'],note:'Th17 / DC recruitment'},
- {id:'VEGFA-KDR',s:['KCb','KCs'],r:['END'],note:'angiogenesis'},
- {id:'CXCL12-CXCR4',s:['FIB'],r:['T','TH17'],note:'T cell retention'}];
-const PERTS=[
- {k:'none',t:'',label:'No intervention'},
- {k:'block',t:'IL23A-IL23R',label:'Block IL-23 (IL23A–IL23R)'},
- {k:'block',t:'IL17A-IL17RA',label:'Block IL-17A (IL17A–IL17RA)'},
- {k:'block',t:'TNF-TNFRSF1A',label:'Block TNF (TNF–TNFRSF1A)'},
- {k:'remove',t:'TH17',label:'Remove TRM / Th17 cells'},
- {k:'remove',t:'DC',label:'Remove dendritic cells'},
- {k:'remove',t:'NEU',label:'Remove neutrophils'}];
 const rng=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
 const dej=(c,x)=>{const p=COND[c];return Y0+p.thick+p.ridge*Math.max(0,Math.sin(2*Math.PI*x/p.per))**1.5};
 // neighbour lists within 60 um, kernel exp(-d/22)
@@ -268,53 +256,110 @@ function realTissue(rec){
  return {cond,id:rec.id,expr:rec.expr||null,label:secLabel(rec),disease:rec.disease,sample:rec.sample_id,cells,...nbrs(cells)};
 }
 const sig=z=>1/(1+Math.exp(-z));
-// One forward pass of the toy model. Returns per-cell state (activation 0..1 or null) and LR scores in the region.
-function simulate(T,pert,cx,cy,R){
- const P=COND[T.cond],C=T.cells,n=C.length,{off,J,K}=T;
+// ---- Layer 1: ligand field model ----
+// For each cytokine, the steady state of  D∇²c − k·c − u(x)·c + s(x) = 0  on an 8 µm grid (red-black SOR, no-flux edges).
+// s: secretion of source cells = type weight × (baseline + measured transcripts of that cytokine), × T-cell activation for T-cell cytokines;
+// k = D/λ² (λ = signal range slider); u: uptake by receptor-bearing cells; an antibody adds a sink inside the circle;
+// a receptor blocker removes uptake and signalling there. Field units: see fieldRef.
+const FL=[
+ {id:'IL23',lab:'IL-23',lr:'IL23A-IL23R',genes:['IL23A'],src:{DC:1,MAC:.3},rcv:['TH17','T']},
+ {id:'IL17',base:0,lab:'IL-17A/F',lr:'IL17A-IL17RA',genes:['IL17A','IL17F'],src:{TH17:1,T:.3,NK:.3},gate:1,rcv:['KCb','KCs']},
+ {id:'IL22',base:0,lab:'IL-22',lr:'IL22-IL22RA1',genes:['IL22'],src:{TH17:.6,T:.3,NK:.4},gate:1,rcv:['KCb','KCs']},
+ {id:'TNF',base:.1,lab:'TNF',lr:'TNF-TNFRSF1A',genes:['TNF'],src:{DC:.6,MAC:.6,TH17:.3,T:.2},gate:1,rcv:['KCb','KCs']},
+ {id:'IL13',base:0,lab:'IL-13 / IL-4',lr:'IL13-IL4R',genes:['IL13','IL4'],src:{TH17:.6,T:.4,MAST:.5,NK:.3},gate:1,rcv:['KCb','KCs']},
+ {id:'CXCL8',kh:20,lab:'CXCL8',lr:'CXCL8-CXCR2',genes:[],src:{KCb:1,KCs:1},kc:1,rcv:['NEU']},
+ {id:'CCL20',kh:20,lab:'CCL20',lr:'CCL20-CCR6',genes:['CCL20'],src:{KCb:1,KCs:1},kc:1,rcv:['TH17','DC']}];
+const FLI=Object.fromEntries(FL.map(f=>[f.id,f]));
+const PERTS=[
+ {k:'none',label:'No intervention'},
+ {k:'ab',t:'IL23',label:'Anti-IL-23 antibody (neutralises IL-23)'},
+ {k:'ab',t:'IL17',label:'Anti-IL-17A antibody (neutralises IL-17)'},
+ {k:'ab',t:'TNF',label:'Anti-TNF antibody (neutralises TNF)'},
+ {k:'rcpt',t:'IL13',label:'Anti-IL-4Rα (blocks the IL-4 / IL-13 receptor)'},
+ {k:'inj',t:'IL17',label:'IL-17A injected at the circle centre'},
+ {k:'inj',t:'IL23',label:'IL-23 injected at the circle centre'},
+ {k:'inj',t:'IL13',label:'IL-13 injected at the circle centre'},
+ {k:'remove',t:'TH17',label:'Remove TRM cells'},
+ {k:'remove',t:'DC',label:'Remove dendritic cells'},
+ {k:'remove',t:'NEU',label:'Remove neutrophils'}];
+// receptor occupancy x/(1+x): half-occupied at x = 1
+const occ=x=>x/(1+x);
+const GH=8,BASE=.3,UPT=.08,KAB=.6,INJ=40,TGATE=['TH17','T','NK'];
+function solve(nx,ny,src,upt,lam){
+ const c=new Float32Array(nx*ny),k=(GH/lam)**2,om=1.9;
+ for(let it=0;it<500;it++){let dm=0,mx=1e-12;
+  for(let col=0;col<2;col++)for(let y=0;y<ny;y++){const r=y*nx;for(let x=(y+col)&1;x<nx;x+=2){const i=r+x;
+   const nb=(x>0?c[i-1]:c[i+1])+(x<nx-1?c[i+1]:c[i-1])+(y>0?c[i-nx]:c[i+nx])+(y<ny-1?c[i+nx]:c[i-nx]);
+   const d=om*((nb+src[i])/(4+k+upt[i])-c[i]);c[i]+=d;const ad=d<0?-d:d;if(ad>dm)dm=ad;if(c[i]>mx)mx=c[i]}}
+  if(it>20&&dm<2e-4*mx)break}
+ return c}
+// One scenario. ref: {IL17:level,...} or null to measure this section's own levels (used for the reference section).
+function simulate(T,pert,cx,cy,R,lam,ref){
+ const C=T.cells,n=C.length,nx=Math.floor(W/GH)+1,ny=Math.floor(H/GH)+1,N=nx*ny,ty=C.map(c=>c.type);
+ const vox=C.map(c=>Math.min(ny-1,Math.max(0,Math.round(c.y/GH)))*nx+Math.min(nx-1,Math.max(0,Math.round(c.x/GH))));
  const alive=new Uint8Array(n).fill(1),w=new Float32Array(n),inR=new Uint8Array(n);
- for(let i=0;i<n;i++){const d=Math.hypot(C[i].x-cx,C[i].y-cy);inR[i]=d<=R;w[i]=d<=R?1:Math.exp(-(d-R)/35);
-  if(pert.k==='remove'&&C[i].type===pert.t&&inR[i])alive[i]=0}
- const blk=(lr,i)=>pert.k==='block'&&pert.t===lr?w[i]*.95:0;
- const ty=C.map(c=>c.type),e23=new Float32Array(n),tnf=new Float32Array(n),aT=new Float32Array(n),sK=new Float32Array(n),aN=new Float32Array(n);
- for(let i=0;i<n;i++){if(ty[i]==='DC'){e23[i]=P.e23;tnf[i]=P.tnfDC}if(ty[i]==='MAC')tnf[i]=P.tnfMAC}
- const inp=(i,types,val)=>{let s=0;for(let q=off[i];q<off[i+1];q++){const j=J[q];if(alive[j]&&types.includes(ty[j]))s+=val[j]*K[q]}return s};
- for(let i=0;i<n;i++)if(ty[i]==='TH17')aT[i]=sig(3*(inp(i,['DC'],e23)*(1-blk('IL23A-IL23R',i))-.3));
- for(let i=0;i<n;i++)if(ty[i]==='KCb'||ty[i]==='KCs'){
-  const il17=inp(i,['TH17'],aT)*(1-blk('IL17A-IL17RA',i)),il22=inp(i,['TH17'],aT)*.7,tn=inp(i,['DC','MAC'],tnf)*(1-blk('TNF-TNFRSF1A',i));
-  sK[i]=sig(-2.6+P.bias+2.4*il17+.8*il22+1.2*tn)}
- for(let i=0;i<n;i++)if(ty[i]==='NEU')aN[i]=sig(-2+2.2*inp(i,['KCb','KCs'],sK));
- const state=C.map((c,i)=>!alive[i]?null:c.type==='TH17'?aT[i]:c.type==='NEU'?aN[i]:(c.type==='KCb'||c.type==='KCs')?sK[i]:null);
- const one=new Float32Array(n).fill(.5),vegf=sK.map(s=>.3+.5*s);
- const EX={'IL23A-IL23R':e23,'IL17A-IL17RA':aT,'IL22-IL22RA1':aT.map(a=>a*.7),'TNF-TNFRSF1A':tnf,'CXCL8-CXCR2':sK,'CCL20-CCR6':sK,'VEGFA-KDR':vegf,'CXCL12-CXCR4':one};
- const inter=[];
- for(const L of LR){const acc={};
-  for(let i=0;i<n;i++){if(!inR[i]||!alive[i]||!L.r.includes(ty[i]))continue;const b=1-blk(L.id,i);
-   for(let q=off[i];q<off[i+1];q++){const j=J[q];if(!alive[j]||!L.s.includes(ty[j]))continue;const k=ty[j]+'>'+ty[i];acc[k]=(acc[k]||0)+EX[L.id][j]*K[q]*b}}
-  for(const k in acc){const [s,t]=k.split('>');inter.push({lr:L.id,source:s,target:t,score:acc[k]})}}
- return {state,alive,inter};
+ for(let i=0;i<n;i++){const d=Math.hypot(C[i].x-cx,C[i].y-cy);inR[i]=d<=R;w[i]=d<=R?1:Math.exp(-(d-R)/15);
+  if(pert.k==='remove'&&ty[i]===pert.t&&inR[i])alive[i]=0}
+ const wv=new Float32Array(N);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const d=Math.hypot(x*GH-cx,y*GH-cy);wv[y*nx+x]=d<=R?1:Math.exp(-(d-R)/15)}
+ const cnt={};for(const f of FL){const m=new Float32Array(n);for(const g of f.genes)for(const [i,v] of (T.expr&&T.expr[g]||[]))if(i<n)m[i]+=v;cnt[f.id]=m}
+ const X={},F={},SRC={},R0=ref||{},aT=new Float32Array(n),sK=new Float32Array(n),aN=new Float32Array(n);
+ const field=f=>{const src=new Float32Array(N),upt=new Float32Array(N),s=new Float32Array(n),rb=pert.k==='rcpt'&&pert.t===f.id;
+  for(let i=0;i<n;i++){if(!alive[i])continue;const wt=f.src[ty[i]];
+   if(wt){let v=wt*((f.base??BASE)+cnt[f.id][i]);if(f.gate&&TGATE.includes(ty[i]))v*=.2+.8*aT[i];if(f.kc)v*=sK[i];s[i]=v;src[vox[i]]+=v}
+   if(f.rcv.includes(ty[i]))upt[vox[i]]+=UPT*(rb?1-w[i]:1)}
+  if(pert.k==='ab'&&pert.t===f.id)for(let v=0;v<N;v++)upt[v]+=KAB*wv[v];
+  let inj=null;if(pert.k==='inj'&&pert.t===f.id){inj=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(Math.hypot(x*GH-cx,y*GH-cy)<=12)inj.push(y*nx+x);inj.forEach(v=>src[v]+=INJ/inj.length)}
+  const c=solve(nx,ny,src,upt,lam);let lv=R0[f.id];
+  if(lv==null){const v=[];for(let i=0;i<n;i++)if(f.rcv.includes(ty[i]))v.push(c[vox[i]]);v.sort((a,b)=>a-b);lv=R0[f.id]=Math.max(1e-6,v.length?v[Math.floor(v.length*.9)]:1)}
+  for(let v=0;v<N;v++)c[v]/=lv;
+  const x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=c[vox[i]]*(rb?1-w[i]:1);
+  F[f.id]=c;X[f.id]=x;SRC[f.id]={s,inj:inj&&inj.length?1:0}};
+ field(FLI.IL23);for(let i=0;i<n;i++)if(TGATE.includes(ty[i])&&alive[i])aT[i]=sig(4*(occ(X.IL23[i])-.4));
+ for(const id of ['IL17','IL22','TNF','IL13'])field(FLI[id]);
+ for(let i=0;i<n;i++)if((ty[i]==='KCb'||ty[i]==='KCs')&&alive[i])sK[i]=sig(-3+2.2*occ(X.IL17[i])+occ(X.IL22[i])+1.2*occ(X.TNF[i])+occ(X.IL13[i]));
+ field(FLI.CXCL8);field(FLI.CCL20);
+ for(let i=0;i<n;i++)if(ty[i]==='NEU'&&alive[i])aN[i]=sig(-2+3*occ(X.CXCL8[i]));
+ const state=C.map((c,i)=>!alive[i]?null:TGATE.includes(c.type)?aT[i]:c.type==='NEU'?aN[i]:(c.type==='KCb'||c.type==='KCs')?sK[i]:null);
+ // who sends what: share each receiver's signal among source cells by a distance kernel (the field is linear in its sources)
+ const inter=[],cut=4*lam;
+ for(const f of FL){const S0=SRC[f.id],src=[];for(let j=0;j<n;j++)if(S0.s[j]>0)src.push(j);const acc={};
+  for(let i=0;i<n;i++){if(!inR[i]||!alive[i]||!f.rcv.includes(ty[i]))continue;const sigv=X[f.id][i];if(!(sigv>0))continue;
+   const sh={};let tot=0;
+   for(const j of src){const d=Math.hypot(C[j].x-C[i].x,C[j].y-C[i].y);if(d>cut)continue;const v=S0.s[j]*Math.exp(-d/lam)/Math.sqrt(d+4);sh[ty[j]]=(sh[ty[j]]||0)+v;tot+=v}
+   if(S0.inj){const d=Math.hypot(cx-C[i].x,cy-C[i].y);if(d<=cut){const v=INJ*Math.exp(-d/lam)/Math.sqrt(d+4);sh.INJ=(sh.INJ||0)+v;tot+=v}}
+   if(!tot)continue;for(const t in sh){const k=t+'>'+ty[i];acc[k]=(acc[k]||0)+sigv*sh[t]/tot}}
+  for(const k in acc){const [s,t]=k.split('>');inter.push({lr:f.lr,source:s,target:t,score:acc[k]})}}
+ return {state,alive,inter,F,nx,ny,ref:R0};
 }
-// Build the interface object that the real model will emit.
+// Units: 1 = the level that a single cell secreting one transcript-equivalent produces 30 µm away, times kh
+// (kh = how many such sources half-occupy the receptor). The same scale for every section, so differences come from the data.
+const FREF={};
+function fieldRef(lam){if(FREF[lam])return FREF[lam];
+ const nx=61,ny=61,src=new Float32Array(nx*ny),upt=new Float32Array(nx*ny);src[30*nx+30]=1;
+ const c=solve(nx,ny,src,upt,lam),d=30/GH,i0=Math.floor(d),t=d-i0,U=c[30*nx+30+i0]*(1-t)+c[30*nx+30+i0+1]*t;
+ return FREF[lam]=Object.fromEntries(FL.map(f=>[f.id,U*(f.kh||3)]))}
 function buildResult(T,pi,cx,cy,R,href){
- const pert=PERTS[pi],b=simulate(T,PERTS[0],cx,cy,R),a=simulate(T,pert,cx,cy,R),key=x=>x.lr+'|'+x.source+'|'+x.target,m=new Map();
+ const pert=PERTS[pi],ref=fieldRef(S.lam),b=simulate(T,PERTS[0],cx,cy,R,S.lam,{...ref}),a=simulate(T,pert,cx,cy,R,S.lam,{...ref}),key=x=>x.lr+'|'+x.source+'|'+x.target,m=new Map();
  b.inter.forEach(x=>m.set(key(x),{lr:x.lr,source:x.source,target:x.target,before:x.score,after:0}));
  a.inter.forEach(x=>{const o=m.get(key(x))||{lr:x.lr,source:x.source,target:x.target,before:0};o.after=x.score;m.set(key(x),o)});
  const r3=v=>v==null?null:Math.round(v*1000)/1000;
  // measured KC score where available: before = measured, after = measured x model ratio
  const bs=i=>T.cells[i].m!=null?T.cells[i].m:b.state[i];
  const as=i=>{const m=T.cells[i].m;if(m==null||a.state[i]==null||b.state[i]==null)return a.state[i];return Math.min(1,m*(b.state[i]>.01?a.state[i]/b.state[i]:1))};
- return {schema:'dermalink.perturbation/v1',source:T.sample?'toy model on real Xenium cells':'mock simulator',
+ return {schema:'dermalink.perturbation/v1',source:(T.sample?'ligand-field model on real Xenium cells':'ligand-field model on a synthetic section')+', signal range '+S.lam+' µm',
   sample:{id:T.id,label:T.label,sample_id:T.sample||null,condition:T.cond,units:'um',width:W,height:H},
   cell_types:TYPES.map(t=>({id:t.id,label:t.label})),
   cells:T.cells.map((c,i)=>({id:c.id,x:c.x,y:c.y,type:c.type,group:c.g||null,state:r3(bs(i))})),
   perturbation:{kind:pert.k,target:pert.t||null,label:pert.label,center:[Math.round(cx),Math.round(cy)],radius:R},
   prediction:{cells:T.cells.map((c,i)=>({id:c.id,state:r3(as(i)),removed:!a.alive[i]})),
    interactions:[...m.values()].map(o=>({...o,before:r3(o.before),after:r3(o.after)}))},
+  field:{nx:b.nx,ny:b.ny,h:GH,b:b.F,a:a.F},
   reference:{healthy_kc_activation:href}};
 }
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TCOL=Object.fromEntries(TYPES.map(t=>[t.id,t.c])),TLAB=Object.fromEntries(TYPES.map(t=>[t.id,t.label]));
-const S={lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:470,cy:190,colby:'type',view:'split',split:.5,anim:1,res:null};
+const S={lam:50,fld:'IL17',lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:470,cy:190,colby:'type',view:'split',split:.5,anim:1,res:null};
 const DS={
  xenium:{label:'Xenium skin atlas (Haniffa lab)',d:'Real Xenium 5k sections, single-cell resolution. One 1000 × 560 µm window per section, chosen where immune cells meet the epidermis.',sl:[]},
  demo:{label:'Synthetic demo',d:'Two generated sections for trying the studio.',sl:[['demo-healthy','healthy',0,'Healthy skin (synthetic)'],['demo-psoriasis','psoriasis',0,'Psoriasis lesion (synthetic)']]}};
@@ -324,7 +369,7 @@ const fillDs=()=>{$('#ds').innerHTML=Object.entries(DS).filter(([,d])=>d.sl.leng
 const fillSl=()=>{$('#sl').innerHTML=DS[S.ds].sl.map((s,i)=>`<option value="${i}">${esc(s[0])} · ${esc(s[3])}</option>`).join('');$('#sl').value=S.sl;$('#dsd').textContent=DS[S.ds].d};
 fillDs();fillSl();
 let HREF=null;
-const healthyRef=()=>{if(HREF==null){const T=REAL['HEALTHY-1']||tissue('healthy'),r=simulate(T,PERTS[0],0,0,0);const v=T.cells.map((c,i)=>c.type==='KCb'||c.type==='KCs'?(c.m!=null?c.m:r.state[i]):null).filter(v=>v!=null);HREF=Math.round(v.reduce((a,b)=>a+b,0)/v.length*1000)/1000}return HREF};
+const healthyRef=()=>{if(HREF==null){const T=REAL['HEALTHY-1']||tissue('healthy'),r=simulate(T,PERTS[0],0,0,0,S.lam,{...fieldRef(S.lam)});const v=T.cells.map((c,i)=>c.type==='KCb'||c.type==='KCs'?(c.m!=null?c.m:r.state[i]):null).filter(v=>v!=null);HREF=Math.round(v.reduce((a,b)=>a+b,0)/v.length*1000)/1000}return HREF};
 $('#pert').innerHTML=PERTS.map((p,i)=>`<option value="${i}">${esc(p.label)}</option>`).join('');$('#pert').value=S.pert;
 // colour helpers
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
@@ -348,15 +393,22 @@ const cls=v=>v==null||Math.abs(v)<2?'':v<0?'dn':'up';
 // ---- map ----
 const cv=$('#cv'),fig=$('#fig'),tip=$('#tip');let D=null,geo=null;
 function geom(){const w=fig.clientWidth,h=fig.clientHeight,W0=D.r.sample.width||1000,H0=D.r.sample.height||560,s=Math.min(w/W0,h/H0);return {w,h,s,ox:(w-W0*s)/2,oy:(h-H0*s)/2,W0,H0}}
+const fMax=()=>{const F=D.r.field;D.fm=D.fm||{};if(D.fm[S.fld]==null){const v=Array.from(F.b[S.fld]).sort((a,b)=>a-b);D.fm[S.fld]=Math.max(.05,v[Math.floor(v.length*.98)])}return D.fm[S.fld]};
+const fImg=side=>{const F=D.r.field;if(!F)return null;const k=side+S.fld;D.img=D.img||{};if(D.img[k])return D.img[k];const c=(side==='b'?F.b:F.a)[S.fld];if(!c)return null;
+ const o=document.createElement('canvas');o.width=F.nx;o.height=F.ny;const mx=fMax(),x=o.getContext('2d'),id=x.createImageData(F.nx,F.ny);
+ for(let i=0;i<c.length;i++){const v=Math.sqrt(Math.max(0,c[i])/mx),m=seq(v).match(/\d+/g);id.data[4*i]=+m[0];id.data[4*i+1]=+m[1];id.data[4*i+2]=+m[2];id.data[4*i+3]=255}
+ x.putImageData(id,0,0);return D.img[k]=o};
 function draw(){
  if(!D)return;const dpr=devicePixelRatio||1;geo=geom();const {w,h,s,ox,oy}=geo;
  cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
  const sx=S.view==='before'?w:S.view==='after'?0:S.split*w,rad=Math.max(1.6,4.6*s);
  const reveal=S.anim>=1?Infinity:S.anim*(D.R+420);
  const pass=(side)=>{g.save();g.beginPath();side==='b'?g.rect(0,0,sx,h):g.rect(sx,0,w-sx,h);g.clip();
+  if(S.colby==='fld'){const im=fImg(side);if(im){const F=D.r.field;g.imageSmoothingEnabled=true;g.drawImage(im,ox-F.h/2*s,oy-F.h/2*s,F.nx*F.h*s,F.ny*F.h*s)}}
   for(const c of D.cells){const X=ox+c.x*s,Y=oy+c.y*s;
    const after=side==='a'&&c.d<=reveal;let col,st=after?c.after:c.state;
    if(after&&c.removed){g.strokeStyle='#ffffff55';g.lineWidth=1;g.beginPath();g.arc(X,Y,rad,0,7);g.stroke();continue}
+   if(S.colby==='fld'){g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.arc(X,Y,rad*.45,0,7);g.fill();continue}
    if(S.colby==='lig')col='#2a2a36';else if(S.colby==='type')col=TCOL[c.type]||'#888';
    else if(S.colby==='delta'&&side==='a')col=c.state==null||c.after==null?GHOST:div(after?c.after-c.state:0);
    else col=st==null?GHOST:seq(st);
@@ -391,7 +443,8 @@ fig.addEventListener('pointerup',()=>drag=false);fig.addEventListener('pointerle
 fig.addEventListener('keydown',e=>{const k={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(k){e.preventDefault();S.cx+=k[0];S.cy+=k[1];pending()}});
 // ---- legend, figures, LR rows ----
 function legend(){const L=$('#legend');
- if(S.colby==='lig'){const T=tis(),n=(T&&T.expr&&T.expr[S.lig]||[]).length;L.innerHTML=T&&T.expr?`<span><i style="background:radial-gradient(#ffd166,#ff5a6e)"></i>${esc(S.lig)} mRNA detected in ${n} of ${T.cells.length.toLocaleString('en')} cells (brighter = more transcripts), measured</span>`:'<span>Ligand expression exists only for the Xenium sections, not the synthetic demo.</span>'}
+ if(S.colby==='fld'){const f=FLI[S.fld];L.innerHTML=`<span>${esc(f.lab)} level, modelled:<span class="ramp" style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(seq).join(',')})"></span>${fMax().toFixed(1)}× half-occupancy (top 2% of this section, Before)</span><span>Sources: ${esc(Object.keys(f.src).map(t=>TLAB[t]).join(', '))}${f.genes.length?' (more where '+esc(f.genes.join('/'))+' mRNA was measured)':', in proportion to their activity'}</span><span>Taken up by: ${esc(f.rcv.map(t=>TLAB[t]).join(', '))}</span>`}
+ else if(S.colby==='lig'){const T=tis(),n=(T&&T.expr&&T.expr[S.lig]||[]).length;L.innerHTML=T&&T.expr?`<span><i style="background:radial-gradient(#ffd166,#ff5a6e)"></i>${esc(S.lig)} mRNA detected in ${n} of ${T.cells.length.toLocaleString('en')} cells (brighter = more transcripts), measured</span>`:'<span>Ligand expression exists only for the Xenium sections, not the synthetic demo.</span>'}
  else if(S.colby==='type'){const ids=TYPES.map(t=>t.id).filter(id=>D.cells.some(c=>c.type===id));L.innerHTML=ids.map(id=>`<span><i style="background:${esc(TCOL[id]||'#888')}"></i>${esc(TLAB[id]||id)}</span>`).join('')}
  else L.innerHTML=`<span>Activity: quiet<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>inflamed</span>`+(S.colby==='delta'?`<span>After side, change:<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>up</span>`:'')+`<span><i style="background:${GHOST}"></i>no activity readout</span><span><i style="border:1px solid #fff8"></i>removed</span>`}
 function figures(){const m=D.m,ref=D.r.reference?.healthy_kc_activation,[b,a]=m.kc;
@@ -401,7 +454,7 @@ function figures(){const m=D.m,ref=D.r.reference?.healthy_kc_activation,[b,a]=m.
  $('#figs').innerHTML=F.map(f=>`<div class="fig-b"><div class="fig-n ${f[2]}">${esc(f[0])}</div><div class="fig-l">${esc(f[1])}</div></div>`).join('');
  const p=D.r.perturbation,ch=pct(...m.kc),cond=(D.r.sample.label||'tissue').replace(/ \(synthetic\)/,'');
  $('#title').textContent=p.kind==='none'?`Untreated ${cond.toLowerCase()}: keratinocyte activation ${b==null?'n/a':b.toFixed(2)}${ref!=null?` vs ${ref.toFixed(2)} in healthy skin`:''}`
-  :`${p.label.replace(/ \(.*\)/,'')} in a ${2*p.radius} µm-wide circle ${ch==null||Math.abs(ch)<2?'barely changes':ch<0?'lowers':'raises'} keratinocyte activation${ch==null||Math.abs(ch)<2?'':' by '+Math.abs(ch).toFixed(0)+'%'}`;
+  :`${p.label.replace(/ \(.*\)/,'').replace(' at the circle centre','')}${p.kind==='inj'?' at the centre of a':' in a'} ${2*p.radius} µm-wide circle ${ch==null||Math.abs(ch)<2?'barely changes':ch<0?'lowers':'raises'} keratinocyte activation${ch==null||Math.abs(ch)<2?'':' by '+Math.abs(ch).toFixed(0)+'%'}`;
  $('#lede').textContent=`${D.r.sample.id} · ${cond}${D.r.sample.sample_id?' (atlas sample '+D.r.sample.sample_id+')':''} · ${p.label} · region centre (${p.center.join(', ')}) µm, radius ${p.radius} µm · ${D.r.source}`}
 function lrRows(){const by={};for(const x of D.r.prediction.interactions){const o=by[x.lr]||(by[x.lr]={b:0,a:0});o.b+=x.before||0;o.a+=x.after||0}
  const rows=Object.entries(by).sort((p,q)=>(q[1].b-q[1].a)-(p[1].b-p[1].a)),mx=Math.max(1e-9,...rows.map(r=>Math.max(r[1].b,r[1].a)));
@@ -533,7 +586,7 @@ const rv=new ResizeObserver(()=>vAll&&VIS&&vAll());rv.observe($('#vcl'));
 // ---- gallery ----
 const setSeg=(id,v)=>$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
 function studio(sec,o){const i=DS.xenium.sl.findIndex(x=>x[0]===sec);if(i<0)return;S.ds='xenium';S.sl=i;fillDs();fillSl();fillLig();adWarn();syncMeasured();
- S.pert=o.pert??0;$('#pert').value=S.pert;S.colby=o.colby||'type';setSeg('#colby',S.colby);$('#ligw').hidden=S.colby!=='lig';if(o.lig){S.lig=o.lig;$('#lig').value=o.lig}
+ S.pert=o.pert??0;$('#pert').value=S.pert;S.colby=o.colby||'type';setSeg('#colby',S.colby);$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld';if(o.fld){S.fld=o.fld;$('#fld').value=o.fld}if(o.lig){S.lig=o.lig;$('#lig').value=o.lig}
  if(o.cx!=null){S.cx=o.cx;S.cy=o.cy}run(true);$('.studio').scrollIntoView({behavior:'smooth',block:'start'})}
 function compare(dis,pw,mode){CC.dis=dis;CC.ref='nonlesional';CC.mode=mode||'diff';CC.pw=pw;CC.hl=null;setSeg('#cdis',dis);setSeg('#cref2','nonlesional');setSeg('#cmode',CC.mode);
  (async()=>{if(!CDATA[dis])CDATA[dis]=await getJ('data/cci_'+dis+'.json');cFillPw();CC.pw=pw;$('#cpw').value=pw;cDraw()})();$('.cmp').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -542,7 +595,9 @@ const GAL=[
  ['IL-13 in atopic dermatitis','The type 2 axis: IL-13 from TRM cells to keratinocytes and myeloid cells rises in AD lesions.','Compare · patient data',()=>compare('AD','Type 2 (IL-4/13, IL-31, TSLP, IL-33)')],
  ['Where IL-17A mRNA is found','Psoriasis plaque, Xenium: the few IL17A+ cells sit under the epidermis.','Tissue · measured',()=>studio('PSO-L-CE5',{colby:'lig',lig:'IL17A'})],
  ['Inflamed keratinocytes in a plaque','Measured inflammation score (SERPINB4, DEFB4A…) of every keratinocyte; compare with the non-lesional section in the list.','Tissue · measured',()=>studio('PSO-L-CE5',{colby:'state'})],
- ['Block IL-17A in part of a plaque','Toy model on real cells: keratinocyte activity drops inside the circle.','Studio · toy model',()=>studio('PSO-L-CE5',{pert:2,colby:'delta'})],
+ ['Block IL-17A in part of a plaque','Field model on real cells: an antibody soaks up IL-17 in the circle and keratinocyte activity drops.','Studio · field model',()=>studio('PSO-L-CE5',{pert:2,colby:'delta',cx:700,cy:252})],
+ ['Where IL-17 reaches (modelled field)','IL-17 spreading from TRM cells into the epidermis, before and after an anti-IL-17A antibody.','Studio · field model',()=>studio('PSO-L-CE5',{pert:2,colby:'fld',fld:'IL17',cx:700,cy:252})],
+ ['IL-13 injected into non-lesional AD skin','A point source of IL-13: how far it reaches and which keratinocytes respond.','Studio · field model',()=>studio('AD-NL-BK22',{pert:7,colby:'fld',fld:'IL13',cx:800,cy:196})],
  ['CCL17 in an AD lesion','Dendritic cells making CCL17, a type 2 chemokine, across the dermis.','Tissue · measured',()=>studio('AD-L-BK22',{colby:'lig',lig:'CCL17'})],
  ['Thicker epidermis in a plaque (Visium)','Patient 5, non-lesional vs lesional: suprabasal keratinocytes go from 10% to 35% of an average spot. Patient 4 (also in the list) shows no such change.','Visium · patient data',()=>{VS.type='KC_suprabasal';VS.l='PSO_NON_LES_P5';VS.r='PSO_LES_P5';if(VIS){$('#vtype').value=VS.type;$('#vl').value=VS.l;$('#vr').value=VS.r;vAll()}$('#visp').scrollIntoView({behavior:'smooth',block:'start'})}],
  ['Everything that changes in psoriasis','All pathways, strongest changes first, coloured by pathway.','Compare · patient data',()=>compare('psoriasis','all','path')]];
@@ -563,7 +618,10 @@ const fillLig=()=>{const T=tis();$('#lig').innerHTML=LIGS.map(k=>`<option value=
 const newSection=()=>{fillLig();run(false);syncMeasured();adWarn()};
 $('#ds').addEventListener('change',e=>{S.ds=e.target.value;S.sl=0;fillSl();newSection()});
 $('#sl').addEventListener('change',e=>{S.sl=+e.target.value;newSection()});
-seg('#colby','colby',()=>{$('#ligw').hidden=S.colby!=='lig';legend();draw()});
+seg('#colby','colby',()=>{$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld';legend();draw()});
+$('#fld').innerHTML=FL.map(f=>`<option value="${f.id}">${esc(f.lab)}</option>`).join('');$('#fld').value=S.fld;
+$('#fld').addEventListener('change',e=>{S.fld=e.target.value;legend();draw()});
+$('#lam').addEventListener('input',e=>{S.lam=+e.target.value;$('#lamv').textContent=S.lam+' µm';HREF=null;pending()});$('#lamv').textContent=S.lam+' µm';
 $('#lig').addEventListener('change',e=>{S.lig=e.target.value;legend();draw()});seg('#view','view',draw);
 $('#pert').addEventListener('change',e=>{S.pert=+e.target.value;pending()});
 $('#rad').addEventListener('input',e=>{S.R=+e.target.value;$('#radv').textContent=S.R+' µm';pending()});$('#radv').textContent=S.R+' µm';
