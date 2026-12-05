@@ -1,0 +1,326 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .qc { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+  .qc h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .qc h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+  .qc .lead { color: var(--color-fg); margin: var(--cds-gap-sm) 0 0; max-width: 70ch; }
+  .qc .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .qc .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+  .qc .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+  .qc .tile .v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .qc .tile .l { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .qc .row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; justify-content: space-between; margin-bottom: var(--cds-gap-sm); }
+  .qc .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .qc .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .qc .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .qc .chart { position: relative; min-height: 280px; }
+  .qc .chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .qc .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+  .qc .tw { overflow-x: auto; }
+  .qc table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .qc th, .qc td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--color-border-line); }
+  .qc td.n, .qc th.n { text-align: right; }
+  .qc figure { margin: 0; }
+  .qc figure img { width: 100%; height: auto; display: block; border-radius: var(--cds-radius); background: #fff; }
+  .qc figcaption { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xs); }
+  .qc .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
+</style>
+
+<div class="qc" data-read lang="ru">
+  <header id="top">
+    <h1>Xenium кожа: визуализация и QC</h1>
+    <p class="lead">В атласе <b data-draw="k_sections" data-source="summary" data-field="n_sections" data-row="0">—</b> срезов Xenium (панель 5k) и <b data-draw="k_cells" data-source="summary" data-field="n_cells" data-row="0">—</b> клеток. У <b data-draw="k_flag" data-source="summary" data-field="n_flag" data-row="0">—</b> срезов мало транскриптов на клетку (медиана ниже 100 или больше 5% клеток с &lt;20 транскриптами), и <b data-draw="k_flag_rel" data-source="summary" data-field="n_flag_relapse" data-row="0">—</b> из них сняты в отдельном прогоне 2026-04 (рецидив и ремиссия АД): это похоже на батч-эффект, а не на биологию.</p>
+  </header>
+
+  <section id="kpi" class="tiles">
+    <div class="card tile"><div class="v" data-draw="t_sections" data-source="summary" data-field="n_sections" data-row="0">—</div><div class="l">срезов</div></div>
+    <div class="card tile"><div class="v" data-draw="t_cells" data-source="summary" data-field="n_cells" data-row="0">—</div><div class="l">клеток всего</div></div>
+    <div class="card tile"><div class="v" data-draw="t_counts" data-source="summary" data-field="median_counts" data-row="0">—</div><div class="l">медиана транскриптов на клетку (медиана по срезам)</div></div>
+    <div class="card tile"><div class="v" data-draw="t_genes" data-source="summary" data-field="median_genes" data-row="0">—</div><div class="l">медиана генов на клетку (медиана по срезам)</div></div>
+    <div class="card tile"><div class="v" data-draw="t_flag" data-source="summary" data-field="n_flag" data-row="0">—</div><div class="l">срезов с низкими счётами</div></div>
+  </section>
+
+  <section id="per-section" class="card">
+    <h2>Метрики по срезам</h2>
+    <div class="row">
+      <select class="dash-select" id="metric" aria-label="Метрика">
+        <option value="median_counts">Медиана транскриптов на клетку</option>
+        <option value="median_genes">Медиана генов на клетку</option>
+        <option value="n_cells">Клеток в срезе</option>
+        <option value="frac_low_counts">Доля клеток с &lt;20 транскриптами</option>
+        <option value="cells_per_mm2">Плотность, клеток на мм²</option>
+        <option value="tissue_area_mm2">Площадь ткани, мм²</option>
+      </select>
+      <div class="legend">
+        <span><i class="sw" data-c="0"></i>здоровая</span>
+        <span><i class="sw" data-c="1"></i>нелезионная</span>
+        <span><i class="sw" data-c="2"></i>лезионная</span>
+        <span><i class="sw" data-c="3"></i>после лечения</span>
+        <span><i class="sw" data-c="4"></i>другое (ремиссия, без признаков)</span>
+        <span>▼ отдельный прогон 2026-04</span>
+      </div>
+    </div>
+    <div class="chart" data-draw="bars" data-source="sections"></div>
+    <p class="muted">Срезы отсортированы по состоянию кожи, затем по выбранной метрике. Наведите на столбец, чтобы увидеть срез.</p>
+  </section>
+
+  <section id="by-condition" class="card">
+    <h2>Сводка по состоянию кожи</h2>
+    <div class="tw">
+      <table data-source="by_condition" data-row-key="condition">
+        <thead><tr><th data-field="condition">Состояние</th><th class="n" data-field="n_sections">Срезов</th><th class="n" data-field="n_cells">Клеток</th><th class="n" data-field="median_counts">Медиана транскриптов</th><th class="n" data-field="median_genes">Медиана генов</th><th class="n" data-field="median_density">Клеток на мм²</th></tr></thead>
+        <tbody data-draw="cond_rows"></tbody>
+      </table>
+    </div>
+    <p class="muted">Медианы по срезам. Лезионная и «другое» включают срезы из прогона 2026-04, которые тянут медиану вниз.</p>
+  </section>
+
+  <section id="cells">
+    <h2>Распределения по клеткам и состав</h2>
+    <div class="two">
+      <figure class="card"><img src="/_blob/01a36a84c9a34aef0cb252e03f50c5c2" alt="Гистограммы транскриптов и генов на клетку по состоянию кожи и медиана транскриптов по типам клеток"><figcaption>Транскрипты и гены на клетку по состоянию кожи; справа медиана и IQR по типам клеток. Нижний порог около 10 транскриптов: портал отдаёт уже отфильтрованные клетки.</figcaption></figure>
+      <figure class="card"><img src="/_blob/13aa860112a3ad27169bcfa6b12c54ef" alt="Доли типов клеток в каждом срезе"><figcaption>Состав клеточных типов (уровень lvl1). Healthy1 и Healthy2 в портале не аннотированы (серые). Для прогона 2026-04 тип восстановлен из тонкой аннотации lvl5.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="spatial">
+    <h2>Пространственные карты</h2>
+    <figure class="card"><img src="/_blob/233fab918c2b23f8b64de2e18c241442" alt="Пять примеров срезов: тип клетки, число транскриптов и генов на клетку"><figcaption>По одному типичному срезу на каждое состояние: тип клетки, log10 транскриптов, генов на клетку. Эпидермис и потовые железы дают больше всего транскриптов.</figcaption></figure>
+  </section>
+
+  <section id="montage">
+    <h2>Все срезы</h2>
+    <div class="two">
+      <figure class="card"><a href="/_blob/82226c1b24eab780b575b0765e916236" target="_blank" rel="noopener"><img src="/_blob/82226c1b24eab780b575b0765e916236" alt="Все срезы, клетки по типу"></a><figcaption>Все срезы, клетки по типу. Цветная полоска под срезом показывает состояние кожи. Нажмите, чтобы открыть крупно.</figcaption></figure>
+      <figure class="card"><a href="/_blob/31b46d37933cb3ca9b2a0dbc24396bf7" target="_blank" rel="noopener"><img src="/_blob/31b46d37933cb3ca9b2a0dbc24396bf7" alt="Все срезы, клетки по числу транскриптов"></a><figcaption>Все срезы, клетки по числу транскриптов. Срезы прогона 2026-04 (последние два ряда) заметно темнее.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="genes" class="card">
+    <h2>Гены панели</h2>
+    <p class="muted">Доля всех транскриптов, 20 самых частых генов из <span data-draw="g_total" data-source="gene_stats" data-field="n_genes" data-row="0">—</span>. В менее чем 0,1% клеток найдено <span data-draw="g_rare" data-source="gene_stats" data-field="n_rare" data-row="0">—</span> генов.</p>
+    <div class="chart" data-draw="genes" data-source="genes"></div>
+  </section>
+
+  <section id="ref10x" class="card">
+    <h2>Негативные контроли и размеры клеток: эталонный срез 10x</h2>
+    <p class="muted">В данных портала Haniffa нет счётов контрольных проб и площадей клеток, поэтому эти метрики показаны на публичном срезе 10x (кожа, меланома, панель 282 гена), который уже скачан в проект.</p>
+    <div class="two">
+      <div class="tw">
+        <table data-source="ref10x" data-row-key="metric">
+          <thead><tr><th data-field="metric">Метрика</th><th class="n" data-field="value">Значение</th></tr></thead>
+          <tbody data-draw="ref_rows"></tbody>
+        </table>
+      </div>
+      <figure><img src="/_blob/41b52dc8a2aea16a2c6789bc690930f5" alt="Эталонный срез 10x: транскрипты на клетку, площади клеток и ядер, доля негативных контролей, карта"></figure>
+    </div>
+  </section>
+
+  <section id="flagged" class="card">
+    <h2>Срезы с низкими счётами</h2>
+    <div class="tw">
+      <table data-source="sections" data-row-key="sample_id">
+        <thead><tr><th data-field="short_id">Срез</th><th data-field="site_status">Статус</th><th data-field="batch">Прогон</th><th class="n" data-field="n_cells">Клеток</th><th class="n" data-field="median_counts">Медиана транскриптов</th><th class="n" data-field="frac_low_counts">Доля &lt;20</th></tr></thead>
+        <tbody data-draw="flag_rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details>
+    <summary>Как считали</summary>
+    <p class="muted">Данные: срезы Xenium из атласа Haniffa (Steele et al., 2026), выгруженные в проект по одному h5ad на срез; слой counts. Транскрипты на клетку это сумма счётов по 4993 генам, гены на клетку это число генов с ненулевым счётом. Площадь ткани: число занятых квадратов 50×50 мкм. Флаг «низкие счёта»: медиана меньше 100 транскриптов или больше 5% клеток с менее чем 20 транскриптами. Скрипт scripts/qc_xenium.py, результаты в reports/qc_xenium/.</p>
+  </details>
+</div>
+
+<script>
+  window.QC = {
+    COND: ['healthy', 'nonlesional', 'lesional', 'treated', 'other'],
+    COND_RU: {healthy: 'здоровая', nonlesional: 'нелезионная', lesional: 'лезионная', treated: 'после лечения', other: 'другое'},
+    fmtInt: d3.format(','),
+    fmtShort: (v) => v >= 1e6 ? d3.format('.3~s')(v).replace('M', ' млн') : d3.format(',')(Math.round(v)),
+    num: (v) => (v === null || v === '' || v === 'nan') ? NaN : +v,
+  };
+  const Q = window.QC;
+  document.querySelectorAll('.sw[data-c]').forEach((el) => { el.style.background = dash.colors[+el.dataset.c]; });
+
+  dash.calc('summary', {
+    title: 'Итоги по срезам',
+    description: 'Число срезов и клеток, медианы по срезам и число срезов с низкими счётами.',
+    inputs: ['sections'],
+    fn: (sections) => {
+      const n = (v) => +v;
+      const flag = sections.filter((r) => r.qc_flag && r.qc_flag !== 'nan');
+      return [{
+        n_sections: sections.length,
+        n_cells: d3.sum(sections, (r) => n(r.n_cells)),
+        median_counts: d3.median(sections, (r) => n(r.median_counts)),
+        median_genes: d3.median(sections, (r) => n(r.median_genes)),
+        n_flag: flag.length,
+        n_flag_relapse: flag.filter((r) => r.batch !== 'atlas').length,
+      }];
+    },
+  });
+
+  dash.calc('by_condition', {
+    title: 'Сводка по состоянию кожи',
+    description: 'Число срезов и клеток и медианы по срезам для каждого состояния кожи.',
+    inputs: ['sections'],
+    fn: (sections) => ['healthy', 'nonlesional', 'lesional', 'treated', 'other'].map((c) => {
+      const s = sections.filter((r) => r.condition === c);
+      return {
+        condition: c, n_sections: s.length, n_cells: d3.sum(s, (r) => +r.n_cells),
+        median_counts: d3.median(s, (r) => +r.median_counts), median_genes: d3.median(s, (r) => +r.median_genes),
+        median_density: Math.round(d3.median(s, (r) => +r.cells_per_mm2)),
+      };
+    }),
+  });
+
+  dash.calc('gene_stats', {
+    title: 'Детекция генов',
+    description: 'Число генов панели и число генов, найденных менее чем в 0,1% клеток.',
+    inputs: ['genes'],
+    fn: (genes) => [{ n_genes: genes.length, n_rare: genes.filter((g) => +g.frac_cells < 0.001).length }],
+  });
+
+  function kpi(name, source, field, fmt) {
+    dash.draw(name, (el) => {
+      const d = dash.data(source);
+      if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; el.classList.toggle('dash-skeleton', d.status === 'loading'); return; }
+      el.classList.remove('dash-skeleton');
+      el.textContent = fmt(d.data[0][field]);
+    });
+  }
+  kpi('k_sections', 'summary', 'n_sections', Q.fmtInt);
+  kpi('k_cells', 'summary', 'n_cells', Q.fmtShort);
+  kpi('k_flag', 'summary', 'n_flag', Q.fmtInt);
+  kpi('k_flag_rel', 'summary', 'n_flag_relapse', Q.fmtInt);
+  kpi('t_sections', 'summary', 'n_sections', Q.fmtInt);
+  kpi('t_cells', 'summary', 'n_cells', Q.fmtShort);
+  kpi('t_counts', 'summary', 'median_counts', (v) => d3.format(',.0f')(v));
+  kpi('t_genes', 'summary', 'median_genes', (v) => d3.format(',.0f')(v));
+  kpi('t_flag', 'summary', 'n_flag', Q.fmtInt);
+  kpi('g_total', 'gene_stats', 'n_genes', Q.fmtInt);
+  kpi('g_rare', 'gene_stats', 'n_rare', Q.fmtInt);
+</script>
+
+<script>
+  (function () {
+    const Q = window.QC;
+    const sel = document.getElementById('metric');
+    if (sel) sel.addEventListener('change', () => dash.draw('bars'));
+    const LABEL = {median_counts: 'медиана транскриптов', median_genes: 'медиана генов', n_cells: 'клеток', frac_low_counts: 'доля <20 транскриптов', cells_per_mm2: 'клеток на мм²', tissue_area_mm2: 'площадь, мм²'};
+
+    dash.draw('bars', (el) => {
+      const d = dash.data('sections');
+      el.replaceChildren();
+      if (d.status === 'error') { el.textContent = 'Не удалось загрузить таблицу срезов.'; return; }
+      if (d.status !== 'ok') { el.textContent = '—'; return; }
+      const m = (sel && sel.value) || 'median_counts';
+      const fmt = m === 'frac_low_counts' ? d3.format('.1%') : d3.format(',.0f');
+      const rows = d.data.map((r) => ({...r, v: Q.num(r[m])}))
+        .sort((a, b) => (Q.COND.indexOf(a.condition) - Q.COND.indexOf(b.condition)) || (a.v - b.v));
+      const W = el.clientWidth || 600, H = 280, mg = {t: 16, r: 8, b: 22, l: 56};
+      const x = d3.scaleBand().domain(rows.map((r) => r.sample_id)).range([mg.l, W - mg.r]).padding(0.15);
+      const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.v) || 1]).nice().range([H - mg.b, mg.t]);
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+        .attr('aria-label', `Столбцы: ${LABEL[m]} для каждого из ${rows.length} срезов, цвет по состоянию кожи`);
+      svg.append('g').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(m === 'frac_low_counts' ? d3.format('.0%') : d3.format('~s')))
+        .call((g) => { g.select('.domain').remove(); g.selectAll('line').attr('x2', W - mg.l - mg.r).style('stroke', 'var(--cds-chart-grid)'); });
+      const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+      svg.append('g').selectAll('rect').data(rows).join('rect')
+        .attr('x', (r) => x(r.sample_id)).attr('width', x.bandwidth())
+        .attr('y', (r) => y(r.v || 0)).attr('height', (r) => y(0) - y(r.v || 0)).attr('rx', Math.min(2, x.bandwidth() / 3))
+        .style('fill', (r) => dash.colors[Q.COND.indexOf(r.condition)]);
+      svg.append('g').selectAll('text').data(rows.filter((r) => r.batch !== 'atlas')).join('text')
+        .attr('x', (r) => x(r.sample_id) + x.bandwidth() / 2).attr('y', (r) => y(r.v || 0) - 3).attr('text-anchor', 'middle').style('font-size', '8px').text('▼');
+      // condition labels under the bars
+      Q.COND.forEach((c) => {
+        const s = rows.filter((r) => r.condition === c);
+        if (!s.length) return;
+        const x0 = x(s[0].sample_id), x1 = x(s[s.length - 1].sample_id) + x.bandwidth();
+        if (x1 - x0 > 40) svg.append('text').attr('x', (x0 + x1) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(Q.COND_RU[c]);
+      });
+      svg.append('g').selectAll('rect').data(rows).join('rect')
+        .attr('x', (r) => x(r.sample_id) - 1).attr('width', x.step()).attr('y', mg.t).attr('height', H - mg.t - mg.b)
+        .style('fill', 'transparent')
+        .on('pointerenter pointermove', (ev, r) => {
+          const [px, py] = d3.pointer(ev, el);
+          tip.style('display', null).html('');
+          tip.append('div').style('font-weight', '600').text(r.short_id);
+          tip.append('div').text(`${Q.COND_RU[r.condition]}, ${r.disease}; ${r.site_status}`);
+          tip.append('div').text(`${LABEL[m]}: ${fmt(r.v)}`);
+          tip.append('div').text(`клеток: ${Q.fmtInt(+r.n_cells)}; прогон: ${r.batch}`);
+          const tw = tip.node().offsetWidth;
+          tip.style('left', `${Math.max(0, Math.min(px + 12, W - tw))}px`).style('top', `${Math.max(0, py - 70)}px`);
+        })
+        .on('pointerleave', () => tip.style('display', 'none'));
+    });
+
+    dash.draw('cond_rows', (tb) => {
+      const d = dash.data('by_condition');
+      tb.replaceChildren();
+      if (d.status !== 'ok') return;
+      d.data.forEach((r) => {
+        const tr = tb.insertRow(); tr.dataset.key = r.condition;
+        const cells = [Q.COND_RU[r.condition], Q.fmtInt(r.n_sections), Q.fmtInt(r.n_cells), d3.format(',.0f')(r.median_counts), d3.format(',.0f')(r.median_genes), Q.fmtInt(r.median_density)];
+        cells.forEach((t, i) => { const td = tr.insertCell(); td.textContent = t; if (i) td.className = 'n'; });
+      });
+    });
+
+    dash.draw('genes', (el) => {
+      const d = dash.data('genes');
+      el.replaceChildren();
+      if (d.status === 'error') { el.textContent = 'Не удалось загрузить таблицу генов.'; return; }
+      if (d.status !== 'ok') { el.textContent = '—'; return; }
+      const rows = d.data.map((g) => ({gene: g.gene, v: +g.share_of_all, f: +g.frac_cells})).sort((a, b) => b.v - a.v).slice(0, 20);
+      const W = el.clientWidth || 600, bh = 16, mg = {t: 4, r: 56, b: 20, l: 80}, H = mg.t + mg.b + rows.length * bh;
+      const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.v)]).nice().range([mg.l, W - mg.r]);
+      const y = d3.scaleBand().domain(rows.map((r) => r.gene)).range([mg.t, H - mg.b]).padding(0.2);
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', '20 генов с наибольшей долей всех транскриптов');
+      svg.append('g').attr('transform', `translate(0,${H - mg.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 120))).tickFormat(d3.format('.1%')))
+        .call((g) => { g.select('.domain').remove(); g.selectAll('line').attr('y1', -(H - mg.b - mg.t)).style('stroke', 'var(--cds-chart-grid)'); });
+      svg.append('g').selectAll('text').data(rows).join('text').attr('x', mg.l - 6).attr('y', (r) => y(r.gene) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.gene);
+      svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', mg.l).attr('y', (r) => y(r.gene)).attr('height', y.bandwidth())
+        .attr('width', (r) => x(r.v) - mg.l).attr('rx', 2).style('fill', dash.colors[0]);
+      svg.append('g').selectAll('text').data(rows).join('text').attr('x', (r) => x(r.v) + 4).attr('y', (r) => y(r.gene) + y.bandwidth() / 2).attr('dy', '0.35em')
+        .text((r) => `${d3.format('.0%')(r.f)} клеток`);
+    });
+
+    const REF = {
+      n_cells: ['Клеток', d3.format(',')],
+      median_transcripts: ['Медиана транскриптов на клетку', d3.format(',.0f')],
+      median_cell_area_um2: ['Медиана площади клетки, мкм²', d3.format(',.1f')],
+      median_nucleus_area_um2: ['Медиана площади ядра, мкм²', d3.format(',.1f')],
+      neg_control_rate_per_cell: ['Доля негативных контролей в клетках', d3.format('.3%')],
+      '10x_adjusted_negative_control_probe_rate': ['Adjusted negative control probe rate (10x)', d3.format('.3%')],
+      '10x_adjusted_negative_control_codeword_rate': ['Adjusted negative control codeword rate (10x)', d3.format('.3%')],
+      '10x_fraction_transcripts_decoded_q20': ['Доля транскриптов с Q≥20 (10x)', d3.format('.1%')],
+      '10x_fraction_transcripts_assigned': ['Доля транскриптов внутри клеток (10x)', d3.format('.1%')],
+      frac_cells_zero_transcripts: ['Доля пустых клеток', d3.format('.2%')],
+      panel_genes: ['Генов в панели', d3.format(',')],
+      panel_control_targets: ['Контрольных мишеней в панели', d3.format(',')],
+    };
+    dash.draw('ref_rows', (tb) => {
+      const d = dash.data('ref10x');
+      tb.replaceChildren();
+      if (d.status !== 'ok') return;
+      d.data.filter((r) => REF[r.metric]).forEach((r) => {
+        const tr = tb.insertRow(); tr.dataset.key = r.metric;
+        tr.insertCell().textContent = REF[r.metric][0];
+        const td = tr.insertCell(); td.className = 'n'; td.textContent = REF[r.metric][1](+r.value);
+      });
+    });
+
+    dash.draw('flag_rows', (tb) => {
+      const d = dash.data('sections');
+      tb.replaceChildren();
+      if (d.status !== 'ok') return;
+      d.data.filter((r) => r.qc_flag && r.qc_flag !== 'nan').sort((a, b) => +a.median_counts - +b.median_counts).forEach((r) => {
+        const tr = tb.insertRow(); tr.dataset.key = r.sample_id;
+        [r.short_id, r.site_status, r.batch, Q.fmtInt(+r.n_cells), d3.format(',.0f')(+r.median_counts), d3.format('.1%')(+r.frac_low_counts)]
+          .forEach((t, i) => { const td = tr.insertCell(); td.textContent = t; if (i > 2) td.className = 'n'; });
+      });
+    });
+  })();
+</script>
