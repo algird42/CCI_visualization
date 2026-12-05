@@ -28,7 +28,7 @@ p{margin:0}
 select,button,textarea{font:inherit;color:var(--ink)}
 select{width:100%;min-height:44px;background:var(--pan2);border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:3px}
-.seg.three{grid-template-columns:repeat(3,1fr)}.seg.four{grid-template-columns:repeat(4,1fr)}.seg.four button{font-size:13px}.seg.five{grid-template-columns:repeat(5,1fr)}.seg.five button{font-size:12px;padding:0 2px}
+.seg.three{grid-template-columns:repeat(3,1fr)}.seg.four{grid-template-columns:repeat(4,1fr)}.seg.four button{font-size:13px}.seg.five{grid-template-columns:repeat(5,1fr)}.seg.six{grid-template-columns:repeat(3,1fr)}.seg.six button{font-size:12px;padding:0 2px}.seg.five button{font-size:12px;padding:0 2px}
 .seg button{min-height:38px;border:0;border-radius:6px;background:none;cursor:pointer;font-size:14px;color:var(--mut)}
 .seg button[aria-pressed=true]{background:#2b2b44;color:var(--ink)}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -120,11 +120,11 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <input type="range" id="lam" min="20" max="150" step="10" value="50">
    <p class="hint" style="margin-top:0">How far a cytokine travels before it decays (diffusion length √(D/k)). Measured values in tissue are roughly 30–100 µm; larger means each source reaches more cells. Changes both halves.</p>
    <label>Colour cells by</label>
-   <div class="seg five" id="colby"><button data-v="type" aria-pressed="true">Type</button><button data-v="state" aria-pressed="false">Activity</button><button data-v="delta" aria-pressed="false">Change</button><button data-v="lig" aria-pressed="false">mRNA</button><button data-v="fld" aria-pressed="false">Field</button></div>
+   <div class="seg six" id="colby"><button data-v="fld" aria-pressed="true">Signal</button><button data-v="dfld" aria-pressed="false">Signal Δ</button><button data-v="delta" aria-pressed="false">Response Δ</button><button data-v="state" aria-pressed="false">Response</button><button data-v="type" aria-pressed="false">Cell type</button><button data-v="lig" aria-pressed="false">mRNA</button></div>
    <div id="ligw" hidden><label for="lig">Ligand mRNA to show</label><select id="lig"></select></div>
-   <div id="fldw" hidden><label for="fld">Cytokine field to show</label><select id="fld"></select></div>
+   <div id="fldw"><label for="fld">Cytokine field to show</label><select id="fld"></select></div>
    <div id="progw"><label for="prog">Keratinocyte response</label><select id="prog"></select></div>
-   <p class="hint" style="margin-top:6px">Only recolours the cells. Type is the same on both halves. Activity: for keratinocytes, the response program chosen below (IL-17, TNF / NF-κB, interferon or type 2), measured from its genes on the Xenium section; After = measured + the change the response GNN predicts from the new cytokine fields. T cells and neutrophils use the field model. Change is after minus before; blue fell, red rose. mRNA: cells where that cytokine’s mRNA was detected glow, measured, same on both halves. Field: modelled cytokine level in the tissue, before and after; 1 = half the receptors occupied.</p>
+   <p class="hint" style="margin-top:6px">Signal: modelled level of the chosen cytokine in the tissue, Before on the left half, After on the right; 1 = half the receptors occupied. Signal Δ: after minus before over the whole map, so you see where the signal fell (blue) or rose (red). Response: keratinocyte response program chosen below, measured on the section; Response Δ: the change the response network predicts. Cell type and mRNA are measured and the same on both halves.</p>
    <label>View</label>
    <div class="seg three" id="view"><button data-v="before" aria-pressed="false">Before</button><button data-v="split" aria-pressed="true">Split</button><button data-v="after" aria-pressed="false">After</button></div>
    <p class="hint" style="margin-top:6px">Which half of the section to show.</p>
@@ -412,7 +412,7 @@ function buildResult(T,pi,cx,cy,R,href){
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TCOL=Object.fromEntries(TYPES.map(t=>[t.id,t.c])),TLAB=Object.fromEntries(TYPES.map(t=>[t.id,t.label]));
-const S={prog:'IL17',lam:50,fld:'IL17',lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:470,cy:190,colby:'type',view:'split',split:.5,anim:1,res:null};
+const S={prog:'IL17',lam:50,fld:'IL17',lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:700,cy:252,colby:'fld',view:'split',split:.5,anim:1,res:null};
 const DS={
  xenium:{label:'Xenium skin atlas (Haniffa lab)',d:'Real Xenium 5k sections, single-cell resolution. One 1000 × 560 µm window per section, chosen where immune cells meet the epidermis.',sl:[]},
  demo:{label:'Synthetic demo',d:'Two generated sections for trying the studio.',sl:[['demo-healthy','healthy',0,'Healthy skin (synthetic)'],['demo-psoriasis','psoriasis',0,'Psoriasis lesion (synthetic)']]}};
@@ -451,17 +451,22 @@ const fImg=side=>{const F=D.r.field;if(!F)return null;const k=side+S.fld;D.img=D
  const o=document.createElement('canvas');o.width=F.nx;o.height=F.ny;const mx=fMax(),x=o.getContext('2d'),id=x.createImageData(F.nx,F.ny);
  for(let i=0;i<c.length;i++){const v=Math.sqrt(Math.max(0,c[i])/mx),m=seq(v).match(/\d+/g);id.data[4*i]=+m[0];id.data[4*i+1]=+m[1];id.data[4*i+2]=+m[2];id.data[4*i+3]=255}
  x.putImageData(id,0,0);return D.img[k]=o};
+const fImgD=()=>{const F=D.r.field;if(!F)return null;const k='d'+S.fld;D.img=D.img||{};if(D.img[k])return D.img[k];const b=F.b[S.fld],a=F.a[S.fld];if(!b||!a)return null;
+ const n=b.length,dd=new Float32Array(n);for(let i=0;i<n;i++)dd[i]=a[i]-b[i];const v=Array.from(dd,Math.abs).sort((x,y)=>x-y),mx=Math.max(1e-6,v[Math.floor(n*.995)]);D.dmx=D.dmx||{};D.dmx[S.fld]=mx;
+ const o=document.createElement('canvas');o.width=F.nx;o.height=F.ny;const x=o.getContext('2d'),id=x.createImageData(F.nx,F.ny);
+ for(let i=0;i<n;i++){const t=Math.sign(dd[i])*Math.sqrt(Math.abs(dd[i])/mx),m=div(t*.4).match(/\d+/g);id.data[4*i]=+m[0];id.data[4*i+1]=+m[1];id.data[4*i+2]=+m[2];id.data[4*i+3]=255}
+ x.putImageData(id,0,0);return D.img[k]=o};
 function draw(){
  if(!D)return;const dpr=devicePixelRatio||1;geo=geom();const {w,h,s,ox,oy}=geo;
  cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
  const sx=S.view==='before'?w:S.view==='after'?0:S.split*w,rad=Math.max(1.6,4.6*s);
  const reveal=S.anim>=1?Infinity:S.anim*(D.R+420);
  const pass=(side)=>{g.save();g.beginPath();side==='b'?g.rect(0,0,sx,h):g.rect(sx,0,w-sx,h);g.clip();
-  if(S.colby==='fld'){const im=fImg(side);if(im){const F=D.r.field;g.imageSmoothingEnabled=true;g.drawImage(im,ox-F.h/2*s,oy-F.h/2*s,F.nx*F.h*s,F.ny*F.h*s)}}
+  if(S.colby==='fld'||S.colby==='dfld'){const im=S.colby==='dfld'?fImgD():fImg(side);if(im){const F=D.r.field;g.imageSmoothingEnabled=true;g.drawImage(im,ox-F.h/2*s,oy-F.h/2*s,F.nx*F.h*s,F.ny*F.h*s)}}
   for(const c of D.cells){const X=ox+c.x*s,Y=oy+c.y*s;
    const after=side==='a'&&c.d<=reveal;let col,st=after?c.after:c.state;
    if(after&&c.removed){g.strokeStyle='#ffffff55';g.lineWidth=1;g.beginPath();g.arc(X,Y,rad,0,7);g.stroke();continue}
-   if(S.colby==='fld'){g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.arc(X,Y,rad*.45,0,7);g.fill();continue}
+   if(S.colby==='fld'||S.colby==='dfld'){g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.arc(X,Y,rad*.45,0,7);g.fill();continue}
    if(S.colby==='lig')col='#2a2a36';else if(S.colby==='type')col=TCOL[c.type]||'#888';
    else if(S.colby==='delta'&&side==='a')col=c.state==null||c.after==null?GHOST:div(after?c.after-c.state:0);
    else col=st==null?GHOST:seq(st);
@@ -496,7 +501,8 @@ fig.addEventListener('pointerup',()=>drag=false);fig.addEventListener('pointerle
 fig.addEventListener('keydown',e=>{const k={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(k){e.preventDefault();S.cx+=k[0];S.cy+=k[1];pending()}});
 // ---- legend, figures, LR rows ----
 function legend(){const L=$('#legend');
- if(S.colby==='fld'){const f=FLI[S.fld];L.innerHTML=`<span>${esc(f.lab)} level, modelled:<span class="ramp" style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(seq).join(',')})"></span>${fMax().toFixed(1)}× half-occupancy (top 2% of this section, Before)</span><span>Sources: ${esc(Object.keys(f.src).map(t=>TLAB[t]).join(', '))}${f.genes.length?' (more where '+esc(f.genes.join('/'))+' mRNA was measured)':', in proportion to their activity'}</span><span>Taken up by: ${esc(f.rcv.map(t=>TLAB[t]).join(', '))}</span>`}
+ if(S.colby==='dfld'){const f=FLI[S.fld];fImgD();L.innerHTML=`<span>${esc(f.lab)} level, after minus before (whole map):<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>up to ${(D.dmx&&D.dmx[S.fld]||0).toFixed(2)}× half-occupancy; blue fell, red rose</span><span>Both halves show the same difference map, so the change is visible in place.</span>`}
+ else if(S.colby==='fld'){const f=FLI[S.fld];L.innerHTML=`<span>${esc(f.lab)} level, modelled:<span class="ramp" style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(seq).join(',')})"></span>${fMax().toFixed(1)}× half-occupancy (top 2% of this section, Before)</span><span>Sources: ${esc(Object.keys(f.src).map(t=>TLAB[t]).join(', '))}${f.genes.length?' (more where '+esc(f.genes.join('/'))+' mRNA was measured)':', in proportion to their activity'}</span><span>Taken up by: ${esc(f.rcv.map(t=>TLAB[t]).join(', '))}</span>`}
  else if(S.colby==='lig'){const T=tis(),n=(T&&T.expr&&T.expr[S.lig]||[]).length;L.innerHTML=T&&T.expr?`<span><i style="background:radial-gradient(#ffd166,#ff5a6e)"></i>${esc(S.lig)} mRNA detected in ${n} of ${T.cells.length.toLocaleString('en')} cells (brighter = more transcripts), measured</span>`:'<span>Ligand expression exists only for the Xenium sections, not the synthetic demo.</span>'}
  else if(S.colby==='type'){const ids=TYPES.map(t=>t.id).filter(id=>D.cells.some(c=>c.type===id));L.innerHTML=ids.map(id=>`<span><i style="background:${esc(TCOL[id]||'#888')}"></i>${esc(TLAB[id]||id)}</span>`).join('')}
  else L.innerHTML=(GNN?`<span>${esc(PROGL[S.prog])} (${esc(GNN.programs[S.prog].slice(0,4).join(', '))}…), keratinocytes; before measured, after = measured + GNN change</span>`:'')+`<span>Activity: quiet<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>inflamed</span>`+(S.colby==='delta'?`<span>After side, change:<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>up</span>`:'')+`<span><i style="background:${GHOST}"></i>no activity readout</span><span><i style="border:1px solid #fff8"></i>removed</span>`}
@@ -649,7 +655,7 @@ const rv=new ResizeObserver(()=>vAll&&VIS&&vAll());rv.observe($('#vcl'));
 // ---- gallery ----
 const setSeg=(id,v)=>$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
 function studio(sec,o){const i=DS.xenium.sl.findIndex(x=>x[0]===sec);if(i<0)return;S.ds='xenium';S.sl=i;fillDs();fillSl();fillLig();adWarn();syncMeasured();
- S.pert=o.pert??0;$('#pert').value=S.pert;S.colby=o.colby||'type';setSeg('#colby',S.colby);$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld';if(o.fld){S.fld=o.fld;$('#fld').value=o.fld}if(o.lig){S.lig=o.lig;$('#lig').value=o.lig}
+ S.pert=o.pert??0;$('#pert').value=S.pert;S.colby=o.colby||'fld';S.fld=o.fld||fldFor(S.pert);$('#fld').value=S.fld;setSeg('#colby',S.colby);$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld'&&S.colby!=='dfld';if(o.fld){S.fld=o.fld;$('#fld').value=o.fld}if(o.lig){S.lig=o.lig;$('#lig').value=o.lig}
  if(o.cx!=null){S.cx=o.cx;S.cy=o.cy}S.prog=o.prog||'IL17';$('#prog').value=S.prog;run(true);$('.studio').scrollIntoView({behavior:'smooth',block:'start'})}
 function compare(dis,pw,mode){CC.dis=dis;CC.ref='nonlesional';CC.mode=mode||'diff';CC.pw=pw;CC.hl=null;setSeg('#cdis',dis);setSeg('#cref2','nonlesional');setSeg('#cmode',CC.mode);
  (async()=>{if(!CDATA[dis])CDATA[dis]=await getJ('data/cci_'+dis+'.json');cFillPw();CC.pw=pw;$('#cpw').value=pw;cDraw()})();$('.cmp').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -683,14 +689,15 @@ const fillLig=()=>{const T=tis();$('#lig').innerHTML=LIGS.map(k=>`<option value=
 const newSection=()=>{fillLig();run(false);syncMeasured();adWarn()};
 $('#ds').addEventListener('change',e=>{S.ds=e.target.value;S.sl=0;fillSl();newSection()});
 $('#sl').addEventListener('change',e=>{S.sl=+e.target.value;newSection()});
-seg('#colby','colby',()=>{$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld';legend();draw()});
+seg('#colby','colby',()=>{$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld'&&S.colby!=='dfld';legend();draw()});
 $('#prog').innerHTML=Object.entries(PROGL).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('#prog').value=S.prog;
 $('#prog').addEventListener('change',e=>{S.prog=e.target.value;if(S.res)run(false)});
 $('#fld').innerHTML=FL.map(f=>`<option value="${f.id}">${esc(f.lab)}</option>`).join('');$('#fld').value=S.fld;
 $('#fld').addEventListener('change',e=>{S.fld=e.target.value;legend();draw()});
 $('#lam').addEventListener('input',e=>{S.lam=+e.target.value;$('#lamv').textContent=S.lam+' µm';HREF=null;pending()});$('#lamv').textContent=S.lam+' µm';
 $('#lig').addEventListener('change',e=>{S.lig=e.target.value;legend();draw()});seg('#view','view',draw);
-$('#pert').addEventListener('change',e=>{S.pert=+e.target.value;pending()});
+const fldFor=p=>{const P=PERTS[p];return P&&FLI[P.t]?P.t:P&&P.k==='remove'?'IL17':S.fld};
+$('#pert').addEventListener('change',e=>{S.pert=+e.target.value;S.fld=fldFor(S.pert);$('#fld').value=S.fld;pending()});
 $('#rad').addEventListener('input',e=>{S.R=+e.target.value;$('#radv').textContent=S.R+' µm';pending()});$('#radv').textContent=S.R+' µm';
 $('#run').addEventListener('click',()=>run(true));
 run(false);
