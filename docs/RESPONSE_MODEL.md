@@ -62,3 +62,25 @@ Celcomen's unsupervised energy objective was still falling after 5 epochs (about
 ran out of 5 GB). Read out as the mean-field prediction from neighbours, it does not predict held-out donors.
 The reference row shows that neighbours of an inflamed keratinocyte share its state (spatial autocorrelation):
 good at telling sections apart, no better than the GNN inside a section, and not usable for interventions.
+
+## Virtual biologic vs real treatment (`scripts/virtual_biologic.py`)
+
+Paired donors: AD baseline → week 12 (9 donors), psoriasis baseline → week 8 resolved (4 donors). The atlas does
+not record which drug each donor received. Each virtual drug cuts its cytokine field by 90% over the whole lesional
+section; predicted change of the programs (section mean, SD) vs measured change treated − lesional.
+
+| | IL-17 | TNF | IFN | Type 2 |
+|---|---:|---:|---:|---:|
+| Psoriasis measured | −1.16 | −0.06 | −0.37 | −0.46 |
+| anti-IL-17A | −0.21 | −0.00 | −0.03 | −0.09 |
+| anti-IL-23 | −0.08 | −0.01 | −0.01 | −0.04 |
+| broad (all ×0.3) | −0.20 | −0.03 | −0.06 | −0.10 |
+| AD measured | −0.22 | −0.01 | −0.04 | −0.19 |
+| anti-IL-4Rα (dupilumab-like) | −0.00 | −0.00 | 0.00 | −0.00 |
+| broad (all ×0.3) | −0.05 | −0.03 | −0.04 | −0.03 |
+
+Psoriasis: the ranking of programs matches an IL-17 blocker, but the size is about a fifth of the measured change:
+treated plaques reach non-lesional level, which includes immune cells leaving and epidermal remodelling over 8 weeks,
+while the model blocks signalling in the unchanged tissue. Anti-IL-23 comes out weaker than anti-IL-17A, unlike the
+clinic, because the cascade from IL-23 to T-cell cytokines is a hand-set step. AD: the dupilumab-like scenario predicts
+almost nothing, since the panel carries little keratinocyte IL-13 response.
