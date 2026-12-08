@@ -1,10 +1,10 @@
-# DermaLink: cell-cell communication in lesional and non-lesional skin
+# SkinSignal: cell-cell communication in lesional and non-lesional skin
 
 **English** · [Русский](README.ru.md)
 
 A portfolio demo of how cell-cell communication (cell-cell interaction, CCI) changes in skin with psoriasis and atopic dermatitis (AD), and what happens when you "poke" the tissue: block a cytokine, inject one or remove cells. Everything is computed in the browser on real Xenium 5k sections.
 
-**Live page:** [DermaLink Perturbation Studio](https://algird42.github.io/CCI_visualization/web/studio/) (GitHub Pages, English and Russian). Source: `web/studio/index.html` + `web/studio/data/`.
+**Live page:** [SkinSignal Perturbation Studio](https://algird42.github.io/CCI_visualization/web/studio/) (GitHub Pages, English and Russian). Source: `web/studio/index.html` + `web/studio/data/`.
 **Plan:** [docs/PLAN.md](docs/PLAN.md). **Reports:** [reports/STAGE2_CCI.md](reports/STAGE2_CCI.md), [docs/RESPONSE_MODEL.md](docs/RESPONSE_MODEL.md) (in Russian).
 
 ## What's inside
@@ -54,7 +54,7 @@ docs/PLAN.md          stage-by-stage plan
 src/cci/              package: io.py (loaders), celltypes.py (shared vocabulary), zarr_rows.py
 scripts/              download and build of processed data
 reports/              small result tables (in git)
-web/studio/           the DermaLink Perturbation Studio page and its data
+web/studio/           the SkinSignal Perturbation Studio page and its data
 envs/cci.yml          conda environment
 ```
 

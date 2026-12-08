@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DermaLink Perturbation Studio</title>
+<title>SkinSignal Perturbation Studio</title>
 <meta name="claude:search" content="Interactive dark-themed lab console for skin spatial transcriptomics: a Xenium tissue section with a before/after split where you place a circle, apply an anti-cytokine antibody, injection or cell removal, and see the predicted signal fields and keratinocyte responses. Also compares measured cell-cell communication networks in psoriasis and atopic dermatitis. English and Russian.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -98,7 +98,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 </style></head><body>
 <div class="wrap">
  <div class="top"><div>
-  <div class="brand"><b>DermaLink</b> · Perturbation Studio</div>
+  <div class="brand"><b>SkinSignal</b> · Perturbation Studio</div>
   <h1 id="title" data-i18n="title">Predict how a skin section responds to a local intervention</h1>
   <p class="sub" id="lede" data-i18n="lede">Loading Xenium sections…</p>
  </div><nav class="lang" aria-label="Language / Язык"><a href="#en" hreflang="en" lang="en" id="lang-en">EN</a><a href="#ru" hreflang="ru" lang="ru" id="lang-ru">RU</a></nav></div>
@@ -503,8 +503,8 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 // ---- language: English / Russian (#en / #ru or ?lang=en|ru, remembered; default from the browser) ----
 const RUS=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
  const h=(location.hash||'').slice(1);if(h==='ru'||h==='en')q=h;
- if(q==='ru'||q==='en'){try{localStorage.setItem('dermalink-lang',q)}catch(e){}return q==='ru'}
- let v=null;try{v=localStorage.getItem('dermalink-lang')}catch(e){}
+ if(q==='ru'||q==='en'){try{localStorage.setItem('skinsignal-lang',q)}catch(e){}return q==='ru'}
+ let v=null;try{v=localStorage.getItem('skinsignal-lang')||localStorage.getItem('dermalink-lang')}catch(e){}
  if(v==='ru'||v==='en')return v==='ru';return /^ru\b/i.test(navigator.language||'')})();
 const tr=(en,ru)=>RUS?ru:en,NUM=RUS?'ru':'en',UM=RUS?' мкм':' µm';
 const I18N={
@@ -552,7 +552,7 @@ const I18N={
  loading:'Загрузка…'};
 document.documentElement.lang=RUS?'ru':'en';
 document.getElementById(RUS?'lang-ru':'lang-en').setAttribute('aria-current','true');
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='ru'||h==='en')&&(h==='ru')!==RUS){try{localStorage.setItem('dermalink-lang',h)}catch(e){}location.reload()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='ru'||h==='en')&&(h==='ru')!==RUS){try{localStorage.setItem('skinsignal-lang',h)}catch(e){}location.reload()}});
 document.querySelectorAll('[data-lang]').forEach(e=>{e.hidden=e.dataset.lang!==(RUS?'ru':'en')});
 if(RUS){document.querySelectorAll('[data-i18n]').forEach(e=>{const v=I18N[e.dataset.i18n];if(v!=null)e.innerHTML=v});
  document.querySelectorAll('[data-i18n-a]').forEach(e=>{const v=I18N[e.dataset.i18nA];if(v!=null)e.setAttribute('aria-label',v)})}
@@ -773,7 +773,7 @@ function buildResult(T,pi,cx,cy,R,href){
   const dis=T.disease==='AD'?'AD':'psoriasis',nl=(GNN.ref_nl||{})[dis]||{};programs={};
   for(const p in GNN.programs){let sb=0,sa=0,q=0;for(let i=0;i<T.cells.length;i++){if(!isK(i)||isNaN(b.prog[p][i])||!a.alive[i])continue;if(Math.hypot(T.cells[i].x-cx,T.cells[i].y-cy)>R)continue;sb+=zb(p,i);sa+=za(p,i);q++}
    const ex=q?sb/q-(nl[p]??0):0;programs[p]=q?{before:sb/q,after:sa/q,excess:ex,frac:ex>.15?(sa-sb)/q/ex:null,dis}:null}}
- return {schema:'dermalink.perturbation/v1',source:(T.sample?tr('ligand-field model on real Xenium cells','модель полей лигандов на реальных клетках Xenium'):tr('ligand-field model on a synthetic section','модель полей лигандов на синтетическом срезе'))+tr(', signal range ',', дальность сигнала ')+S.lam+UM,
+ return {schema:'skinsignal.perturbation/v1',source:(T.sample?tr('ligand-field model on real Xenium cells','модель полей лигандов на реальных клетках Xenium'):tr('ligand-field model on a synthetic section','модель полей лигандов на синтетическом срезе'))+tr(', signal range ',', дальность сигнала ')+S.lam+UM,
   sample:{id:T.id,label:T.label,sample_id:T.sample||null,condition:T.cond,units:'um',width:W,height:H},
   cell_types:TYPES.map(t=>({id:t.id,label:t.label})),
   cells:T.cells.map((c,i)=>({id:c.id,x:c.x,y:c.y,type:c.type,group:c.g||null,state:r3(bs(i))})),

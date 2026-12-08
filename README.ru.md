@@ -1,10 +1,10 @@
-# DermaLink: общение клеток в поражённой и непоражённой коже
+# SkinSignal: общение клеток в поражённой и непоражённой коже
 
 [English](README.md) · **Русский**
 
 Портфолио-демо: как меняется межклеточная коммуникация (cell-cell interaction, CCI) в коже при псориазе и атопическом дерматите (AD), и что будет, если «ткнуть» в ткань: заблокировать цитокин, ввести его или убрать клетки. Всё считается в браузере на реальных срезах Xenium 5k.
 
-**Страница:** [DermaLink Perturbation Studio](https://algird42.github.io/CCI_visualization/web/studio/?lang=ru) (GitHub Pages, русский и английский). Исходник: `web/studio/index.html` + `web/studio/data/`.
+**Страница:** [SkinSignal Perturbation Studio](https://algird42.github.io/CCI_visualization/web/studio/?lang=ru) (GitHub Pages, русский и английский). Исходник: `web/studio/index.html` + `web/studio/data/`.
 **План:** [docs/PLAN.md](docs/PLAN.md). **Отчёты:** [reports/STAGE2_CCI.md](reports/STAGE2_CCI.md), [docs/RESPONSE_MODEL.md](docs/RESPONSE_MODEL.md).
 
 ## Что внутри
@@ -54,7 +54,7 @@ docs/PLAN.md          план по этапам (копия Claude Doc)
 src/cci/              пакет: io.py (загрузчики), celltypes.py (общий словарь), zarr_rows.py
 scripts/              загрузка и сборка обработанных данных
 reports/              небольшие таблицы-результаты (в git)
-web/studio/           страница DermaLink Perturbation Studio и её данные
+web/studio/           страница SkinSignal Perturbation Studio и её данные
 envs/cci.yml          conda-окружение
 ```
 

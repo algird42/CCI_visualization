@@ -1,4 +1,4 @@
-"""Export real Haniffa Xenium windows for the DermaLink Perturbation Studio page.
+"""Export real Haniffa Xenium windows for the SkinSignal Perturbation Studio page.
 
 For each chosen section, finds a 1000 x 560 um window (either orientation, rotated so the
 epidermis sits on top) rich in immune cells next to epidermis, and writes the cells with their
