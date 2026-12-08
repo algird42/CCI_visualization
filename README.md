@@ -1,82 +1,93 @@
-# DermaLink: общение клеток в поражённой и непоражённой коже
+# DermaLink: cell-cell communication in lesional and non-lesional skin
 
-Портфолио-демо: как меняется межклеточная коммуникация (cell-cell interaction, CCI) в коже при псориазе и атопическом дерматите (AD), и что будет, если «ткнуть» в ткань: заблокировать цитокин, ввести его или убрать клетки. Всё считается в браузере на реальных срезах Xenium 5k.
+**English** · [Русский](README.ru.md)
 
-**Страница:** DermaLink Perturbation Studio (артефакт Claude, пока приватный): https://claude.ai/artifact/6WLLjxsFtPm1K5AoxRZeoC. Исходник: `web/studio/index.html` + `web/studio/data/`.
-**План:** [docs/PLAN.md](docs/PLAN.md). **Отчёты:** [reports/STAGE2_CCI.md](reports/STAGE2_CCI.md), [docs/RESPONSE_MODEL.md](docs/RESPONSE_MODEL.md).
+A portfolio demo of how cell-cell communication (cell-cell interaction, CCI) changes in skin with psoriasis and atopic dermatitis (AD), and what happens when you "poke" the tissue: block a cytokine, inject one or remove cells. Everything is computed in the browser on real Xenium 5k sections.
 
-## Что внутри
+**Live page:** [DermaLink Perturbation Studio](https://algird42.github.io/CCI_visualization/web/studio/) (GitHub Pages, English and Russian). Source: `web/studio/index.html` + `web/studio/data/`.
+**Plan:** [docs/PLAN.md](docs/PLAN.md). **Reports:** [reports/STAGE2_CCI.md](reports/STAGE2_CCI.md), [docs/RESPONSE_MODEL.md](docs/RESPONSE_MODEL.md) (in Russian).
 
-| Этап | Что сделано | Где |
+## What's inside
+
+| Stage | What was done | Where |
 |---|---|---|
-| 1. Данные | Атлас Haniffa (Xenium 5k, 110 срезов, ~1.7 млн клеток; scRNA), Castillo Visium, GSE162183, 10x Xenium; общий словарь типов клеток | `scripts/fetch*.py`, `scripts/build_*.py`, `src/cci/` |
-| 2. CCI | LIANA+ по каждому образцу, сравнение условий по образцам с FDR; проверка осей IL-17 (псориаз) и IL-13 (AD) | `scripts/cci_*.py`, `reports/STAGE2_CCI.md` |
-| 3. Визуализация | Круг CCI над тканью, сравнение «непоражённая / поражённая», вид Visium, галерея готовых видов | `web/studio/` |
-| 4.1 Поле лиганда | Стационарное поле 8 цитокинов (D∇²c − kc − u(x)c + s(x) = 0) на сетке 8 мкм, секреция по измеренной мРНК, каскад IL-23 → T-клетки → кератиноциты | `simulate()` в `web/studio/index.html` |
-| 4.2 Ответ клеток | GraphSAGE на графе соседей (30 мкм) + поля цитокинов → 27 генов-мишеней кератиноцитов в 4 программах (IL-17, TNF/NF-κB, IFN, тип 2); проверка на отложенных донорах; сравнение с базовыми линиями и Celcomen | `scripts/build_graph_data.py`, `scripts/train_gnn.py`, `scripts/celcomen_compare.py` |
-| 4.3 Виртуальный биопрепарат | Анти-IL-17A, анти-IL-23, анти-TNF, анти-IL-4Rα и др. на исходных срезах против измеренных срезов того же донора после 8–12 недель лечения | `scripts/virtual_biologic.py` |
+| 1. Data | Haniffa atlas (Xenium 5k, 110 sections, ~1.7 M cells; scRNA), Castillo Visium, GSE162183, 10x Xenium; a shared cell-type vocabulary | `scripts/fetch*.py`, `scripts/build_*.py`, `src/cci/` |
+| 2. CCI | LIANA+ per sample, conditions compared across samples with FDR; checks of the IL-17 (psoriasis) and IL-13 (AD) axes | `scripts/cci_*.py`, `reports/STAGE2_CCI.md` |
+| 3. Visualization | CCI circle over tissue, non-lesional vs lesional comparison, Visium view, gallery of ready-made views | `web/studio/` |
+| 4.1 Ligand field | Steady-state field of 8 cytokines (D∇²c − kc − u(x)c + s(x) = 0) on an 8 µm grid, secretion from measured mRNA, cascade IL-23 → T cells → keratinocytes | `simulate()` in `web/studio/index.html` |
+| 4.2 Cell response | GraphSAGE on the neighbour graph (30 µm) + cytokine fields → 27 keratinocyte target genes in 4 programs (IL-17, TNF/NF-κB, IFN, type 2); tested on held-out donors; compared with baselines and Celcomen | `scripts/build_graph_data.py`, `scripts/train_gnn.py`, `scripts/celcomen_compare.py` |
+| 4.3 Virtual biologic | Anti-IL-17A, anti-IL-23, anti-TNF, anti-IL-4Rα and others applied to baseline sections, compared with measured sections of the same donor after 8–12 weeks of treatment | `scripts/virtual_biologic.py` |
 
-## Главные результаты
+## Main results
 
-- CCI по образцам находит известную биологию: IL-17A/F и IL-22 от резидентных T-клеток к кератиноцитам в бляшке псориаза, IL-13 в очагах AD.
-- Графовая сеть с полями цитокинов предсказывает программы ответа кератиноцитов у новых доноров лучше всех базовых линий: IL-17 r 0.51, тип 2 0.26, IFN 0.18, TNF 0.16. Celcomen (официальный пакет, 5 эпох) на той же задаче даёт r около 0.
-- Виртуальный анти-IL-17A воспроизводит картину лечения псориаза (сильнее всего падает IL-17-программа, затем тип 2 и IFN), но примерно на пятую часть по величине.
+- Per-sample CCI recovers known biology: IL-17A/F and IL-22 from resident T cells to keratinocytes in psoriasis plaques, IL-13 in AD lesions.
+- The graph network with cytokine fields predicts keratinocyte response programs in unseen donors better than every baseline: IL-17 r 0.51, type 2 0.26, IFN 0.18, TNF 0.16. Celcomen (official package, 5 epochs) gives r ≈ 0 on the same task.
+- The virtual anti-IL-17A reproduces the pattern of psoriasis treatment (the IL-17 program falls most, then type 2 and IFN), but at about one fifth of the magnitude.
 
-## Ограничения
+## Limitations
 
-- CCI и поля посчитаны по мРНК, а не по белку; это гипотезы, а не измерения причинности.
-- Параметры поля (диффузия, распад, пороги) приближённые; дальность сигнала вынесена на ползунок.
-- Внутри одного среза все модели слабы (r 0.1–0.2): они хорошо отличают воспалённую ткань от спокойной, но плохо ранжируют соседние клетки.
-- Панель 5k почти не несёт ответа кератиноцитов на IL-13, поэтому сценарии для AD (дупилумаб) почти ничего не меняют.
-- Модель блокирует сигнал в ткани, какой она была; уход иммунных клеток и перестройку эпидермиса за недели лечения она не описывает. Какой препарат получал каждый донор, в данных атласа и препринта не указано.
-- Шаг «IL-23 → активация T-клеток» задан вручную, поэтому анти-IL-23 выходит слабее анти-IL-17A.
+- CCI and fields are computed from mRNA, not protein; they are hypotheses, not measurements of causality.
+- Field parameters (diffusion, decay, thresholds) are approximate; signal range is exposed as a slider.
+- Within a single section all models are weak (r 0.1–0.2): they separate inflamed tissue from quiet tissue well but rank neighbouring cells poorly.
+- The 5k panel carries almost no keratinocyte response to IL-13, so AD scenarios (dupilumab) change almost nothing.
+- The model blocks signalling in the tissue as it was; it does not describe immune cells leaving or the epidermis remodelling over weeks of treatment. Which drug each donor received is not stated in the atlas data or preprint.
+- The "IL-23 → T-cell activation" step is set by hand, so anti-IL-23 comes out weaker than anti-IL-17A.
 
-## Пересчёт модели ответа (этап 4)
+## Recomputing the response model (stage 4)
 ```bash
-bash scripts/run_limited.sh logs/graph_data.log python scripts/build_graph_data.py     # графы и поля по 109 срезам
-bash scripts/run_limited.sh logs/train_gnn.log python scripts/train_gnn.py             # CV и веса -> web/studio/data/gnn_model.json
-python scripts/gnn_reference_levels.py                                                  # пределы полей и уровни непоражённой кожи
-python scripts/export_studio_programs.py                                                # измеренные программы в срезы страницы
-python scripts/celcomen_compare.py; python scripts/neighbour_expr_baseline.py           # сравнения
-python scripts/virtual_biologic.py                                                      # виртуальный биопрепарат
+bash scripts/run_limited.sh logs/graph_data.log python scripts/build_graph_data.py     # graphs and fields for 109 sections
+bash scripts/run_limited.sh logs/train_gnn.log python scripts/train_gnn.py             # CV and weights -> web/studio/data/gnn_model.json
+python scripts/gnn_reference_levels.py                                                  # field limits and non-lesional reference levels
+python scripts/export_studio_programs.py                                                # measured programs into the page's sections
+python scripts/celcomen_compare.py; python scripts/neighbour_expr_baseline.py           # comparisons
+python scripts/virtual_biologic.py                                                      # virtual biologic
 ```
-`scripts/run_limited.sh` ограничивает память и потоки, чтобы ноутбук не зависал.
+`scripts/run_limited.sh` caps memory and threads so the laptop does not freeze.
 
-## Структура
+## Layout
 ```
-data/raw/<набор>/     исходные файлы, как скачаны (вне git)
-data/processed/       AnnData после обработки (вне git)
-data/manifests/       списки файлов атласа Haniffa
-data/DATASETS.md      опись наборов, условий, панелей генов
-docs/PLAN.md          план по этапам (копия Claude Doc)
-src/cci/              пакет: io.py (загрузчики), celltypes.py (общий словарь), zarr_rows.py
-scripts/              загрузка и сборка обработанных данных
-reports/              небольшие таблицы-результаты (в git)
-web/studio/           страница DermaLink Perturbation Studio и её данные
-envs/cci.yml          conda-окружение
+data/raw/<dataset>/   source files as downloaded (not in git)
+data/processed/       processed AnnData (not in git)
+data/manifests/       Haniffa atlas file lists
+data/DATASETS.md      inventory of datasets, conditions, gene panels
+docs/PLAN.md          stage-by-stage plan
+src/cci/              package: io.py (loaders), celltypes.py (shared vocabulary), zarr_rows.py
+scripts/              download and build of processed data
+reports/              small result tables (in git)
+web/studio/           the DermaLink Perturbation Studio page and its data
+envs/cci.yml          conda environment
 ```
 
-## Сборка обработанных данных
+## Building the processed data
 ```bash
 conda activate cci
-python -I scripts/build_haniffa_xenium.py   # 110 срезов Xenium 5k -> data/processed/haniffa_xenium/
-python -I scripts/build_haniffa_scrna.py    # сбалансированный scRNA-атлас -> data/processed/haniffa_scrna/
+python -I scripts/build_haniffa_xenium.py   # 110 Xenium 5k sections -> data/processed/haniffa_xenium/
+python -I scripts/build_haniffa_scrna.py    # balanced scRNA atlas -> data/processed/haniffa_scrna/
 Rscript scripts/export_castillo_seurat.R "data/raw/castillo2023_psoriasis_visium/zenodo_7562864/ALL_SPATIAL_SAMPLES(HM_BATCH_CORRECTED).RDS" data/processed/castillo/psoriasis
 ```
-В Python: `import sys; sys.path.insert(0, "src"); from cci.io import load_castillo, load_haniffa_xenium, ...`
+In Python: `import sys; sys.path.insert(0, "src"); from cci.io import load_castillo, load_haniffa_xenium, ...`
 
-## Окружение
+## Environment
 ```bash
 conda env create -f envs/cci.yml
 conda activate cci
 ```
-Jupyter-ядро: `Python (cci)`.
+Jupyter kernel: `Python (cci)`.
 
-## Данные
-Загрузка всего нужного одной командой (докачивает оборванное, проверяет размеры, повторяет при обрывах связи; второй экземпляр не запустится):
+## Data
+Download everything with one command (resumes partial files, checks sizes, retries on dropped connections; a second instance will not start):
 ```bash
 setsid nohup bash scripts/fetch_all.sh >/dev/null 2>&1 &
 tail -f logs/fetch_all.log
 ```
-Внутри: `scripts/fetch.py` (Haniffa Xenium 5k, Haniffa scRNA, 10x Xenium preview, GSE162183, код Castillo) и `scripts/extract_castillo_rds.py` (только Visium RDS из 30-ГБ архива Zenodo). Старый `download_data.sh` больше не нужен.
-Подробный список источников, лицензий и размеров: [data/DATASETS.md](data/DATASETS.md).
+Inside: `scripts/fetch.py` (Haniffa Xenium 5k, Haniffa scRNA, 10x Xenium preview, GSE162183, Castillo code) and `scripts/extract_castillo_rds.py` (only the Visium RDS from the 30 GB Zenodo archive).
+Full list of sources, licences and sizes: [data/DATASETS.md](data/DATASETS.md).
+
+## Running the page locally
+```bash
+python -m http.server 8000   # from the repository root
+# open http://localhost:8000/web/studio/  (add ?lang=ru for Russian)
+```
+
+## License
+Code: [MIT](LICENSE). Data downloaded by the scripts, and the tables derived from it in `reports/` and `web/studio/data/`, stay under the licences of the source datasets: see [data/DATASETS.md](data/DATASETS.md).

@@ -19,7 +19,7 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:ba
 h2{font-size:20px;margin:0 0 4px;font-weight:600}
 p{margin:0}
 .wrap{max-width:1360px;margin:0 auto;padding:20px max(2.5vw,16px) 40px}
-.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}.top>div{flex:1 1 40ch}
 .brand{font:600 15px Sora,sans-serif;color:var(--mut);margin-bottom:8px}.brand b{color:var(--ink)}
 .sub{color:var(--mut);max-width:70ch}
 .studio{display:grid;grid-template-columns:260px minmax(0,1fr) 320px;gap:14px;align-items:start}
@@ -91,15 +91,16 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 @media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.studio{grid-template-columns:minmax(0,1fr)}.mid{order:-1}.fig{min-height:0}.net{height:340px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.mc{border-collapse:collapse;font-size:12px;margin:6px 0}.mc td,.mc th{padding:2px 8px;border-bottom:1px solid #ddd;text-align:right}.mc td:first-child,.mc th:first-child{text-align:left}#mcard summary{cursor:pointer;font-weight:600}
+.lang{display:flex;gap:2px;background:var(--pan2);border:1px solid var(--line);border-radius:9px;padding:3px;align-self:start}.lang a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:34px;border-radius:6px;color:var(--mut);text-decoration:none;font:600 14px Inter,sans-serif}.lang a[aria-current=true]{background:#2b2b44;color:var(--ink)}.lang a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .about{margin-bottom:16px}.about>summary{cursor:pointer;font:600 16px Sora,Inter,sans-serif;min-height:28px}.about .ab{max-width:110ch;font-size:15px}.about h3{font:600 19px Sora,Inter,sans-serif;margin:22px 0 6px}.about h4{font:600 15px Inter,sans-serif;margin:14px 0 4px}.about p{margin:6px 0}.about ul,.about ol{margin:6px 0;padding-left:22px}.about li{margin:3px 0}.about .mc{font-size:13px;margin:8px 0;max-width:100%}.about .mc td,.about .mc th{border-bottom:1px solid var(--line);vertical-align:top;padding:4px 8px}.about .mc td:not(:first-child),.about .mc th:not(:first-child){text-align:left}.about a{color:#aab4ff}
+.mc{border-collapse:collapse;font-size:12px;margin:6px 0}.mc td,.mc th{padding:2px 8px;border-bottom:1px solid #ddd;text-align:right}.mc td:first-child,.mc th:first-child{text-align:left}#mcard summary{cursor:pointer;font-weight:600}
 </style></head><body>
 <div class="wrap">
  <div class="top"><div>
   <div class="brand"><b>DermaLink</b> · Perturbation Studio</div>
-  <h1 id="title">Predict how a skin section responds to a local intervention</h1>
-  <p class="sub" id="lede">Loading Xenium sections…</p>
- </div></div>
+  <h1 id="title" data-i18n="title">Predict how a skin section responds to a local intervention</h1>
+  <p class="sub" id="lede" data-i18n="lede">Loading Xenium sections…</p>
+ </div><nav class="lang" aria-label="Language / Язык"><a href="?lang=en" hreflang="en" lang="en" id="lang-en">EN</a><a href="?lang=ru" hreflang="ru" lang="ru" id="lang-ru">RU</a></nav></div>
  <details class="pan about" id="about" lang="ru"><summary>Как читать этот дашборд: данные, панели, методы, ограничения (описание на русском)</summary>
  <div class="ab">
  <h3>Коротко</h3>
@@ -252,127 +253,189 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <li>Код и пересчёт: README репозитория CCI_visualization.</li>
  </ul>
  </div></details>
- <h2 style="font-size:17px;margin-bottom:8px">Start here: ready-made views</h2>
- <div class="gal" id="gal" aria-label="Ready-made views"></div>
+ <h2 style="font-size:17px;margin-bottom:8px" data-i18n="gal_h">Start here: ready-made views</h2>
+ <div class="gal" id="gal" aria-label="Ready-made views" data-i18n-a="gal_a"></div>
  <div class="studio">
-  <aside class="pan ctl" aria-label="Inputs">
-   <label for="ds">Dataset</label>
+  <aside class="pan ctl" aria-label="Inputs" data-i18n-a="inputs">
+   <label for="ds" data-i18n="l_ds">Dataset</label>
    <select id="ds"></select>
    <p class="hint" id="dsd" style="margin-top:6px"></p>
-   <label for="sl">Tissue section</label>
+   <label for="sl" data-i18n="l_sl">Tissue section</label>
    <select id="sl"></select>
-   <p class="hint" style="margin-top:6px">Changes the whole map and switches the measured panel below to this disease.</p>
-   <label for="pert">Intervention</label>
+   <p class="hint" style="margin-top:6px" data-i18n="h_sl">Changes the whole map and switches the measured panel below to this disease.</p>
+   <label for="pert" data-i18n="l_pert">Intervention</label>
    <select id="pert"></select>
-   <p class="hint" style="margin-top:6px">Changes only the After half. Antibodies soak up their cytokine inside the dashed circle; a receptor blocker stops cells in the circle from sensing it; an injection adds a source at the centre; removing cells deletes them inside the circle. The effect then spreads as far as the cytokine diffuses. Before stays as is.</p>
-   <p class="warn" id="adw" hidden>Atopic dermatitis: the model now has the IL-13 / IL-4 axis, but the keratinocyte activity genes (SERPINB4, DEFB4A…) lean towards psoriasis, so treat AD numbers as rough.</p>
-   <label for="rad">Region radius <span id="radv"></span></label>
+   <p class="hint" style="margin-top:6px" data-i18n="h_pert">Changes only the After half. Antibodies soak up their cytokine inside the dashed circle; a receptor blocker stops cells in the circle from sensing it; an injection adds a source at the centre; removing cells deletes them inside the circle. The effect then spreads as far as the cytokine diffuses. Before stays as is.</p>
+   <p class="warn" id="adw" hidden data-i18n="adw">Atopic dermatitis: the model now has the IL-13 / IL-4 axis, but the keratinocyte activity genes (SERPINB4, DEFB4A…) lean towards psoriasis, so treat AD numbers as rough.</p>
+   <label for="rad" data-i18n="l_rad">Region radius <span id="radv"></span></label>
    <input type="range" id="rad" min="40" max="320" step="10" value="150">
-   <p class="hint" style="margin-top:0">Size of the treated circle. The numbers, signals and network count only the cells inside it.</p>
-   <label for="lam">Signal range <span id="lamv"></span></label>
+   <p class="hint" style="margin-top:0" data-i18n="h_rad">Size of the treated circle. The numbers, signals and network count only the cells inside it.</p>
+   <label for="lam" data-i18n="l_lam">Signal range <span id="lamv"></span></label>
    <input type="range" id="lam" min="20" max="150" step="10" value="50">
-   <p class="hint" style="margin-top:0">How far a cytokine travels before it decays (diffusion length √(D/k)). Measured values in tissue are roughly 30–100 µm; larger means each source reaches more cells. Changes both halves.</p>
-   <label>Colour cells by</label>
-   <div class="seg six" id="colby"><button data-v="fld" aria-pressed="true">Signal</button><button data-v="dfld" aria-pressed="false">Signal Δ</button><button data-v="delta" aria-pressed="false">Response Δ</button><button data-v="state" aria-pressed="false">Response</button><button data-v="type" aria-pressed="false">Cell type</button><button data-v="lig" aria-pressed="false">mRNA</button></div>
-   <div id="ligw" hidden><label for="lig">Ligand mRNA to show</label><select id="lig"></select></div>
-   <div id="fldw"><label for="fld">Cytokine field to show</label><select id="fld"></select></div>
-   <div id="progw"><label for="prog">Keratinocyte response</label><select id="prog"></select></div>
-   <p class="hint" style="margin-top:6px">Signal: modelled level of the chosen cytokine in the tissue, Before on the left half, After on the right; 1 = half the receptors occupied. Signal Δ: after minus before over the whole map, so you see where the signal fell (blue) or rose (red). Response: keratinocyte response program chosen below, measured on the section; Response Δ: the change the response network predicts. Cell type and mRNA are measured and the same on both halves.</p>
-   <label>View</label>
-   <div class="seg three" id="view"><button data-v="before" aria-pressed="false">Before</button><button data-v="split" aria-pressed="true">Split</button><button data-v="after" aria-pressed="false">After</button></div>
-   <p class="hint" style="margin-top:6px">Which half of the section to show.</p>
+   <p class="hint" style="margin-top:0" data-i18n="h_lam">How far a cytokine travels before it decays (diffusion length √(D/k)). Measured values in tissue are roughly 30–100 µm; larger means each source reaches more cells. Changes both halves.</p>
+   <label data-i18n="l_colby">Colour cells by</label>
+   <div class="seg six" id="colby"><button data-v="fld" aria-pressed="true" data-i18n="b_fld">Signal</button><button data-v="dfld" aria-pressed="false" data-i18n="b_dfld">Signal Δ</button><button data-v="delta" aria-pressed="false" data-i18n="b_delta">Response Δ</button><button data-v="state" aria-pressed="false" data-i18n="b_state">Response</button><button data-v="type" aria-pressed="false" data-i18n="b_type">Cell type</button><button data-v="lig" aria-pressed="false" data-i18n="b_lig">mRNA</button></div>
+   <div id="ligw" hidden><label for="lig" data-i18n="l_lig">Ligand mRNA to show</label><select id="lig"></select></div>
+   <div id="fldw"><label for="fld" data-i18n="l_fld">Cytokine field to show</label><select id="fld"></select></div>
+   <div id="progw"><label for="prog" data-i18n="l_prog">Keratinocyte response</label><select id="prog"></select></div>
+   <p class="hint" style="margin-top:6px" data-i18n="h_colby">Signal: modelled level of the chosen cytokine in the tissue, Before on the left half, After on the right; 1 = half the receptors occupied. Signal Δ: after minus before over the whole map, so you see where the signal fell (blue) or rose (red). Response: keratinocyte response program chosen below, measured on the section; Response Δ: the change the response network predicts. Cell type and mRNA are measured and the same on both halves.</p>
+   <label data-i18n="l_view">View</label>
+   <div class="seg three" id="view"><button data-v="before" aria-pressed="false" data-i18n="b_before">Before</button><button data-v="split" aria-pressed="true" data-i18n="b_split">Split</button><button data-v="after" aria-pressed="false" data-i18n="b_after">After</button></div>
+   <p class="hint" style="margin-top:6px" data-i18n="h_view">Which half of the section to show.</p>
    <button class="run" id="run">Run prediction</button>
-   <p class="hint">Click or tap the tissue to move the region. In split view, drag the white line to compare. Nothing is recomputed until you press Run.</p>
+   <p class="hint" data-i18n="h_run">Click or tap the tissue to move the region. In split view, drag the white line to compare. Nothing is recomputed until you press Run.</p>
   </aside>
   <div class="mid">
-  <section class="pan stage" aria-label="Tissue map">
-   <div class="fig" id="fig" tabindex="0" aria-label="Tissue map, before and after"><canvas id="cv"></canvas>
-    <span class="tag l">Before</span><span class="tag r" id="tagr">After · predicted</span><div class="tip" id="tip"></div></div>
-   <p class="hint" style="margin:0;padding:10px 14px 0;border-top:1px solid var(--line)"><span class="scope w">Whole section</span> The map shows the whole window. The dashed circle is the treated region; only the cells inside it feed the network, numbers and signals.</p>
+  <section class="pan stage" aria-label="Tissue map" data-i18n-a="map_a">
+   <div class="fig" id="fig" tabindex="0" aria-label="Tissue map, before and after" data-i18n-a="fig_a"><canvas id="cv"></canvas>
+    <span class="tag l" data-i18n="b_before">Before</span><span class="tag r" id="tagr" data-i18n="tag_after">After · predicted</span><div class="tip" id="tip"></div></div>
+   <p class="hint" style="margin:0;padding:10px 14px 0;border-top:1px solid var(--line)" data-i18n="h_map"><span class="scope w">Whole section</span> The map shows the whole window. The dashed circle is the treated region; only the cells inside it feed the network, numbers and signals.</p>
    <div class="legend" id="legend" style="border-top:0"></div>
   </section>
-  <section class="pan"><span class="scope c">Inside the circle only</span><h2>Who talks to whom in the circle</h2><p class="fig-l">Dots are the cell types present inside the circle, sized by how many there are. Line width = predicted signal strength after the intervention; red rose, blue fell, grey unchanged. A blocked pair almost disappears, pairs that depend on it weaken, the rest stay. Field model with 8 cytokines, not all measured pairs; a source’s share of each arrow falls with distance.</p>
-   <div class="net"><svg id="net" role="img" aria-label="Cell-type interaction network in the region"></svg></div></section>
+  <section class="pan"><span class="scope c" data-i18n="sc_in">Inside the circle only</span><h2 data-i18n="h_net">Who talks to whom in the circle</h2><p class="fig-l" data-i18n="p_net">Dots are the cell types present inside the circle, sized by how many there are. Line width = predicted signal strength after the intervention; red rose, blue fell, grey unchanged. A blocked pair almost disappears, pairs that depend on it weaken, the rest stay. Field model with 8 cytokines, not all measured pairs; a source’s share of each arrow falls with distance.</p>
+   <div class="net"><svg id="net" role="img" aria-label="Cell-type interaction network in the region" data-i18n-a="net_a"></svg></div></section>
   </div>
-  <aside class="pan side" aria-label="Results">
-   <span class="scope c">Inside the circle only</span>
-   <p class="fig-l" style="margin-bottom:8px">Change in the cells inside the circle, after vs before. “Back to healthy” = how much of the gap between this section and healthy skin the intervention closes.</p>
+  <aside class="pan side" aria-label="Results" data-i18n-a="res_a">
+   <span class="scope c" data-i18n="sc_in">Inside the circle only</span>
+   <p class="fig-l" style="margin-bottom:8px" data-i18n="p_side">Change in the cells inside the circle, after vs before. “Back to healthy” = how much of the gap between this section and healthy skin the intervention closes.</p>
    <div class="figs" id="figs"></div>
-   <h2>Signals in the circle</h2>
-   <p class="fig-l" style="margin-bottom:10px">Ligand–receptor score summed over the circle, hollow = before, filled = after. The blocked signal should drop most.</p>
+   <h2 data-i18n="h_sig">Signals in the circle</h2>
+   <p class="fig-l" style="margin-bottom:10px" data-i18n="p_sig">Ligand–receptor score summed over the circle, hollow = before, filled = after. The blocked signal should drop most.</p>
    <div class="rows" id="lr"></div>
   </aside>
  </div>
- <section class="pan cmp" aria-label="Compare conditions">
-  <span class="scope w">Patient data, not the model</span>
-  <h2>Compare: how the communication circle changes from <span id="cref">non-lesional</span> to lesional skin</h2>
-  <p class="fig-l">Each column is a circle over tissue. <b>Circle:</b> average over all patient samples of that condition (Haniffa scRNA, LIANA+); dots are cell types, dot size = share of cells in that condition’s Xenium sections; arcs = signals from sender to receiver, width = strength. <b>Tissue:</b> one example Xenium section of that condition; cells of the types that send the shown signals are filled, receivers ringed, the rest dimmed. Does not depend on the studio controls above. Hover a dot to show only its signals in both circles.</p>
+ <section class="pan cmp" aria-label="Compare conditions" data-i18n-a="cmp_a">
+  <span class="scope w" data-i18n="sc_pd">Patient data, not the model</span>
+  <h2 data-i18n="h_cmp">Compare: how the communication circle changes from <span id="cref">non-lesional</span> to lesional skin</h2>
+  <p class="fig-l" data-i18n="p_cmp">Each column is a circle over tissue. <b>Circle:</b> average over all patient samples of that condition (Haniffa scRNA, LIANA+); dots are cell types, dot size = share of cells in that condition’s Xenium sections; arcs = signals from sender to receiver, width = strength. <b>Tissue:</b> one example Xenium section of that condition; cells of the types that send the shown signals are filled, receivers ringed, the rest dimmed. Does not depend on the studio controls above. Hover a dot to show only its signals in both circles.</p>
   <div class="cctl">
-   <div><label for="cdis">Disease</label><div class="seg" id="cdis"><button data-v="psoriasis" aria-pressed="true">Psoriasis</button><button data-v="AD" aria-pressed="false">Atopic dermatitis</button></div></div>
-   <div><label for="cref2">Left column</label><div class="seg" id="cref2"><button data-v="nonlesional" aria-pressed="true">Non-lesional</button><button data-v="healthy" aria-pressed="false">Healthy</button></div></div>
-   <div><label for="cpw">Pathway</label><select id="cpw"></select></div>
-   <div><label>Arc colour</label><div class="seg" id="cmode"><button data-v="diff" aria-pressed="true">Difference</button><button data-v="path" aria-pressed="false">Pathway</button></div></div>
+   <div><label for="cdis" data-i18n="l_cdis">Disease</label><div class="seg" id="cdis"><button data-v="psoriasis" aria-pressed="true" data-i18n="b_pso">Psoriasis</button><button data-v="AD" aria-pressed="false" data-i18n="b_ad">Atopic dermatitis</button></div></div>
+   <div><label for="cref2" data-i18n="l_cref2">Left column</label><div class="seg" id="cref2"><button data-v="nonlesional" aria-pressed="true" data-i18n="b_nl">Non-lesional</button><button data-v="healthy" aria-pressed="false" data-i18n="b_h">Healthy</button></div></div>
+   <div><label for="cpw" data-i18n="l_pw">Pathway</label><select id="cpw"></select></div>
+   <div><label data-i18n="l_cmode">Arc colour</label><div class="seg" id="cmode"><button data-v="diff" aria-pressed="true" data-i18n="b_diff">Difference</button><button data-v="path" aria-pressed="false" data-i18n="b_path">Pathway</button></div></div>
   </div>
   <p class="msg" id="cmsg"></p>
   <div class="cgrid">
-   <div class="col"><h3 id="clt">Non-lesional</h3><p class="fig-l" id="cls"></p><div class="circ"><svg id="cL" role="img" aria-label="Communication circle, left condition"></svg></div><div class="tis"><canvas id="tL"></canvas></div><p class="fig-l" id="ctl"></p></div>
-   <div class="col"><h3 id="crt">Lesional</h3><p class="fig-l" id="crs"></p><div class="circ"><svg id="cR" role="img" aria-label="Communication circle, lesional"></svg></div><div class="tis"><canvas id="tR"></canvas></div><p class="fig-l" id="ctr"></p></div>
+   <div class="col"><h3 id="clt">Non-lesional</h3><p class="fig-l" id="cls"></p><div class="circ"><svg id="cL" role="img" aria-label="Communication circle, left condition" data-i18n-a="cl_a"></svg></div><div class="tis"><canvas id="tL"></canvas></div><p class="fig-l" id="ctl"></p></div>
+   <div class="col"><h3 id="crt">Lesional</h3><p class="fig-l" id="crs"></p><div class="circ"><svg id="cR" role="img" aria-label="Communication circle, lesional" data-i18n-a="cr_a"></svg></div><div class="tis"><canvas id="tR"></canvas></div><p class="fig-l" id="ctr"></p></div>
   </div>
   <div class="legend" id="clg" style="border-top:0;padding:10px 0 0"></div>
  </section>
- <section class="pan meas" aria-label="Measured cell-cell communication">
-  <span class="scope w">Whole skin samples from patients</span>
-  <h2>Measured in patients: how communication differs in lesions</h2>
-  <p class="fig-l"><b>Does not depend on the section, circle or intervention above</b>, only on the comparison and pathway chosen here. A good treatment should reverse what rose here in lesional skin. Real data, not the model. Haniffa skin atlas scRNA, LIANA+ run per sample, then samples compared (Mann–Whitney, BH FDR). Hollow / start = reference skin, filled / line width = lesional skin. Inferred from ligand and receptor mRNA, so a hypothesis about signalling, not a direct measurement.</p>
-  <div class="mctl"><div><label for="ct">Comparison</label><select id="ct"></select></div><div><label for="pw">Pathway</label><select id="pw"></select></div></div>
+ <section class="pan meas" aria-label="Measured cell-cell communication" data-i18n-a="meas_a">
+  <span class="scope w" data-i18n="sc_ws">Whole skin samples from patients</span>
+  <h2 data-i18n="h_meas">Measured in patients: how communication differs in lesions</h2>
+  <p class="fig-l" data-i18n="p_meas"><b>Does not depend on the section, circle or intervention above</b>, only on the comparison and pathway chosen here. A good treatment should reverse what rose here in lesional skin. Real data, not the model. Haniffa skin atlas scRNA, LIANA+ run per sample, then samples compared (Mann–Whitney, BH FDR). Hollow / start = reference skin, filled / line width = lesional skin. Inferred from ligand and receptor mRNA, so a hypothesis about signalling, not a direct measurement.</p>
+  <div class="mctl"><div><label for="ct" data-i18n="l_ct">Comparison</label><select id="ct"></select></div><div><label for="pw" data-i18n="l_pw">Pathway</label><select id="pw"></select></div></div>
   <p class="msg" id="mmsg"></p>
   <div class="mgrid">
-   <div class="net"><svg id="mnet" role="img" aria-label="Measured cell-type communication network"></svg></div>
-   <div><h2 style="font-size:17px">Largest changes</h2><div class="rows" id="mlr"></div></div>
+   <div class="net"><svg id="mnet" role="img" aria-label="Measured cell-type communication network" data-i18n-a="mnet_a"></svg></div>
+   <div><h2 style="font-size:17px" data-i18n="h_largest">Largest changes</h2><div class="rows" id="mlr"></div></div>
   </div>
  </section>
-<section class="pan cmp" id="visp" aria-label="Visium sections">
-  <span class="scope w">Patient data, not the model</span>
-  <h2>Visium: which cells sit where (Castillo et al., psoriasis)</h2>
-  <p class="fig-l">A second, independent dataset. Each dot is one Visium spot (55 µm, about 10 cells); its mix of cell types comes from deconvolution (cell2location) against the Haniffa scRNA atlas, so it is an estimate. T cells are one type here. Left and right default to non-lesional and lesional skin of the same patient. Hover a spot for its mix.</p>
-  <div class="cctl"><div><label for="vtype">Show</label><select id="vtype"></select></div><div><label for="vl">Left section</label><select id="vl"></select></div><div><label for="vr">Right section</label><select id="vr"></select></div></div>
+<section class="pan cmp" id="visp" aria-label="Visium sections" data-i18n-a="vis_a">
+  <span class="scope w" data-i18n="sc_pd">Patient data, not the model</span>
+  <h2 data-i18n="h_vis">Visium: which cells sit where (Castillo et al., psoriasis)</h2>
+  <p class="fig-l" data-i18n="p_vis">A second, independent dataset. Each dot is one Visium spot (55 µm, about 10 cells); its mix of cell types comes from deconvolution (cell2location) against the Haniffa scRNA atlas, so it is an estimate. T cells are one type here. Left and right default to non-lesional and lesional skin of the same patient. Hover a spot for its mix.</p>
+  <div class="cctl"><div><label for="vtype" data-i18n="l_vtype">Show</label><select id="vtype"></select></div><div><label for="vl" data-i18n="l_vl">Left section</label><select id="vl"></select></div><div><label for="vr" data-i18n="l_vr">Right section</label><select id="vr"></select></div></div>
   <p class="msg" id="vmsg"></p>
   <div class="vgrid"><div><div class="vis"><canvas id="vcl"></canvas><div class="tip" id="vtl"></div></div><p class="fig-l" id="vsl"></p></div><div><div class="vis"><canvas id="vcr"></canvas><div class="tip" id="vtr"></div></div><p class="fig-l" id="vsr"></p></div></div>
   <div class="legend" id="vlg" style="border-top:0;padding:10px 0 0"></div>
  </section>
- <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes). What an intervention changes comes from a ligand-field model run on those real cells: each of 8 cytokines (IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, IFN-γ, CXCL8, CCL20) is secreted by its source cell types, more where its mRNA was measured (for the T-cell cytokines IL-17, IL-22 and IL-13 only there, so which axis dominates comes from the data), diffuses, decays and is taken up by cells with the receptor (steady state of D∇²c − kc − u(x)c + s(x) = 0, solved in the browser on an 8 µm grid). Each cell responds to receptor occupancy x/(1+x), half-occupied at about the level that three transcripts' worth of secretion gives 30 µm away (twenty for the keratinocyte chemokines, made by many weak sources). IL-23 switches on T cells, their cytokines switch on keratinocytes, and keratinocytes send CXCL8 to neutrophils. Keratinocyte response comes from a graph neural network (2-layer GraphSAGE over cells within 30 µm) trained on 556,000 keratinocytes of 109 Xenium sections from 25 donors: from each cell's type, its neighbours and the five cytokine fields (IL-17, IL-22, TNF, IL-13, IFN-γ) it predicts 27 response genes, read as four programs. An intervention changes the fields, the network gives the new programs; its inputs are capped at the highest field levels seen in the sections. The keratinocyte chemokines CXCL8 and CCL20 still follow a simpler fitted rule. TRM cells stand in for the main IL-17 and IL-13 producers.</p>
- <details class="note" id="vbio"><summary>Virtual biologic vs real treatment (Haniffa week 8 / week 12 sections)</summary><div id="vbb">Loading…</div></details>
- <details class="note" id="mcard"><summary>How well does the keratinocyte response model predict? (held-out donors)</summary><div id="mcb">Loading…</div></details>
+ <p class="note" id="note" data-i18n="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes). What an intervention changes comes from a ligand-field model run on those real cells: each of 8 cytokines (IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, IFN-γ, CXCL8, CCL20) is secreted by its source cell types, more where its mRNA was measured (for the T-cell cytokines IL-17, IL-22 and IL-13 only there, so which axis dominates comes from the data), diffuses, decays and is taken up by cells with the receptor (steady state of D∇²c − kc − u(x)c + s(x) = 0, solved in the browser on an 8 µm grid). Each cell responds to receptor occupancy x/(1+x), half-occupied at about the level that three transcripts' worth of secretion gives 30 µm away (twenty for the keratinocyte chemokines, made by many weak sources). IL-23 switches on T cells, their cytokines switch on keratinocytes, and keratinocytes send CXCL8 to neutrophils. Keratinocyte response comes from a graph neural network (2-layer GraphSAGE over cells within 30 µm) trained on 556,000 keratinocytes of 109 Xenium sections from 25 donors: from each cell's type, its neighbours and the five cytokine fields (IL-17, IL-22, TNF, IL-13, IFN-γ) it predicts 27 response genes, read as four programs. An intervention changes the fields, the network gives the new programs; its inputs are capped at the highest field levels seen in the sections. The keratinocyte chemokines CXCL8 and CCL20 still follow a simpler fitted rule. TRM cells stand in for the main IL-17 and IL-13 producers.</p>
+ <details class="note" id="vbio"><summary data-i18n="s_vbio">Virtual biologic vs real treatment (Haniffa week 8 / week 12 sections)</summary><div id="vbb" data-i18n="loading">Loading…</div></details>
+ <details class="note" id="mcard"><summary data-i18n="s_mcard">How well does the keratinocyte response model predict? (held-out donors)</summary><div id="mcb" data-i18n="loading">Loading…</div></details>
 </div>
 <script>
 {
+// ---- language: English / Russian (?lang=en|ru, remembered; default from the browser) ----
+const RUS=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
+ if(q==='ru'||q==='en'){try{localStorage.setItem('dermalink-lang',q)}catch(e){}return q==='ru'}
+ let v=null;try{v=localStorage.getItem('dermalink-lang')}catch(e){}
+ if(v==='ru'||v==='en')return v==='ru';return /^ru\b/i.test(navigator.language||'')})();
+const tr=(en,ru)=>RUS?ru:en,NUM=RUS?'ru':'en',UM=RUS?' мкм':' µm';
+const I18N={
+ title:'Предсказать, как срез кожи ответит на локальное вмешательство',
+ lede:'Загружаю срезы Xenium…',
+ gal_h:'С чего начать: готовые виды',gal_a:'Готовые виды',inputs:'Входные параметры',
+ l_ds:'Набор данных',l_sl:'Срез ткани',
+ h_sl:'Меняет всю карту и переключает панель измерений ниже на эту болезнь.',
+ l_pert:'Вмешательство',
+ h_pert:'Меняет только половину «После». Антитело связывает свой цитокин внутри пунктирного круга; блокатор рецептора не даёт клеткам в круге его воспринимать; инъекция добавляет источник в центре; удаление клеток убирает их внутри круга. Дальше эффект расходится так далеко, как диффундирует цитокин. «До» остаётся как есть.',
+ adw:'Атопический дерматит: в модели есть ось IL-13 / IL-4, но гены активности кератиноцитов (SERPINB4, DEFB4A…) больше отражают псориаз, поэтому цифры для AD — грубая оценка.',
+ l_rad:'Радиус области <span id="radv"></span>',
+ h_rad:'Размер обрабатываемого круга. Цифры, сигналы и сеть учитывают только клетки внутри него.',
+ l_lam:'Дальность сигнала <span id="lamv"></span>',
+ h_lam:'Как далеко цитокин уходит, прежде чем распадётся (длина диффузии √(D/k)). В ткани это примерно 30–100 мкм; чем больше, тем больше клеток достаёт каждый источник. Меняет обе половины.',
+ l_colby:'Цвет клеток',b_fld:'Сигнал',b_dfld:'Сигнал Δ',b_delta:'Ответ Δ',b_state:'Ответ',b_type:'Тип клетки',b_lig:'мРНК',
+ l_lig:'мРНК какого лиганда показать',l_fld:'Поле какого цитокина показать',l_prog:'Ответ кератиноцитов',
+ h_colby:'Сигнал: модельный уровень выбранного цитокина в ткани, «До» на левой половине, «После» на правой; 1 = занята половина рецепторов. Сигнал Δ: «после» минус «до» по всей карте, видно, где сигнал упал (синий) или вырос (красный). Ответ: выбранная ниже программа ответа кератиноцитов, измеренная на срезе; Ответ Δ: изменение, которое предсказывает сеть ответа. Тип клетки и мРНК измерены и одинаковы на обеих половинах.',
+ l_view:'Вид',b_before:'До',b_split:'Обе',b_after:'После',h_view:'Какую половину среза показать.',
+ h_run:'Щёлкните или коснитесь ткани, чтобы передвинуть область. В режиме «Обе» тяните белую линию, чтобы сравнить. Ничего не пересчитывается, пока вы не нажмёте кнопку запуска.',
+ map_a:'Карта ткани',fig_a:'Карта ткани, до и после',tag_after:'После · предсказание',
+ h_map:'<span class="scope w">Весь срез</span> Карта показывает всё окно. Пунктирный круг — обрабатываемая область; в сеть, цифры и сигналы идут только клетки внутри него.',
+ sc_in:'Только внутри круга',h_net:'Кто с кем общается в круге',
+ p_net:'Точки — типы клеток внутри круга, размер — по их числу. Толщина линии = предсказанная сила сигнала после вмешательства; красный — вырос, синий — упал, серый — без изменений. Заблокированная пара почти исчезает, зависящие от неё пары слабеют, остальные остаются. Модель полей с 8 цитокинами, а не все измеренные пары; доля источника в каждой стрелке падает с расстоянием.',
+ net_a:'Сеть взаимодействий типов клеток в области',res_a:'Результаты',
+ p_side:'Изменение в клетках внутри круга, после против до. «Назад к здоровой» = какую часть разрыва между этим срезом и здоровой кожей закрывает вмешательство.',
+ h_sig:'Сигналы в круге',
+ p_sig:'Оценка лиганд–рецептор, суммированная по кругу: полый кружок = до, закрашенный = после. Заблокированный сигнал должен упасть сильнее всего.',
+ cmp_a:'Сравнение состояний',sc_pd:'Данные пациентов, не модель',
+ h_cmp:'Сравнение: как меняется круг общения от <span id="cref">непоражённой</span> к поражённой коже',
+ p_cmp:'Каждая колонка — круг над тканью. <b>Круг:</b> среднее по всем образцам пациентов этого состояния (Haniffa scRNA, LIANA+); точки — типы клеток, размер точки = доля клеток в срезах Xenium этого состояния; дуги — сигналы от отправителя к получателю, толщина = сила. <b>Ткань:</b> один пример среза Xenium этого состояния; клетки типов, которые отправляют показанные сигналы, закрашены, получатели обведены, остальные притушены. Не зависит от настроек студии выше. Наведите на точку, чтобы оставить только её сигналы в обоих кругах.',
+ l_cdis:'Болезнь',b_pso:'Псориаз',b_ad:'Атопический дерматит',l_cref2:'Левая колонка',b_nl:'Непоражённая',b_h:'Здоровая',
+ l_pw:'Сигнальный путь',l_cmode:'Цвет дуг',b_diff:'Разница',b_path:'Путь',
+ cl_a:'Круг общения, левое состояние',cr_a:'Круг общения, поражённая кожа',
+ meas_a:'Измеренная межклеточная коммуникация',sc_ws:'Целые образцы кожи пациентов',
+ h_meas:'Измерено у пациентов: чем отличается общение клеток в очагах',
+ p_meas:'<b>Не зависит от среза, круга и вмешательства выше</b>, только от выбранных здесь сравнения и пути. Хорошее лечение должно обратить то, что здесь выросло в поражённой коже. Реальные данные, не модель: scRNA атласа кожи Haniffa, LIANA+ по каждому образцу, затем сравнение образцов (Манн–Уитни, FDR Бенджамини–Хохберга). Полый кружок / начало = референсная кожа, закрашенный / толщина линии = поражённая кожа. Выведено из мРНК лигандов и рецепторов, поэтому это гипотеза о сигнализации, а не прямое измерение.',
+ l_ct:'Сравнение',mnet_a:'Измеренная сеть общения типов клеток',h_largest:'Крупнейшие изменения',
+ vis_a:'Срезы Visium',h_vis:'Visium: какие клетки где находятся (Castillo et al., псориаз)',
+ p_vis:'Второй, независимый набор данных. Каждая точка — одно пятно Visium (55 мкм, около 10 клеток); его состав по типам клеток получен деконволюцией (cell2location) по scRNA-атласу Haniffa, так что это оценка. Т-клетки здесь — один тип. Слева и справа по умолчанию непоражённая и поражённая кожа одного пациента. Наведите на пятно, чтобы увидеть его состав.',
+ l_vtype:'Показать',l_vl:'Левый срез',l_vr:'Правый срез',
+ note:'Срезы Xenium: реальные окна 1000 × 560 мкм из атласа кожи Xenium 5k лаборатории Haniffa (положения клеток и аннотированные типы; два здоровых среза размечены переносом меток со scRNA атласа). Активность кератиноцитов на половине «До» измерена (гены воспаления). То, что меняет вмешательство, считает модель полей лигандов на этих реальных клетках: каждый из 8 цитокинов (IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, IFN-γ, CXCL8, CCL20) выделяют свои типы клеток-источников, больше там, где измерена его мРНК (для цитокинов T-клеток IL-17, IL-22 и IL-13 только там, поэтому какая ось главная, решают данные); он диффундирует, распадается и поглощается клетками с рецептором (стационарное решение D∇²c − kc − u(x)c + s(x) = 0 в браузере на сетке 8 мкм). Каждая клетка отвечает на занятость рецепторов x/(1+x); половина рецепторов занята примерно при уровне, который дают три транскрипта секреции на расстоянии 30 мкм (двадцать для хемокинов кератиноцитов, которые делает множество слабых источников). IL-23 включает T-клетки, их цитокины включают кератиноциты, а кератиноциты посылают CXCL8 нейтрофилам. Ответ кератиноцитов даёт графовая нейросеть (2-слойный GraphSAGE по клеткам в пределах 30 мкм), обученная на 556 000 кератиноцитов из 109 срезов Xenium от 25 доноров: по типу клетки, её соседям и пяти полям цитокинов (IL-17, IL-22, TNF, IL-13, IFN-γ) она предсказывает 27 генов ответа, сведённых в четыре программы. Вмешательство меняет поля, сеть выдаёт новые программы; её входы ограничены наибольшими уровнями полей, встреченными в срезах. Хемокины кератиноцитов CXCL8 и CCL20 пока следуют более простому подобранному правилу. Клетки TRM представляют основных продуцентов IL-17 и IL-13.',
+ s_vbio:'Виртуальный биопрепарат против реального лечения (срезы Haniffa, неделя 8 / неделя 12)',
+ s_mcard:'Насколько хорошо модель ответа кератиноцитов предсказывает? (отложенные доноры)',
+ loading:'Загрузка…'};
+document.documentElement.lang=RUS?'ru':'en';
+document.getElementById(RUS?'lang-ru':'lang-en').setAttribute('aria-current','true');
+if(RUS){document.querySelectorAll('[data-i18n]').forEach(e=>{const v=I18N[e.dataset.i18n];if(v!=null)e.innerHTML=v});
+ document.querySelectorAll('[data-i18n-a]').forEach(e=>{const v=I18N[e.dataset.i18nA];if(v!=null)e.setAttribute('aria-label',v)})}
+// display names for data keys
+const GRU={KC_basal:'Базальные КЦ',KC_suprabasal:'Супрабазальные КЦ',KC_appendage:'Эпителий придатков',Melanocyte:'Меланоциты',Fibroblast:'Фибробласты',Endothelial:'Эндотелий',Pericyte_SMC:'Перициты / ГМК',Schwann_neural:'Шванновские',T_TRM:'T TRM',Treg:'Treg',T_other:'Другие T',T_cell:'T-клетки',ILC_NK:'ILC / NK',B_plasma:'B / плазмоциты',DC:'DC',LC:'Лангерганс',Mono_Mac:'Мон. / макрофаги',Mast_cell:'Тучные клетки',Neutrophil:'Нейтрофилы',Other:'Другие'};
+const PWN={'Type 2 (IL-4/13, IL-31, TSLP, IL-33)':'Тип 2 (IL-4/13, IL-31, TSLP, IL-33)','IL-22 / IL-20 family':'Семейство IL-22 / IL-20','IL-1 family':'Семейство IL-1','Interferon':'Интерферон','Other cytokines':'Другие цитокины','Chemokines':'Хемокины','Growth factors':'Факторы роста','Extracellular matrix':'Внеклеточный матрикс','Adhesion / immune contact':'Адгезия / иммунный контакт','Guidance cues':'Навигационные сигналы','Antimicrobial / alarmins':'Антимикробные / алармины','Other':'Другое'};
+const pwN=k=>RUS&&PWN[k]||k;
+const REGN={'Smooth muscle':'Гладкая мышца','Adipose, fibroblasts':'Жировая ткань, фибробласты','Fibroblasts':'Фибробласты','Endothelial cells':'Эндотелиальные клетки','Connective tissue':'Соединительная ткань','Hair follicle and sebaceous glands':'Волосяной фолликул и сальные железы','Adipose':'Жировая ткань','Immunoglobulins, fibroblasts':'Иммуноглобулины, фибробласты','Suprabasal keratinocytes':'Супрабазальные кератиноциты','Epidermis':'Эпидермис','Mixed':'Смешанная','Macs + fibroblasts':'Макрофаги + фибробласты','Eccrine + melanocyte precursors':'Эккринные железы + предшественники меланоцитов'};
+const DRUGN={'anti-IL-17A':'анти-IL-17A','anti-IL-23':'анти-IL-23','anti-TNF':'анти-TNF','anti-IL-4Rα (dupilumab-like)':'анти-IL-4Rα (как дупилумаб)','anti-IFN-γ':'анти-IFN-γ','broad (all cytokines ×0.3)':'широкий (все цитокины ×0.3)'};
+const drugN=k=>RUS&&DRUGN[k]||k;
+const CARD_RU='GNN с полями лучше всех моделей, которые можно возмущать, на каждой программе. Celcomen учит матрицы взаимодействий ген–ген только по экспрессии, с неконтролируемой энергетической целью; если читать его как mean-field предсказание по соседям, он не предсказывает отложенных доноров (r около 0), а его функция потерь всё ещё падала после 5 эпох (около 13 мин на фолд на этом ноутбуке; 15 эпох не поместились в память). Последняя строка — не конкурент: соседи воспалённого кератиноцита тоже воспалены, поэтому их экспрессия тех же генов хорошо его предсказывает (IL-17 r 0.81), но ничего не говорит о том, какой цитокин блокировать. Внутри одного среза все модели, включая этот референс, остаются на r 0.1–0.2.';
+const VNOTE_RU='Псориаз: картина соответствует блокатору IL-17 (сильнее всего падает IL-17-программа, затем тип 2 и интерферон, TNF почти не меняется), и анти-IL-17A — ближайший препарат для 2 из 4 доноров, но модель предсказывает лишь около пятой части измеренного падения: через 8 недель бляшка разрешилась до уровня непоражённой кожи, а это включает уход иммунных клеток и перестройку эпидермиса, тогда как модель только блокирует сигнализацию в ткани, какой она была. AD: измеренное изменение умеренное (программы IL-17 и типа 2 около −0.2 SD), и ни один блокатор по отдельности его не воспроизводит; сценарий «как дупилумаб» почти ничего не предсказывает, потому что панель 5k почти не улавливает сигнал IL-13 в кератиноцитах. Широкий сценарий ближе всего для большинства доноров только потому, что это самое большое изменение.';
 const W=1000,H=560,Y0=34;
 const TYPES=[
- {id:'KCb',label:'Basal keratinocyte',c:'#7d6aa8'},
- {id:'KCs',label:'Suprabasal keratinocyte',c:'#4f4566'},
- {id:'APP',label:'Appendage epithelium',c:'#3f6c80'},
- {id:'MEL',label:'Melanocyte',c:'#00a888'},
- {id:'FIB',label:'Fibroblast',c:'#6f6a64'},
- {id:'END',label:'Endothelial',c:'#338ced'},
- {id:'PER',label:'Pericyte / smooth muscle',c:'#a3683a'},
- {id:'SCH',label:'Schwann / neural',c:'#8c7a4a'},
- {id:'TH17',label:'Resident memory T (TRM, IL-17 / IL-13)',c:'#eb6263'},
- {id:'T',label:'Other T cell (incl. Treg)',c:'#9887ef'},
- {id:'NK',label:'ILC / NK',c:'#e78ac3'},
- {id:'B',label:'B / plasma cell',c:'#b07cc6'},
- {id:'DC',label:'Dendritic / Langerhans cell',c:'#e76624'},
- {id:'MAC',label:'Monocyte / macrophage',c:'#d28e05'},
- {id:'MAST',label:'Mast cell',c:'#bcbd22'},
- {id:'NEU',label:'Neutrophil',c:'#e24d8b'},
- {id:'OTH',label:'Other / unassigned',c:'#55505f'},
- {id:'INJ',label:'Injected cytokine',c:'#ffd166'}];
+ {id:'KCb',label:tr('Basal keratinocyte','Базальный кератиноцит'),c:'#7d6aa8'},
+ {id:'KCs',label:tr('Suprabasal keratinocyte','Супрабазальный кератиноцит'),c:'#4f4566'},
+ {id:'APP',label:tr('Appendage epithelium','Эпителий придатков'),c:'#3f6c80'},
+ {id:'MEL',label:tr('Melanocyte','Меланоцит'),c:'#00a888'},
+ {id:'FIB',label:tr('Fibroblast','Фибробласт'),c:'#6f6a64'},
+ {id:'END',label:tr('Endothelial','Эндотелий'),c:'#338ced'},
+ {id:'PER',label:tr('Pericyte / smooth muscle','Перицит / гладкая мышца'),c:'#a3683a'},
+ {id:'SCH',label:tr('Schwann / neural','Шванновская / нервная клетка'),c:'#8c7a4a'},
+ {id:'TH17',label:tr('Resident memory T (TRM, IL-17 / IL-13)','Резидентные T памяти (TRM, IL-17 / IL-13)'),c:'#eb6263'},
+ {id:'T',label:tr('Other T cell (incl. Treg)','Другие T-клетки (вкл. Treg)'),c:'#9887ef'},
+ {id:'NK',label:tr('ILC / NK','ILC / NK'),c:'#e78ac3'},
+ {id:'B',label:tr('B / plasma cell','B / плазмоцит'),c:'#b07cc6'},
+ {id:'DC',label:tr('Dendritic / Langerhans cell','Дендритная клетка / клетка Лангерганса'),c:'#e76624'},
+ {id:'MAC',label:tr('Monocyte / macrophage','Моноцит / макрофаг'),c:'#d28e05'},
+ {id:'MAST',label:tr('Mast cell','Тучная клетка'),c:'#bcbd22'},
+ {id:'NEU',label:tr('Neutrophil','Нейтрофил'),c:'#e24d8b'},
+ {id:'OTH',label:tr('Other / unassigned','Другие / без типа'),c:'#55505f'},
+ {id:'INJ',label:tr('Injected cytokine','Введённый цитокин'),c:'#ffd166'}];
 const G2T={KC_basal:'KCb',KC_suprabasal:'KCs',KC_appendage:'APP',Melanocyte:'MEL',Fibroblast:'FIB',Endothelial:'END',Pericyte_SMC:'PER',Schwann_neural:'SCH',T_TRM:'TH17',Treg:'T',T_other:'T',ILC_NK:'NK',B_plasma:'B',DC:'DC',LC:'DC',Mono_Mac:'MAC',Mast_cell:'MAST',Neutrophil:'NEU'};
 // atlas CCI groups (src/cci/celltypes.py), for the measured network
 const GCOL={T_cell:'#e0303f',KC_basal:'#1f6f8b',KC_suprabasal:'#5fa8c9',KC_appendage:'#a6cee3',Melanocyte:'#6a3d9a',Fibroblast:'#b8860b',Endothelial:'#d95f02',Pericyte_SMC:'#f4a261',Schwann_neural:'#8c6d31',T_TRM:'#e0303f',Treg:'#fb9a99',T_other:'#d6604d',ILC_NK:'#e78ac3',B_plasma:'#9b59b6',DC:'#2ca02c',LC:'#98df8a',Mono_Mac:'#17becf',Mast_cell:'#bcbd22',Other:'#9e9e9e'};
 const COND={
- healthy:{label:'Healthy skin',thick:68,ridge:14,per:170,imm:.06,ves:7,seed:11,e23:.35,tnfDC:.25,tnfMAC:.2,bias:0,mix:{TH17:.06,DC:.3,MAC:.38,T:.26}},
- nonlesional:{label:'Psoriasis non-lesional',thick:84,ridge:30,per:160,imm:.14,ves:9,seed:17,e23:.5,tnfDC:.4,tnfMAC:.3,bias:.5,mix:{TH17:.14,DC:.3,MAC:.3,T:.26}},
- psoriasis:{label:'Psoriasis lesion',thick:140,ridge:120,per:125,imm:.5,ves:13,seed:29,e23:1,tnfDC:.8,tnfMAC:.5,bias:1.3,mix:{TH17:.32,DC:.26,MAC:.18,T:.14,NEU:.1}}};
+ healthy:{label:tr('Healthy skin','Здоровая кожа'),thick:68,ridge:14,per:170,imm:.06,ves:7,seed:11,e23:.35,tnfDC:.25,tnfMAC:.2,bias:0,mix:{TH17:.06,DC:.3,MAC:.38,T:.26}},
+ nonlesional:{label:tr('Psoriasis non-lesional','Псориаз, непоражённая кожа'),thick:84,ridge:30,per:160,imm:.14,ves:9,seed:17,e23:.5,tnfDC:.4,tnfMAC:.3,bias:.5,mix:{TH17:.14,DC:.3,MAC:.3,T:.26}},
+ psoriasis:{label:tr('Psoriasis lesion','Очаг псориаза'),thick:140,ridge:120,per:125,imm:.5,ves:13,seed:29,e23:1,tnfDC:.8,tnfMAC:.5,bias:1.3,mix:{TH17:.32,DC:.26,MAC:.18,T:.14,NEU:.1}}};
 const rng=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
 const dej=(c,x)=>{const p=COND[c];return Y0+p.thick+p.ridge*Math.max(0,Math.sin(2*Math.PI*x/p.per))**1.5};
 // neighbour lists within 60 um, kernel exp(-d/22)
@@ -403,10 +466,10 @@ function tissue(c,seed,id){
   }
   cells.push({id:'c'+cells.length,x:+x.toFixed(1),y:+y.toFixed(1),type:t});
  }
- return {cond:c,id:id||'demo-'+c,label:COND[c].label+' (synthetic)',cells,...nbrs(cells)};
+ return {cond:c,id:id||'demo-'+c,label:COND[c].label+tr(' (synthetic)',' (синтетический)'),cells,...nbrs(cells)};
 }
-const DIS={psoriasis:'Psoriasis',AD:'Atopic dermatitis',healthy:'Healthy skin'},CONDL={healthy:'',nonlesional:'non-lesional',lesional:'lesional'};
-const secLabel=m=>(DIS[m.disease]||String(m.disease))+(CONDL[m.condition]?' '+CONDL[m.condition]:'');
+const DIS=RUS?{psoriasis:'Псориаз',AD:'Атопический дерматит',healthy:'Здоровая кожа'}:{psoriasis:'Psoriasis',AD:'Atopic dermatitis',healthy:'Healthy skin'},CONDL=RUS?{healthy:'',nonlesional:'непоражённая кожа',lesional:'очаг'}:{healthy:'',nonlesional:'non-lesional',lesional:'lesional'};
+const secLabel=m=>(DIS[m.disease]||String(m.disease))+(CONDL[m.condition]?tr(' ',', ')+CONDL[m.condition]:'');
 function realTissue(rec){
  const sc=rec.score||[],cells=rec.cells.map((q,i)=>{const g=String(rec.groups[q[2]]);return {id:'c'+i,x:+q[0],y:+q[1],type:G2T[g]||'OTH',g,m:sc[i]==null?null:+sc[i]}});
  const cond=rec.condition==='lesional'?'psoriasis':rec.condition==='nonlesional'?'nonlesional':'healthy';
@@ -431,17 +494,17 @@ const FL=[
  {id:'CCL20',kh:20,lab:'CCL20',lr:'CCL20-CCR6',genes:['CCL20'],src:{KCb:1,KCs:1},kc:1,rcv:['TH17','DC']}];
 const FLI=Object.fromEntries(FL.map(f=>[f.id,f]));
 const PERTS=[
- {k:'none',label:'No intervention'},
- {k:'ab',t:'IL23',label:'Anti-IL-23 antibody (neutralises IL-23)'},
- {k:'ab',t:'IL17',label:'Anti-IL-17A antibody (neutralises IL-17)'},
- {k:'ab',t:'TNF',label:'Anti-TNF antibody (neutralises TNF)'},
- {k:'rcpt',t:'IL13',label:'Anti-IL-4Rα (blocks the IL-4 / IL-13 receptor)'},
- {k:'inj',t:'IL17',label:'IL-17A injected at the circle centre'},
- {k:'inj',t:'IL23',label:'IL-23 injected at the circle centre'},
- {k:'inj',t:'IL13',label:'IL-13 injected at the circle centre'},
- {k:'remove',t:'TH17',label:'Remove TRM cells'},
- {k:'remove',t:'DC',label:'Remove dendritic cells'},
- {k:'remove',t:'NEU',label:'Remove neutrophils'}];
+ {k:'none',label:tr('No intervention','Без вмешательства')},
+ {k:'ab',t:'IL23',label:tr('Anti-IL-23 antibody (neutralises IL-23)','Антитело к IL-23 (нейтрализует IL-23)'),sh:'Антитело к IL-23'},
+ {k:'ab',t:'IL17',label:tr('Anti-IL-17A antibody (neutralises IL-17)','Антитело к IL-17A (нейтрализует IL-17)'),sh:'Антитело к IL-17A'},
+ {k:'ab',t:'TNF',label:tr('Anti-TNF antibody (neutralises TNF)','Антитело к TNF (нейтрализует TNF)'),sh:'Антитело к TNF'},
+ {k:'rcpt',t:'IL13',label:tr('Anti-IL-4Rα (blocks the IL-4 / IL-13 receptor)','Анти-IL-4Rα (блокирует рецептор IL-4 / IL-13)'),sh:'Анти-IL-4Rα'},
+ {k:'inj',t:'IL17',label:tr('IL-17A injected at the circle centre','Инъекция IL-17A в центр круга'),sh:'Инъекция IL-17A в центр'},
+ {k:'inj',t:'IL23',label:tr('IL-23 injected at the circle centre','Инъекция IL-23 в центр круга'),sh:'Инъекция IL-23 в центр'},
+ {k:'inj',t:'IL13',label:tr('IL-13 injected at the circle centre','Инъекция IL-13 в центр круга'),sh:'Инъекция IL-13 в центр'},
+ {k:'remove',t:'TH17',label:tr('Remove TRM cells','Удалить клетки TRM'),sh:'Удаление клеток TRM'},
+ {k:'remove',t:'DC',label:tr('Remove dendritic cells','Удалить дендритные клетки'),sh:'Удаление дендритных клеток'},
+ {k:'remove',t:'NEU',label:tr('Remove neutrophils','Удалить нейтрофилы'),sh:'Удаление нейтрофилов'}];
 // receptor occupancy x/(1+x): half-occupied at x = 1
 const occ=x=>x/(1+x);
 const GH=8,BASE=.3,UPT=.08,KAB=.6,INJ=40,TGATE=['TH17','T','NK'];
@@ -495,16 +558,18 @@ function simulate(T,pert,cx,cy,R,lam,ref){
 // 2-layer GraphSAGE (mean over neighbours within 30 µm). Input per cell: type one-hot + receptor occupancy of IL-17, IL-22, TNF, IL-13, IFN-γ
 // from the field above. Output per keratinocyte: 27 response genes (standardised), averaged into 4 programs. Trained on 109 Xenium sections.
 let GNN=null;
-const PROGL={IL17:'IL-17 program',TNF:'TNF / NF-κB program',IFN:'Interferon program',T2:'Type 2 (IL-13) program'};
-function mcard(M){const N={baseline:'Layer mean only',field_lin:'Own field, linear',mlp_own:'Own field, MLP (no neighbours)',gnn_struct:'GNN, neighbour cell types only',gnn_field:'GNN, cell types + fields (used here)',celcomen:'Celcomen (official package, 5 epochs)',nbr_expr:'Reference: neighbours’ expression of the same genes (ridge)'},cv={...M.cv,...(M.cv_extra||{})},ps=Object.keys(PROGL);
+const PROGL=RUS?{IL17:'Программа IL-17',TNF:'Программа TNF / NF-κB',IFN:'Интерфероновая программа',T2:'Программа типа 2 (IL-13)'}:{IL17:'IL-17 program',TNF:'TNF / NF-κB program',IFN:'Interferon program',T2:'Type 2 (IL-13) program'};
+const PROGS=RUS?{IL17:'IL-17',TNF:'TNF / NF-κB',IFN:'Интерферон',T2:'Тип 2 (IL-13)'}:{IL17:'IL-17',TNF:'TNF / NF-κB',IFN:'Interferon',T2:'Type 2 (IL-13)'};
+const PROGA={IL17:'программу IL-17',TNF:'программу TNF / NF-κB',IFN:'интерфероновую программу',T2:'программу типа 2 (IL-13)'};
+function mcard(M){const N=RUS?{baseline:'Только среднее по слою',field_lin:'Своё поле, линейная',mlp_own:'Своё поле, MLP (без соседей)',gnn_struct:'GNN, только типы соседей',gnn_field:'GNN, типы клеток + поля (используется здесь)',celcomen:'Celcomen (официальный пакет, 5 эпох)',nbr_expr:'Референс: экспрессия тех же генов у соседей (ridge)'}:{baseline:'Layer mean only',field_lin:'Own field, linear',mlp_own:'Own field, MLP (no neighbours)',gnn_struct:'GNN, neighbour cell types only',gnn_field:'GNN, cell types + fields (used here)',celcomen:'Celcomen (official package, 5 epochs)',nbr_expr:'Reference: neighbours’ expression of the same genes (ridge)'},cv={...M.cv,...(M.cv_extra||{})},ps=Object.keys(PROGL);
  const f=v=>v==null||isNaN(v)?'–':v.toFixed(2);
- $('#mcb').innerHTML=`<p>Each model predicts ${M.genes.length} response genes in every keratinocyte; five-fold cross-validation with whole donors held out (${M.n_kc.toLocaleString('en')} keratinocytes, ${M.n_sections} sections, ${M.n_donors} donors). Numbers: correlation of the program score (mean of its standardised genes) with the measured one over all held-out keratinocytes; in brackets, the median correlation inside one section.</p><table class="mc"><tr><th>Model</th><th>genes, mean r</th>${ps.map(p=>`<th>${esc(PROGL[p].replace(' program',''))}</th>`).join('')}</tr>${Object.entries(cv).map(([k,v])=>`<tr><td>${esc(N[k]||k)}</td><td>${f(v.gene_r_mean)}</td>${ps.map(p=>`<td>${f(v.programs[p]?.r)} (${f(v.programs[p]?.within_r)})</td>`).join('')}</tr>`).join('')}</table><p>${esc(M.card_note||'')}</p>`}
+ $('#mcb').innerHTML=`<p>${RUS?`Каждая модель предсказывает ${M.genes.length} генов ответа в каждом кератиноците; пятикратная кросс-валидация, доноры отложены целиком (кератиноцитов: ${M.n_kc.toLocaleString(NUM)}, срезов: ${M.n_sections}, доноров: ${M.n_donors}). Числа: корреляция оценки программы (среднее её стандартизованных генов) с измеренной по всем отложенным кератиноцитам; в скобках — медианная корреляция внутри одного среза.`:`Each model predicts ${M.genes.length} response genes in every keratinocyte; five-fold cross-validation with whole donors held out (${M.n_kc.toLocaleString(NUM)} keratinocytes, ${M.n_sections} sections, ${M.n_donors} donors). Numbers: correlation of the program score (mean of its standardised genes) with the measured one over all held-out keratinocytes; in brackets, the median correlation inside one section.`}</p><table class="mc"><tr><th>${tr('Model','Модель')}</th><th>${tr('genes, mean r','гены, средний r')}</th>${ps.map(p=>`<th>${esc(PROGS[p])}</th>`).join('')}</tr>${Object.entries(cv).map(([k,v])=>`<tr><td>${esc(N[k]||k)}</td><td>${f(v.gene_r_mean)}</td>${ps.map(p=>`<td>${f(v.programs[p]?.r)} (${f(v.programs[p]?.within_r)})</td>`).join('')}</tr>`).join('')}</table><p>${esc(RUS&&M.card_note?CARD_RU:M.card_note||'')}</p>`}
 function vbio(V){const ps=Object.keys(PROGL),f=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
  const bar=(v,mx,cl)=>`<span style="display:inline-block;width:70px;height:8px;background:var(--pan2);position:relative;vertical-align:middle"><span style="position:absolute;right:${v<0?50:50-Math.min(50,v/mx*50)}%;width:${Math.min(50,Math.abs(v)/mx*50)}%;height:8px;background:${cl}"></span></span>`;
  const tab=dis=>{const S0=V.summary[dis],mx=Math.max(.05,...ps.map(p=>Math.abs(S0.mean_observed[p])));
-  const rows=[['Measured (treated − lesional)',S0.mean_observed,'#ffd166'],...Object.entries(S0.mean_predicted).map(([k,v])=>['Model: '+k,v,'var(--dn)'])];
-  return `<h4 style="margin:10px 0 4px">${dis==='AD'?'Atopic dermatitis: baseline → week 12':'Psoriasis: baseline → week 8 (resolved)'}, ${S0.n_donors} donors</h4><table class="mc"><tr><th></th>${ps.map(p=>`<th>${esc(PROGL[p].replace(' program',''))}</th>`).join('')}</tr>${rows.map(([n,v,c])=>`<tr><td>${esc(n)}</td>${ps.map(p=>`<td>${bar(v[p],mx,c)} ${f(v[p])}</td>`).join('')}</tr>`).join('')}</table><p class="fig-l">Closest virtual drug per donor: ${esc(Object.entries(S0.best_counts).map(([k,n])=>k+' '+n).join(', '))}.</p>`};
- $('#vbb').innerHTML=`<p>For each donor with a lesional and a treated section, the field model and response GNN were run on the lesional section with each virtual drug acting on the whole section (its cytokine cut by ${Math.round(V.efficacy*100)}%), and the predicted change of the keratinocyte programs (mean over the section, SD units) compared with the measured change in the same donor’s treated section. The atlas does not say which drug each donor received.</p>`+tab('psoriasis')+tab('AD')+`<p>${esc(V.note||'')}</p>`}
+  const rows=[[tr('Measured (treated − lesional)','Измерено (после лечения − очаг)'),S0.mean_observed,'#ffd166'],...Object.entries(S0.mean_predicted).map(([k,v])=>[tr('Model: ','Модель: ')+drugN(k),v,'var(--dn)'])];
+  return `<h4 style="margin:10px 0 4px">${RUS?(dis==='AD'?'Атопический дерматит: исходно → неделя 12':'Псориаз: исходно → неделя 8 (разрешение)')+', доноров: '+S0.n_donors:(dis==='AD'?'Atopic dermatitis: baseline → week 12':'Psoriasis: baseline → week 8 (resolved)')+', '+S0.n_donors+' donors'}</h4><table class="mc"><tr><th></th>${ps.map(p=>`<th>${esc(PROGS[p])}</th>`).join('')}</tr>${rows.map(([n,v,c])=>`<tr><td>${esc(n)}</td>${ps.map(p=>`<td>${bar(v[p],mx,c)} ${f(v[p])}</td>`).join('')}</tr>`).join('')}</table><p class="fig-l">${tr('Closest virtual drug per donor','Ближайший виртуальный препарат по донорам')}: ${esc(Object.entries(S0.best_counts).map(([k,n])=>drugN(k)+' '+n).join(', '))}.</p>`};
+ $('#vbb').innerHTML=`<p>${RUS?`Для каждого донора с поражённым и пролеченным срезом модель полей и GNN ответа запускались на поражённом срезе с каждым виртуальным препаратом, действующим на весь срез (его цитокин снижен на ${Math.round(V.efficacy*100)}%), и предсказанное изменение программ кератиноцитов (среднее по срезу, в единицах SD) сравнивалось с измеренным изменением в пролеченном срезе того же донора. В атласе не указано, какой препарат получал каждый донор.`:`For each donor with a lesional and a treated section, the field model and response GNN were run on the lesional section with each virtual drug acting on the whole section (its cytokine cut by ${Math.round(V.efficacy*100)}%), and the predicted change of the keratinocyte programs (mean over the section, SD units) compared with the measured change in the same donor’s treated section. The atlas does not say which drug each donor received.`}</p>`+tab('psoriasis')+tab('AD')+`<p>${esc(RUS&&V.note?VNOTE_RU:V.note||'')}</p>`}
 function gnnInit(M){mcard(M);const f=(k,r,c)=>Float32Array.from(M.weights[k].flat());
  const d=M.types.length+M.fields.length,h=M.hidden||64,g=M.genes.length;
  M.W={s1:f('s1.weight'),b1:f('s1.bias'),n1:f('n1.weight'),s2:f('s2.weight'),b2:f('s2.bias'),n2:f('n2.weight'),o:f('out.weight'),bo:f('out.bias'),d,h,g};
@@ -552,11 +617,11 @@ function buildResult(T,pi,cx,cy,R,href){
   const dis=T.disease==='AD'?'AD':'psoriasis',nl=(GNN.ref_nl||{})[dis]||{};programs={};
   for(const p in GNN.programs){let sb=0,sa=0,q=0;for(let i=0;i<T.cells.length;i++){if(!isK(i)||isNaN(b.prog[p][i])||!a.alive[i])continue;if(Math.hypot(T.cells[i].x-cx,T.cells[i].y-cy)>R)continue;sb+=zb(p,i);sa+=za(p,i);q++}
    const ex=q?sb/q-(nl[p]??0):0;programs[p]=q?{before:sb/q,after:sa/q,excess:ex,frac:ex>.15?(sa-sb)/q/ex:null,dis}:null}}
- return {schema:'dermalink.perturbation/v1',source:(T.sample?'ligand-field model on real Xenium cells':'ligand-field model on a synthetic section')+', signal range '+S.lam+' µm',
+ return {schema:'dermalink.perturbation/v1',source:(T.sample?tr('ligand-field model on real Xenium cells','модель полей лигандов на реальных клетках Xenium'):tr('ligand-field model on a synthetic section','модель полей лигандов на синтетическом срезе'))+tr(', signal range ',', дальность сигнала ')+S.lam+UM,
   sample:{id:T.id,label:T.label,sample_id:T.sample||null,condition:T.cond,units:'um',width:W,height:H},
   cell_types:TYPES.map(t=>({id:t.id,label:t.label})),
   cells:T.cells.map((c,i)=>({id:c.id,x:c.x,y:c.y,type:c.type,group:c.g||null,state:r3(bs(i))})),
-  perturbation:{kind:pert.k,target:pert.t||null,label:pert.label,center:[Math.round(cx),Math.round(cy)],radius:R},
+  perturbation:{kind:pert.k,target:pert.t||null,label:pert.label,sh:pert.sh||pert.label,center:[Math.round(cx),Math.round(cy)],radius:R},
   prediction:{cells:T.cells.map((c,i)=>({id:c.id,state:r3(as(i)),removed:!a.alive[i]})),
    interactions:[...m.values()].map(o=>({...o,before:r3(o.before),after:r3(o.after)}))},
   field:{nx:b.nx,ny:b.ny,h:GH,b:b.F,a:a.F},
@@ -564,11 +629,12 @@ function buildResult(T,pi,cx,cy,R,href){
 }
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TSHR={KCb:'Базальные КЦ',KCs:'Супрабазальные КЦ',APP:'Придатки',PER:'Перициты / ГМК',SCH:'Шванновские',TH17:'TRM (IL-17 / IL-13)',T:'Другие T',B:'B / плазмоциты',DC:'DC / Лангерганс',MAC:'Моноциты / макрофаги',OTH:'Другие',INJ:'Инъекция'};
 const TCOL=Object.fromEntries(TYPES.map(t=>[t.id,t.c])),TLAB=Object.fromEntries(TYPES.map(t=>[t.id,t.label]));
 const S={prog:'IL17',lam:50,fld:'IL17',lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:700,cy:252,colby:'fld',view:'split',split:.5,anim:1,res:null};
 const DS={
- xenium:{label:'Xenium skin atlas (Haniffa lab)',d:'Real Xenium 5k sections, single-cell resolution. One 1000 × 560 µm window per section, chosen where immune cells meet the epidermis.',sl:[]},
- demo:{label:'Synthetic demo',d:'Two generated sections for trying the studio.',sl:[['demo-healthy','healthy',0,'Healthy skin (synthetic)'],['demo-psoriasis','psoriasis',0,'Psoriasis lesion (synthetic)']]}};
+ xenium:{label:tr('Xenium skin atlas (Haniffa lab)','Атлас кожи Xenium (лаборатория Haniffa)'),d:tr('Real Xenium 5k sections, single-cell resolution. One 1000 × 560 µm window per section, chosen where immune cells meet the epidermis.','Реальные срезы Xenium 5k с разрешением до отдельной клетки. Одно окно 1000 × 560 мкм на срез, там, где иммунные клетки встречаются с эпидермисом.'),sl:[]},
+ demo:{label:tr('Synthetic demo','Синтетическое демо'),d:tr('Two generated sections for trying the studio.','Два сгенерированных среза, чтобы попробовать студию.'),sl:[['demo-healthy','healthy',0,tr('Healthy skin (synthetic)','Здоровая кожа (синтетический)')],['demo-psoriasis','psoriasis',0,tr('Psoriasis lesion (synthetic)','Очаг псориаза (синтетический)')]]}};
 const REAL={},cache={};
 const tis=()=>{const s=DS[S.ds].sl[S.sl];if(S.ds==='xenium')return REAL[s[0]];const k=S.ds+'/'+s[0];return cache[k]||(cache[k]=tissue(s[1],s[2],s[0]))};
 const fillDs=()=>{$('#ds').innerHTML=Object.entries(DS).filter(([,d])=>d.sl.length).map(([k,d])=>`<option value="${k}">${esc(d.label)}</option>`).join('');$('#ds').value=S.ds};
@@ -635,7 +701,7 @@ function draw(){
  if(S.stale){g.setLineDash([3,4]);g.strokeStyle='#ffd166';g.lineWidth=2;g.beginPath();g.arc(ox+S.cx*s,oy+S.cy*s,S.R*s,0,7);g.stroke();g.setLineDash([])}
  if(S.anim<1){g.strokeStyle='#ffd16699';g.lineWidth=2;g.beginPath();g.arc(ox+D.cx*s,oy+D.cy*s,reveal*s,0,7);g.stroke()}
  if(S.view==='split'){g.fillStyle='#fff';g.fillRect(sx-1,0,2,h);g.beginPath();g.arc(sx,h/2,13,0,7);g.fill();g.fillStyle='#07070c';g.font='600 13px Inter';g.textAlign='center';g.textBaseline='middle';g.fillText('⇆',sx,h/2+1)}
- const L=100*s;g.fillStyle='#fff';g.fillRect(w-16-L,h-18,L,3);g.font='12px Inter';g.textAlign='right';g.textBaseline='bottom';g.fillText('100 µm',w-16,h-23);
+ const L=100*s;g.fillStyle='#fff';g.fillRect(w-16-L,h-18,L,3);g.font='12px Inter';g.textAlign='right';g.textBaseline='bottom';g.fillText(tr('100 µm','100 мкм'),w-16,h-23);
  $('.tag.l').style.display=S.view==='after'?'none':'';$('#tagr').style.display=S.view==='before'?'none':'';
 }
 const ro=new ResizeObserver(()=>{draw();drawNet()});ro.observe(fig);
@@ -647,46 +713,52 @@ fig.addEventListener('pointermove',e=>{if(!geo||!D)return;const p=toUm(e);
  if(drag){S.split=Math.max(.02,Math.min(.98,p.x/geo.w));draw();return}
  let best=null,bd=(9/geo.s)**2;for(const c of D.cells){const d=(c.x-p.ux)**2+(c.y-p.uy)**2;if(d<bd){bd=d;best=c}}
  if(!best){tip.style.display='none';return}
- const lab=best.group?best.group.replace(/_/g,' '):TLAB[best.type]||best.type,f=v=>v==null?'n/a':v.toFixed(2);
- tip.textContent=`${lab} · activity ${f(best.state)} → ${best.removed?'removed':f(best.after)}`;
+ const lab=best.group?glab(best.group):TLAB[best.type]||best.type,f=v=>v==null?tr('n/a','н/д'):v.toFixed(2);
+ tip.textContent=`${lab} · ${tr('activity','активность')} ${f(best.state)} → ${best.removed?tr('removed','удалена'):f(best.after)}`;
  tip.style.display='block';tip.style.left=Math.min(p.x+12,geo.w-tip.offsetWidth-4)+'px';tip.style.top=Math.max(4,p.y-34)+'px'});
 fig.addEventListener('pointerup',()=>drag=false);fig.addEventListener('pointerleave',()=>{tip.style.display='none'});
 fig.addEventListener('keydown',e=>{const k={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(k){e.preventDefault();S.cx+=k[0];S.cy+=k[1];pending()}});
 // ---- legend, figures, LR rows ----
 function legend(){const L=$('#legend');
- if(S.colby==='dfld'){const f=FLI[S.fld];fImgD();L.innerHTML=`<span>${esc(f.lab)} level, after minus before (whole map):<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>up to ${(D.dmx&&D.dmx[S.fld]||0).toFixed(2)}× half-occupancy; blue fell, red rose</span><span>Both halves show the same difference map, so the change is visible in place.</span>`}
- else if(S.colby==='fld'){const f=FLI[S.fld];L.innerHTML=`<span>${esc(f.lab)} level, modelled:<span class="ramp" style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(seq).join(',')})"></span>${fMax().toFixed(1)}× half-occupancy (top 2% of this section, Before)</span><span>Sources: ${esc(Object.keys(f.src).map(t=>TLAB[t]).join(', '))}${f.genes.length?' (more where '+esc(f.genes.join('/'))+' mRNA was measured)':', in proportion to their activity'}</span><span>Taken up by: ${esc(f.rcv.map(t=>TLAB[t]).join(', '))}</span>`}
- else if(S.colby==='lig'){const T=tis(),n=(T&&T.expr&&T.expr[S.lig]||[]).length;L.innerHTML=T&&T.expr?`<span><i style="background:radial-gradient(#ffd166,#ff5a6e)"></i>${esc(S.lig)} mRNA detected in ${n} of ${T.cells.length.toLocaleString('en')} cells (brighter = more transcripts), measured</span>`:'<span>Ligand expression exists only for the Xenium sections, not the synthetic demo.</span>'}
+ if(S.colby==='dfld'){const f=FLI[S.fld];fImgD();L.innerHTML=`<span>${RUS?'Уровень '+esc(f.lab)+', после минус до (вся карта)':esc(f.lab)+' level, after minus before (whole map)'}:<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>${tr('up to','до')} ${(D.dmx&&D.dmx[S.fld]||0).toFixed(2)}× ${tr('half-occupancy; blue fell, red rose','полузанятости; синий упал, красный вырос')}</span><span>${tr('Both halves show the same difference map, so the change is visible in place.','Обе половины показывают одну и ту же карту разницы, чтобы изменение было видно на месте.')}</span>`}
+ else if(S.colby==='fld'){const f=FLI[S.fld];L.innerHTML=`<span>${RUS?'Уровень '+esc(f.lab)+', модель':esc(f.lab)+' level, modelled'}:<span class="ramp" style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(seq).join(',')})"></span>${fMax().toFixed(1)}× ${tr('half-occupancy (top 2% of this section, Before)','полузанятости (верхние 2% этого среза, «До»)')}</span><span>${tr('Sources','Источники')}: ${esc(Object.keys(f.src).map(t=>TLAB[t]).join(', '))}${f.genes.length?esc(tr(' (more where '+f.genes.join('/')+' mRNA was measured)',' (больше там, где измерена мРНК '+f.genes.join('/')+')')):tr(', in proportion to their activity',', пропорционально их активности')}</span><span>${tr('Taken up by','Поглощают')}: ${esc(f.rcv.map(t=>TLAB[t]).join(', '))}</span>`}
+ else if(S.colby==='lig'){const T=tis(),n=(T&&T.expr&&T.expr[S.lig]||[]).length,N=T?T.cells.length.toLocaleString(NUM):0;L.innerHTML=T&&T.expr?`<span><i style="background:radial-gradient(#ffd166,#ff5a6e)"></i>${RUS?`мРНК ${esc(S.lig)} найдена в ${n} из ${N} клеток (ярче = больше транскриптов), измерено`:`${esc(S.lig)} mRNA detected in ${n} of ${N} cells (brighter = more transcripts), measured`}</span>`:`<span>${tr('Ligand expression exists only for the Xenium sections, not the synthetic demo.','Экспрессия лигандов есть только для срезов Xenium, не для синтетического демо.')}</span>`}
  else if(S.colby==='type'){const ids=TYPES.map(t=>t.id).filter(id=>D.cells.some(c=>c.type===id));L.innerHTML=ids.map(id=>`<span><i style="background:${esc(TCOL[id]||'#888')}"></i>${esc(TLAB[id]||id)}</span>`).join('')}
- else L.innerHTML=(GNN?`<span>${esc(PROGL[S.prog])} (${esc(GNN.programs[S.prog].slice(0,4).join(', '))}…), keratinocytes; before measured, after = measured + GNN change</span>`:'')+`<span>Activity: quiet<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>inflamed</span>`+(S.colby==='delta'?`<span>After side, change:<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>up</span>`:'')+`<span><i style="background:${GHOST}"></i>no activity readout</span><span><i style="border:1px solid #fff8"></i>removed</span>`}
+ else L.innerHTML=(GNN?`<span>${esc(PROGL[S.prog])} (${esc(GNN.programs[S.prog].slice(0,4).join(', '))}…), ${tr('keratinocytes; before measured, after = measured + GNN change','кератиноциты; до — измерено, после = измерено + изменение по GNN')}</span>`:'')+`<span>${tr('Activity: quiet','Активность: спокойная')}<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>${tr('inflamed','воспалённая')}</span>`+(S.colby==='delta'?`<span>${tr('After side, change:','Половина «После», изменение:')}<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>${tr('up','рост')}</span>`:'')+`<span><i style="background:${GHOST}"></i>${tr('no activity readout','нет данных об активности')}</span><span><i style="border:1px solid #fff8"></i>${tr('removed','удалена')}</span>`}
 function figures(){if(D.r.programs)return figuresP();figuresOld()}
 const fmtG=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(0)+'%';
+const lc1=t=>t.charAt(0).toLowerCase()+t.slice(1),noSyn=t=>(t||tr('tissue','ткань')).replace(/ \((synthetic|синтетический)\)/,'');
+const ledeTail=(p,extra)=>`${D.r.sample.id} · ${noSyn(D.r.sample.label)}${D.r.sample.sample_id?tr(' (atlas sample ',' (образец атласа ')+D.r.sample.sample_id+')':''} · ${p.label} · ${tr('region centre','центр области')} (${p.center.join(', ')})${UM}, ${tr('radius','радиус')} ${p.radius}${UM} · ${D.r.source}${extra}`;
 function figuresP(){const m=D.m,P=D.r.programs,pr=P[S.prog]||{},dl=pr.dis==='AD'?'AD':'psoriasis';
- const F=Object.keys(PROGL).map(p=>{const o=P[p];if(!o)return ['–',PROGL[p],'',p===S.prog];if(o.frac!=null)return [fmtG(o.frac),PROGL[p],Math.abs(o.frac)<.03?'':o.frac<0?'dn':'up',p===S.prog];const dz=o.after-o.before;return [(dz>=0?'+':'−')+Math.abs(dz).toFixed(2)+' SD',PROGL[p]+' (circle at non-lesional level: change in SD)',Math.abs(dz)<.03?'':dz<0?'dn':'up',p===S.prog]});
- F.push([fmtP(pct(...m.th)),'TRM / Th17 activity',cls(pct(...m.th))],[fmtP(pct(...m.ne)),'neutrophil activation',cls(pct(...m.ne))],[String(m.rem),'cells removed',''],[String(m.n),'cells in region','']);
- $('#figs').innerHTML=`<p class="fig-l" style="grid-column:1/-1;margin:0">Keratinocyte programs (GNN): change as a share of how far this circle is above non-lesional ${dl} skin (−100% = back to non-lesional); where it is not above, change in SD of the program across keratinocytes</p>`+F.map(f=>`<div class="fig-b"${f[3]?' style="outline:1px solid var(--mut)"':''}><div class="fig-n ${f[2]}">${esc(f[0])}</div><div class="fig-l">${esc(f[1])}</div></div>`).join('');
- const p=D.r.perturbation,ch=pr.frac,cond=(D.r.sample.label||'tissue').replace(/ \(synthetic\)/,''),pl=PROGL[S.prog];
- $('#title').textContent=p.kind==='none'?`Untreated ${cond.toLowerCase()}: ${pl} ${pr.before==null?'n/a':(pr.before>0?'+':'')+pr.before.toFixed(2)} (0 = average keratinocyte of 109 sections)`
-  :`${p.label.replace(/ \(.*\)/,'').replace(' at the circle centre','')}${p.kind==='inj'?' at the centre of a':' in a'} ${2*p.radius} µm-wide circle ${ch==null?((d=>Math.abs(d)<.03?'barely changes the '+pl:(d<0?'lowers':'raises')+' the '+pl+' by '+Math.abs(d).toFixed(2)+' SD')((pr.after??0)-(pr.before??0))):Math.abs(ch)<.03?'barely changes the '+pl:(ch<0?'lowers':'raises')+' the '+pl+' by '+Math.abs(ch*100).toFixed(0)+'% of its excess over non-lesional skin'}`;
- $('#lede').textContent=`${D.r.sample.id} · ${cond}${D.r.sample.sample_id?' (atlas sample '+D.r.sample.sample_id+')':''} · ${p.label} · region centre (${p.center.join(', ')}) µm, radius ${p.radius} µm · ${D.r.source} + keratinocyte response GNN`}
+ const F=Object.keys(PROGL).map(p=>{const o=P[p];if(!o)return ['–',PROGL[p],'',p===S.prog];if(o.frac!=null)return [fmtG(o.frac),PROGL[p],Math.abs(o.frac)<.03?'':o.frac<0?'dn':'up',p===S.prog];const dz=o.after-o.before;return [(dz>=0?'+':'−')+Math.abs(dz).toFixed(2)+' SD',PROGL[p]+tr(' (circle at non-lesional level: change in SD)',' (круг на уровне непоражённой кожи: изменение в SD)'),Math.abs(dz)<.03?'':dz<0?'dn':'up',p===S.prog]});
+ F.push([fmtP(pct(...m.th)),tr('TRM / Th17 activity','активность TRM / Th17'),cls(pct(...m.th))],[fmtP(pct(...m.ne)),tr('neutrophil activation','активация нейтрофилов'),cls(pct(...m.ne))],[String(m.rem),tr('cells removed','клеток удалено'),''],[String(m.n),tr('cells in region','клеток в области'),'']);
+ $('#figs').innerHTML=`<p class="fig-l" style="grid-column:1/-1;margin:0">${RUS?`Программы кератиноцитов (GNN): изменение как доля того, насколько этот круг выше непоражённой кожи при ${dl==='AD'?'AD':'псориазе'} (−100% = вернулся к непоражённой); где он не выше, изменение в SD программы по кератиноцитам`:`Keratinocyte programs (GNN): change as a share of how far this circle is above non-lesional ${dl} skin (−100% = back to non-lesional); where it is not above, change in SD of the program across keratinocytes`}</p>`+F.map(f=>`<div class="fig-b"${f[3]?' style="outline:1px solid var(--mut)"':''}><div class="fig-n ${f[2]}">${esc(f[0])}</div><div class="fig-l">${esc(f[1])}</div></div>`).join('');
+ const p=D.r.perturbation,ch=pr.frac,cond=noSyn(D.r.sample.label),pl=PROGL[S.prog],dz=(pr.after??0)-(pr.before??0),bef=pr.before==null?tr('n/a','н/д'):(pr.before>0?'+':'')+pr.before.toFixed(2);
+ if(RUS){const pa=PROGA[S.prog],eff=ch==null?(Math.abs(dz)<.03?'почти не меняет '+pa:(dz<0?'снижает ':'повышает ')+pa+' на '+Math.abs(dz).toFixed(2)+' SD'):Math.abs(ch)<.03?'почти не меняет '+pa:(ch<0?'снижает ':'повышает ')+pa+' на '+Math.abs(ch*100).toFixed(0)+'% её превышения над непоражённой кожей';
+  $('#title').textContent=p.kind==='none'?`Без лечения (${lc1(cond)}): ${lc1(pl)} ${bef} (0 = средний кератиноцит 109 срезов)`:`${p.sh}${p.kind==='inj'?' круга':' в круге'} шириной ${2*p.radius} мкм ${eff}`}
+ else $('#title').textContent=p.kind==='none'?`Untreated ${cond.toLowerCase()}: ${pl} ${bef} (0 = average keratinocyte of 109 sections)`
+  :`${p.label.replace(/ \(.*\)/,'').replace(' at the circle centre','')}${p.kind==='inj'?' at the centre of a':' in a'} ${2*p.radius} µm-wide circle ${ch==null?(Math.abs(dz)<.03?'barely changes the '+pl:(dz<0?'lowers':'raises')+' the '+pl+' by '+Math.abs(dz).toFixed(2)+' SD'):Math.abs(ch)<.03?'barely changes the '+pl:(ch<0?'lowers':'raises')+' the '+pl+' by '+Math.abs(ch*100).toFixed(0)+'% of its excess over non-lesional skin'}`;
+ $('#lede').textContent=ledeTail(p,tr(' + keratinocyte response GNN',' + GNN ответа кератиноцитов'))}
 function figuresOld(){const m=D.m,ref=D.r.reference?.healthy_kc_activation,[b,a]=m.kc;
  const rescue=ref!=null&&b!=null&&a!=null&&b-ref>.05?(b-a)/(b-ref)*100:null;
- const F=[[fmtP(pct(...m.kc)),'keratinocyte activation',cls(pct(...m.kc))],[fmtP(pct(...m.th)),'TRM / Th17 activity',cls(pct(...m.th))],[fmtP(pct(...m.ne)),'neutrophil activation',cls(pct(...m.ne))],
-  [rescue==null?'–':Math.round(rescue)+'%','of the way back to healthy keratinocytes',rescue>2?'dn':''],[String(m.rem),'cells removed',''],[String(m.n),'cells in region','']];
+ const F=[[fmtP(pct(...m.kc)),tr('keratinocyte activation','активация кератиноцитов'),cls(pct(...m.kc))],[fmtP(pct(...m.th)),tr('TRM / Th17 activity','активность TRM / Th17'),cls(pct(...m.th))],[fmtP(pct(...m.ne)),tr('neutrophil activation','активация нейтрофилов'),cls(pct(...m.ne))],
+  [rescue==null?'–':Math.round(rescue)+'%',tr('of the way back to healthy keratinocytes','пути назад к здоровым кератиноцитам'),rescue>2?'dn':''],[String(m.rem),tr('cells removed','клеток удалено'),''],[String(m.n),tr('cells in region','клеток в области'),'']];
  $('#figs').innerHTML=F.map(f=>`<div class="fig-b"><div class="fig-n ${f[2]}">${esc(f[0])}</div><div class="fig-l">${esc(f[1])}</div></div>`).join('');
- const p=D.r.perturbation,ch=pct(...m.kc),cond=(D.r.sample.label||'tissue').replace(/ \(synthetic\)/,'');
- $('#title').textContent=p.kind==='none'?`Untreated ${cond.toLowerCase()}: keratinocyte activation ${b==null?'n/a':b.toFixed(2)}${ref!=null?` vs ${ref.toFixed(2)} in healthy skin`:''}`
-  :`${p.label.replace(/ \(.*\)/,'').replace(' at the circle centre','')}${p.kind==='inj'?' at the centre of a':' in a'} ${2*p.radius} µm-wide circle ${ch==null||Math.abs(ch)<2?'barely changes':ch<0?'lowers':'raises'} keratinocyte activation${ch==null||Math.abs(ch)<2?'':' by '+Math.abs(ch).toFixed(0)+'%'}`;
- $('#lede').textContent=`${D.r.sample.id} · ${cond}${D.r.sample.sample_id?' (atlas sample '+D.r.sample.sample_id+')':''} · ${p.label} · region centre (${p.center.join(', ')}) µm, radius ${p.radius} µm · ${D.r.source}`}
+ const p=D.r.perturbation,ch=pct(...m.kc),cond=noSyn(D.r.sample.label),same=ch==null||Math.abs(ch)<2;
+ if(RUS)$('#title').textContent=p.kind==='none'?`Без лечения (${lc1(cond)}): активация кератиноцитов ${b==null?'н/д':b.toFixed(2)}${ref!=null?` против ${ref.toFixed(2)} в здоровой коже`:''}`
+  :`${p.sh}${p.kind==='inj'?' круга':' в круге'} шириной ${2*p.radius} мкм ${same?'почти не меняет':ch<0?'снижает':'повышает'} активацию кератиноцитов${same?'':' на '+Math.abs(ch).toFixed(0)+'%'}`;
+ else $('#title').textContent=p.kind==='none'?`Untreated ${cond.toLowerCase()}: keratinocyte activation ${b==null?'n/a':b.toFixed(2)}${ref!=null?` vs ${ref.toFixed(2)} in healthy skin`:''}`
+  :`${p.label.replace(/ \(.*\)/,'').replace(' at the circle centre','')}${p.kind==='inj'?' at the centre of a':' in a'} ${2*p.radius} µm-wide circle ${same?'barely changes':ch<0?'lowers':'raises'} keratinocyte activation${same?'':' by '+Math.abs(ch).toFixed(0)+'%'}`;
+ $('#lede').textContent=ledeTail(p,'')}
 function lrRows(){const by={};for(const x of D.r.prediction.interactions){const o=by[x.lr]||(by[x.lr]={b:0,a:0});o.b+=x.before||0;o.a+=x.after||0}
  const rows=Object.entries(by).sort((p,q)=>(q[1].b-q[1].a)-(p[1].b-p[1].a)),mx=Math.max(1e-9,...rows.map(r=>Math.max(r[1].b,r[1].a)));
  $('#lr').innerHTML=rows.map(([k,o])=>{const c=pct(o.b,o.a),col=cls(c)==='dn'?'var(--dn)':cls(c)==='up'?'var(--up)':'var(--mut)',x1=o.b/mx*96+2,x2=o.a/mx*96+2;
-  return `<div class="row"><span class="nm">${esc(k.replace('-',' → '))}</span><span class="v ${cls(c)}">${esc(fmtP(c))}</span><div class="trk"><span class="ln" style="left:${Math.min(x1,x2)}%;width:${Math.abs(x2-x1)}%"></span><span class="d b0" style="left:${x1}%"></span><span class="d" style="left:${x2}%;background:${col}"></span></div></div>`}).join('')||'<p class="fig-l">No interactions in this region.</p>'}
+  return `<div class="row"><span class="nm">${esc(k.replace('-',' → '))}</span><span class="v ${cls(c)}">${esc(fmtP(c))}</span><div class="trk"><span class="ln" style="left:${Math.min(x1,x2)}%;width:${Math.abs(x2-x1)}%"></span><span class="d b0" style="left:${x1}%"></span><span class="d" style="left:${x2}%;background:${col}"></span></div></div>`}).join('')||`<p class="fig-l">${tr('No interactions in this region.','В этой области нет взаимодействий.')}</p>`}
 // ---- network (shared by the model and the measured panel) ----
 function netSVG(s,inter,colOf,labOf,sizeOf,shortOf){const W2=s.clientWidth,H2=s.clientHeight;if(!W2)return;
  const ed={};for(const x of inter){const k=x.source+'>'+x.target,o=ed[k]||(ed[k]={s:x.source,t:x.target,b:0,a:0});o.b+=x.before||0;o.a+=x.after||0}
  const E=Object.values(ed).filter(e=>Math.max(e.a,e.b)>0),ids=[...new Set(E.flatMap(e=>[e.s,e.t]))];
- if(!ids.length){s.innerHTML=`<text x="${W2/2}" y="${H2/2}" text-anchor="middle">No interactions to show</text>`;return}
+ if(!ids.length){s.innerHTML=`<text x="${W2/2}" y="${H2/2}" text-anchor="middle">${tr('No interactions to show','Нет взаимодействий для показа')}</text>`;return}
  const cx=W2/2,cy=H2/2,R=Math.max(60,Math.min(W2*.5-(W2<440?50:150),H2/2-36)),mx=Math.max(...E.map(e=>Math.max(e.a,e.b))),pos={};
  ids.forEach((id,i)=>{const t=-Math.PI/2+i*2*Math.PI/ids.length;pos[id]={x:cx+R*Math.cos(t),y:cy+R*Math.sin(t),t}});
  const ln=E.map(e=>{const A=pos[e.s],B=pos[e.t],c=pct(e.b,e.a)??(e.a>0?100:null),col=cls(c)==='dn'?'var(--dn)':cls(c)==='up'?'var(--up)':'#8a8699';
@@ -698,25 +770,25 @@ function netSVG(s,inter,colOf,labOf,sizeOf,shortOf){const W2=s.clientWidth,H2=s.
   return `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${esc(colOf(id))}" stroke="var(--pan)" stroke-width="2"/><text x="${lx}" y="${ly}" text-anchor="${right?'start':left?'end':'middle'}">${esc(W2<440?shortOf(id):labOf(id))}</text>`}).join('');
  s.innerHTML=`<defs><marker id="ah${s.id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a8699"/></marker></defs>${ln.replaceAll('url(#ah)','url(#ah'+s.id+')')}${nd}`}
 function drawNet(){if(!D)return;const cnt={};D.cells.forEach(c=>{if(c.d<=D.R)cnt[c.type]=(cnt[c.type]||0)+1});
- netSVG($('#net'),D.r.prediction.interactions,id=>TCOL[id]||'#888',id=>TLAB[id]||id,id=>cnt[id],id=>id)}
+ netSVG($('#net'),D.r.prediction.interactions,id=>TCOL[id]||'#888',id=>RUS&&TSHR[id]||TLAB[id]||id,id=>cnt[id],id=>id)}
 const rn=new ResizeObserver(drawNet);rn.observe($('#net'));
 // ---- measured CCI (stage 2) ----
 let MEAS=null;
-const CTL=k=>k.replace(/^psoriasis/,'Psoriasis').replace(/^AD/,'Atopic dermatitis').replace('nonlesional','non-lesional').replace(/ vs /,' vs ')+' skin';
-const glab=g=>g.replace(/_/g,' ');
+const CTL=k=>RUS?(([d,r])=>{const C={lesional:'очаг',nonlesional:'непоражённая кожа',healthy:'здоровая кожа'},[a,b]=r.split(' vs ');const G={lesional:'очага',nonlesional:'непоражённой кожи',healthy:'здоровой кожи'};return (d==='AD'?'Атопический дерматит':'Псориаз')+': '+(C[a]||a)+' против '+(G[b]||b)})(k.split(': ')):k.replace(/^psoriasis/,'Psoriasis').replace(/^AD/,'Atopic dermatitis').replace('nonlesional','non-lesional').replace(/ vs /,' vs ')+' skin';
+const glab=g=>RUS&&GRU[g]||g.replace(/_/g,' ');
 const fdrF=v=>v<0.001?'<0.001':v.toPrecision(2);
 function measured(){if(!MEAS)return;const ct=$('#ct').value,pw=$('#pw').value,all=MEAS[ct]||[];
  let rows=pw==='all'?all:all.filter(x=>x.pathway===pw);
  const dlt=x=>Math.abs(x.after-x.before);rows=[...rows].sort((a,b)=>dlt(b)-dlt(a));
  const shown=rows.slice(0,pw==='all'?50:120),nsig=rows.filter(x=>x.fdr<0.05).length;
- $('#mmsg').textContent=rows.length?`${rows.length} pairs listed, ${nsig} with FDR < 0.05${shown.length<rows.length?'; network shows the '+shown.length+' largest changes':''}.`:'No pairs from this pathway passed the filters for this comparison.';
+ $('#mmsg').textContent=rows.length?(RUS?`Пар в списке: ${rows.length}, из них с FDR < 0.05: ${nsig}${shown.length<rows.length?'; сеть показывает '+shown.length+' крупнейших изменений':''}.`:`${rows.length} pairs listed, ${nsig} with FDR < 0.05${shown.length<rows.length?'; network shows the '+shown.length+' largest changes':''}.`):tr('No pairs from this pathway passed the filters for this comparison.','Ни одна пара этого пути не прошла фильтры для этого сравнения.');
  const sz={};shown.forEach(x=>{sz[x.source]=(sz[x.source]||0)+1;sz[x.target]=(sz[x.target]||0)+1});
  netSVG($('#mnet'),shown,id=>GCOL[id]||'#888',glab,id=>sz[id]*2,id=>id.replace('KC_suprabasal','KC sb').replace('KC_basal','KC b').replace(/_/g,' '));
  const top=rows.slice(0,12),mx=Math.max(1e-9,...top.map(x=>Math.max(x.before,x.after)));
  $('#mlr').innerHTML=top.map(x=>{const up=x.after>=x.before,col=up?'var(--up)':'var(--dn)',x1=x.before/mx*96+2,x2=x.after/mx*96+2;
-  return `<div class="row"><span class="nm">${esc(x.lr.replace('-',' → ').replace(/_/g,'+'))} · ${esc(glab(x.source))} → ${esc(glab(x.target))}</span><span class="v ${up?'up':'dn'}">FDR ${esc(fdrF(x.fdr))}</span><div class="trk"><span class="ln" style="left:${Math.min(x1,x2)}%;width:${Math.abs(x2-x1)}%"></span><span class="d b0" style="left:${x1}%"></span><span class="d" style="left:${x2}%;background:${col}"></span></div><span class="ex">significant in ${Math.round(x.fs_before*100)}% → ${Math.round(x.fs_after*100)}% of samples (n = ${x.n[0]} vs ${x.n[1]})</span></div>`}).join('')||'<p class="fig-l">Nothing to list.</p>'}
+  return `<div class="row"><span class="nm">${esc(x.lr.replace('-',' → ').replace(/_/g,'+'))} · ${esc(glab(x.source))} → ${esc(glab(x.target))}</span><span class="v ${up?'up':'dn'}">FDR ${esc(fdrF(x.fdr))}</span><div class="trk"><span class="ln" style="left:${Math.min(x1,x2)}%;width:${Math.abs(x2-x1)}%"></span><span class="d b0" style="left:${x1}%"></span><span class="d" style="left:${x2}%;background:${col}"></span></div><span class="ex">${tr('significant in ','значимо в ')}${Math.round(x.fs_before*100)}% → ${Math.round(x.fs_after*100)}%${tr(' of samples',' образцов')} (n = ${x.n[0]} ${tr('vs','против')} ${x.n[1]})</span></div>`}).join('')||`<p class="fig-l">${tr('Nothing to list.','Нечего показать.')}</p>`}
 function fillPw(pref){const all=MEAS[$('#ct').value]||[],cnt={};all.forEach(x=>cnt[x.pathway]=(cnt[x.pathway]||0)+1);
- const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);$('#pw').innerHTML=`<option value="all">All pathways (${all.length})</option>`+ks.map(k=>`<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join('');
+ const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);$('#pw').innerHTML=`<option value="all">${tr('All pathways','Все пути')} (${all.length})</option>`+ks.map(k=>`<option value="${esc(k)}">${esc(pwN(k))} (${cnt[k]})</option>`).join('');
  $('#pw').value=ks.includes(pref)?pref:'all'}
 function syncMeasured(){if(!MEAS)return;const T=tis(),dis=T.disease==='AD'?'AD':'psoriasis',ref=T.disease==='healthy'?'healthy':'nonlesional';
  const ct=`${dis}: lesional vs ${ref}`;if(MEAS[ct])$('#ct').value=ct;fillPw(dis==='AD'?'Type 2 (IL-4/13, IL-31, TSLP, IL-33)':'IL-17');measured()}
@@ -726,7 +798,7 @@ const rm=new ResizeObserver(measured);rm.observe($('#mnet'));
 const PWC={'IL-17':'#ff4d6d','IL-23':'#ff9f43','Type 2 (IL-4/13, IL-31, TSLP, IL-33)':'#ffd166','IL-22 / IL-20 family':'#f78fb3','IL-1 family':'#c56cf0','TNF':'#ff7b54','Interferon':'#4aa3ff','Other cytokines':'#9aa5ff','Chemokines':'#2ed3a5','TGF-beta / BMP':'#a3cb38','WNT':'#7bed9f','NOTCH':'#70a1ff','EGF / ERBB':'#eccc68','Growth factors':'#c8c2a8','Extracellular matrix':'#8a8699','Adhesion / immune contact':'#7f7fa0','Guidance cues':'#6b7b8c','Antimicrobial / alarmins':'#ff6b81','Other':'#56566a'};
 const CC={dis:'psoriasis',ref:'nonlesional',pw:'IL-17',mode:'diff',hl:null},CDATA={};
 const SEC2={psoriasis:{healthy:'HEALTHY-1',nonlesional:'PSO-NL-CE5',lesional:'PSO-L-CE5'},AD:{healthy:'HEALTHY-1',nonlesional:'AD-NL-BK22',lesional:'AD-L-BK22'}};
-const CNL={healthy:'Healthy',nonlesional:'Non-lesional',lesional:'Lesional'};
+const CNL=RUS?{healthy:'Здоровая',nonlesional:'Непоражённая',lesional:'Поражённая'}:{healthy:'Healthy',nonlesional:'Non-lesional',lesional:'Lesional'};
 let CSEL=null;
 function cAgg(cond){const m=new Map();for(const e of CDATA[CC.dis].conditions[cond].edges){if(CC.pw!=='all'&&e.pathway!==CC.pw)continue;
  const k=e.s+'>'+e.t+'>'+e.pathway,o=m.get(k)||{s:e.s,t:e.t,pw:e.pathway,v:0,pairs:[]};o.v+=e.strength;o.pairs.push(e);m.set(k,o)}return m}
@@ -744,13 +816,13 @@ function cCircle(svg,cond,side){const W2=svg.clientWidth,H2=svg.clientHeight;if(
  const ln=ed.map(e=>{const A=pos[e.s],B=pos[e.t],v=side==='L'?e.l:e.r,wd=Math.max(.7,10*Math.sqrt(v/CSEL.mx)),col=arcCol(e,side);
   let d;if(e.s===e.t){const ox=Math.cos(A.t),oy=Math.sin(A.t);d=`M${A.x},${A.y} c${(ox*34-oy*16).toFixed(1)},${(oy*34+ox*16).toFixed(1)} ${(ox*34+oy*16).toFixed(1)},${(oy*34-ox*16).toFixed(1)} 0,0`}
   else{const qx=cx+((A.x+B.x)/2-cx)*.25,qy=cy+((A.y+B.y)/2-cy)*.25,rb=3+Math.sqrt(fr[e.t]||0)*34+3,dx=qx-B.x,dy=qy-B.y,dl=Math.hypot(dx,dy)||1,ex=B.x+dx/dl*rb,ey=B.y+dy/dl*rb;d=`M${A.x},${A.y} Q${qx},${qy} ${ex.toFixed(1)},${ey.toFixed(1)}`}
-  return `<path class="e" data-s="${esc(e.s)}" data-t="${esc(e.t)}" d="${d}" fill="none" stroke="${col}" stroke-width="${wd.toFixed(1)}" stroke-opacity=".8" stroke-linecap="round" marker-end="url(#ca${svg.id})"><title>${esc(glab(e.s)+' → '+glab(e.t)+' · '+e.pw)}\n${esc(CNL[CC.ref])} ${e.l.toFixed(2)} → lesional ${e.r.toFixed(2)}\n${esc(tt(side==='L'?e.pl:e.pr))}</title></path>`}).join('');
+  return `<path class="e" data-s="${esc(e.s)}" data-t="${esc(e.t)}" d="${d}" fill="none" stroke="${col}" stroke-width="${wd.toFixed(1)}" stroke-opacity=".8" stroke-linecap="round" marker-end="url(#ca${svg.id})"><title>${esc(glab(e.s)+' → '+glab(e.t)+' · '+pwN(e.pw))}\n${esc(CNL[CC.ref])} ${e.l.toFixed(2)} → ${tr('lesional','поражённая')} ${e.r.toFixed(2)}\n${esc(tt(side==='L'?e.pl:e.pr))}</title></path>`}).join('');
  const nd=ids.map(id=>{const p=pos[id],f=fr[id]||0,r=3+Math.sqrt(f)*34,right=Math.cos(p.t)>.25,left=Math.cos(p.t)<-.25,lx=p.x+Math.cos(p.t)*(r+6),ly=p.y+Math.sin(p.t)*(r+6)+4;
-  return `<circle class="n" data-id="${esc(id)}" cx="${p.x}" cy="${p.y}" r="${r.toFixed(1)}" fill="${esc(GCOL[id]||'#888')}" stroke="var(--pan2)" stroke-width="2"><title>${esc(glab(id))}: ${(f*100).toFixed(1)}% of cells</title></circle><text x="${lx}" y="${ly}" text-anchor="${right?'start':left?'end':'middle'}">${esc(W2<380?id.replace('KC_suprabasal','KC sb').replace('KC_basal','KC b').replace('KC_appendage','KC app').replace(/_.*/,''):glab(id))}</text>`}).join('');
+  return `<circle class="n" data-id="${esc(id)}" cx="${p.x}" cy="${p.y}" r="${r.toFixed(1)}" fill="${esc(GCOL[id]||'#888')}" stroke="var(--pan2)" stroke-width="2"><title>${esc(glab(id))}: ${(f*100).toFixed(1)}${tr('% of cells','% клеток')}</title></circle><text x="${lx}" y="${ly}" text-anchor="${right?'start':left?'end':'middle'}">${esc(W2<380?id.replace('KC_suprabasal','KC sb').replace('KC_basal','KC b').replace('KC_appendage','KC app').replace(/_.*/,''):glab(id))}</text>`}).join('');
  svg.innerHTML=`<defs><marker id="ca${svg.id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ddd"/></marker></defs>${ln}${nd}`;cHl()}
 function cHl(){for(const id of ['cL','cR']){const s=$('#'+id);s.classList.toggle('hl',!!CC.hl);if(CC.hl)s.querySelectorAll('path.e').forEach(p=>p.classList.toggle('on',p.dataset.s===CC.hl||p.dataset.t===CC.hl))}}
 function cTissue(cv2,cond){const T=REAL[SEC2[CC.dis][cond]];const w=cv2.clientWidth,h=cv2.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;cv2.width=w*dpr;cv2.height=h*dpr;
- const g=cv2.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);if(!T){g.fillStyle='#a59fb8';g.font='13px Inter';g.fillText('Section not loaded',12,22);return}
+ const g=cv2.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);if(!T){g.fillStyle='#a59fb8';g.font='13px Inter';g.fillText(tr('Section not loaded','Срез не загружен'),12,22);return}
  const s=Math.min(w/W,h/H),side=cond==='lesional'?'r':'l',snd=new Set(),rcv=new Set();
  if(CSEL)for(const e of CSEL.E){if((side==='l'?e.l:e.r)>0&&(!CC.hl||e.s===CC.hl||e.t===CC.hl)){snd.add(e.s);rcv.add(e.t)}}
  const rad=Math.max(1.2,4*s),all=CC.pw==='all'&&!CC.hl;
@@ -758,19 +830,20 @@ function cTissue(cv2,cond){const T=REAL[SEC2[CC.dis][cond]];const w=cv2.clientWi
   if(all||snd.has(c.g)){g.fillStyle=gc;g.beginPath();g.arc(X,Y,rad,0,7);g.fill()}
   else if(rcv.has(c.g)){g.strokeStyle=gc;g.lineWidth=1.3;g.beginPath();g.arc(X,Y,rad,0,7);g.stroke()}
   else{g.fillStyle='#24242f';g.beginPath();g.arc(X,Y,rad*.8,0,7);g.fill()}}
- const L=100*s;g.fillStyle='#fff';g.fillRect(w-12-L,h-12,L,2.5);g.font='11px Inter';g.textAlign='right';g.fillText('100 µm',w-12,h-17)}
+ const L=100*s;g.fillStyle='#fff';g.fillRect(w-12-L,h-12,L,2.5);g.font='11px Inter';g.textAlign='right';g.fillText(tr('100 µm','100 мкм'),w-12,h-17)}
 function cDraw(){const D0=CDATA[CC.dis];if(!D0)return;CSEL=cPrep();const c=D0.conditions;
- $('#cref').textContent=CNL[CC.ref].toLowerCase();$('#clt').textContent=CNL[CC.ref]+(CC.ref==='healthy'?' skin':' '+(CC.dis==='AD'?'AD':'psoriasis')+' skin');$('#crt').textContent='Lesional '+(CC.dis==='AD'?'AD':'psoriasis')+' skin';
- const sub=k=>`Circle: ${c[k].n_samples} scRNA samples · dot sizes: ${c[k].n_xenium_sections} Xenium section${c[k].n_xenium_sections===1?'':'s'}`;$('#cls').textContent=sub(CC.ref);$('#crs').textContent=sub('lesional');
- const tl=k=>{const T=REAL[SEC2[CC.dis][k]];return T?`Tissue: example section ${T.id} (atlas sample ${T.sample}), ${T.cells.length.toLocaleString('en')} cells`:''};$('#ctl').textContent=tl(CC.ref);$('#ctr').textContent=tl('lesional');
- $('#cmsg').textContent=CSEL.E.length?`Showing ${CSEL.E.length} of ${CSEL.n} sender → receiver links${CC.pw==='all'?' (all pathways, strongest'+(CC.mode==='diff'?' changes':'')+' first)':''}. An arc missing on one side: that signal was not among the strong, recurrent ones there (significant in fewer than 25% of samples).`:'No signals from this pathway in either condition.';
+ if(RUS){$('#cref').textContent=CC.ref==='healthy'?'здоровой':'непоражённой';$('#clt').textContent=CC.ref==='healthy'?'Здоровая кожа':'Непоражённая кожа при '+(CC.dis==='AD'?'AD':'псориазе');$('#crt').textContent='Очаг '+(CC.dis==='AD'?'AD':'псориаза')}
+ else{$('#cref').textContent=CNL[CC.ref].toLowerCase();$('#clt').textContent=CNL[CC.ref]+(CC.ref==='healthy'?' skin':' '+(CC.dis==='AD'?'AD':'psoriasis')+' skin');$('#crt').textContent='Lesional '+(CC.dis==='AD'?'AD':'psoriasis')+' skin'}
+ const sub=k=>RUS?`Круг: образцов scRNA: ${c[k].n_samples} · размеры точек: срезов Xenium: ${c[k].n_xenium_sections}`:`Circle: ${c[k].n_samples} scRNA samples · dot sizes: ${c[k].n_xenium_sections} Xenium section${c[k].n_xenium_sections===1?'':'s'}`;$('#cls').textContent=sub(CC.ref);$('#crs').textContent=sub('lesional');
+ const tl=k=>{const T=REAL[SEC2[CC.dis][k]];return T?(RUS?`Ткань: пример среза ${T.id} (образец атласа ${T.sample}), клеток: ${T.cells.length.toLocaleString(NUM)}`:`Tissue: example section ${T.id} (atlas sample ${T.sample}), ${T.cells.length.toLocaleString(NUM)} cells`):''};$('#ctl').textContent=tl(CC.ref);$('#ctr').textContent=tl('lesional');
+ $('#cmsg').textContent=CSEL.E.length?(RUS?`Показано связей отправитель → получатель: ${CSEL.E.length} из ${CSEL.n}${CC.pw==='all'?' (все пути, сначала '+(CC.mode==='diff'?'самые сильные изменения':'самые сильные')+')':''}. Если дуги нет с одной стороны, этот сигнал там не был среди сильных и повторяющихся (значим менее чем в 25% образцов).`:`Showing ${CSEL.E.length} of ${CSEL.n} sender → receiver links${CC.pw==='all'?' (all pathways, strongest'+(CC.mode==='diff'?' changes':'')+' first)':''}. An arc missing on one side: that signal was not among the strong, recurrent ones there (significant in fewer than 25% of samples).`):tr('No signals from this pathway in either condition.','Ни в одном из состояний нет сигналов этого пути.');
  cCircle($('#cL'),CC.ref,'L');cCircle($('#cR'),'lesional','R');cTissue($('#tL'),CC.ref);cTissue($('#tR'),'lesional');
  const used=[...new Set(CSEL.E.map(e=>e.pw))];
- $('#clg').innerHTML=(CC.mode==='diff'?`<span>Right circle vs left: <span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},#9c98ad,${div(.4)})"></span> weaker · same · stronger</span>`:used.map(k=>`<span><i style="background:${esc(PWC[k]||'#888')}"></i>${esc(k)}</span>`).join(''))+`<span>Tissue: <i style="background:#ccc"></i>sender type <i style="border:1.5px solid #ccc;background:none"></i>receiver type</span>`}
+ $('#clg').innerHTML=(CC.mode==='diff'?`<span>${tr('Right circle vs left:','Правый круг против левого:')} <span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},#9c98ad,${div(.4)})"></span> ${tr('weaker · same · stronger','слабее · так же · сильнее')}</span>`:used.map(k=>`<span><i style="background:${esc(PWC[k]||'#888')}"></i>${esc(pwN(k))}</span>`).join(''))+`<span>${tr('Tissue:','Ткань:')} <i style="background:#ccc"></i>${tr('sender type','тип-отправитель')} <i style="border:1.5px solid #ccc;background:none"></i>${tr('receiver type','тип-получатель')}</span>`}
 function cFillPw(){const D0=CDATA[CC.dis],cnt={};for(const k of [CC.ref,'lesional'])for(const e of D0.conditions[k].edges)cnt[e.pathway]=(cnt[e.pathway]||0)+1;
- const ks=D0.pathways.filter(k=>cnt[k]);$('#cpw').innerHTML='<option value="all">All pathways</option>'+ks.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+ const ks=D0.pathways.filter(k=>cnt[k]);$('#cpw').innerHTML=`<option value="all">${tr('All pathways','Все пути')}</option>`+ks.map(k=>`<option value="${esc(k)}">${esc(pwN(k))}</option>`).join('');
  if(!ks.includes(CC.pw))CC.pw=CC.dis==='AD'&&ks.includes('Type 2 (IL-4/13, IL-31, TSLP, IL-33)')?'Type 2 (IL-4/13, IL-31, TSLP, IL-33)':ks.includes('IL-17')?'IL-17':'all';$('#cpw').value=CC.pw}
-async function cLoad(){try{if(!CDATA[CC.dis]){$('#cmsg').textContent='Loading…';CDATA[CC.dis]=await getJ('data/cci_'+CC.dis+'.json')}cFillPw();cDraw()}catch(e){$('#cmsg').textContent='Could not load the communication data ('+e.message+').'}}
+async function cLoad(){try{if(!CDATA[CC.dis]){$('#cmsg').textContent=tr('Loading…','Загрузка…');CDATA[CC.dis]=await getJ('data/cci_'+CC.dis+'.json')}cFillPw();cDraw()}catch(e){$('#cmsg').textContent=tr('Could not load the communication data (','Не удалось загрузить данные о коммуникации (')+e.message+').'}}
 const cseg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;CC[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
 cseg('#cdis','dis',()=>{CC.pw=CC.dis==='AD'?'Type 2 (IL-4/13, IL-31, TSLP, IL-33)':'IL-17';CC.hl=null;cLoad()});cseg('#cref2','ref',()=>{cFillPw();cDraw()});cseg('#cmode','mode',cDraw);
 $('#cpw').addEventListener('change',e=>{CC.pw=e.target.value;cDraw()});
@@ -780,7 +853,7 @@ for(const id of ['cL','cR']){const sv=$('#'+id);
 const rc=new ResizeObserver(()=>{if(CDATA[CC.dis])cDraw()});rc.observe($('#cL'));
 // ---- Visium (Castillo) ----
 let VIS=null;const VS={type:'pie',l:'PSO_NON_LES_P5',r:'PSO_LES_P5'};
-const vName=x=>`${x.id} · ${x.condition==='healthy'?'healthy':'psoriasis '+(x.condition==='nonlesional'?'non-lesional':'lesional')}${x.pasi&&x.pasi!=='0.0'?' (PASI '+x.pasi+')':''}`;
+const vName=x=>`${x.id} · ${RUS?(x.condition==='healthy'?'здоровая':'псориаз, '+(x.condition==='nonlesional'?'непоражённая':'очаг')):(x.condition==='healthy'?'healthy':'psoriasis '+(x.condition==='nonlesional'?'non-lesional':'lesional'))}${x.pasi&&x.pasi!=='0.0'?' (PASI '+x.pasi+')':''}`;
 function vDraw(side){if(!VIS)return;const cvv=$(side==='l'?'#vcl':'#vcr'),sec=VIS.sections.find(x=>x.id===VS[side]);if(!sec)return;
  const w=cvv.clientWidth,h=cvv.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;cvv.width=w*dpr;cvv.height=h*dpr;const g=cvv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
  const mxx=Math.max(...sec.spots.map(p=>p[0]))+60,mxy=Math.max(...sec.spots.map(p=>p[1]))+60,sc=Math.min(w/mxx,h/mxy),ox=(w-mxx*sc)/2+30*sc,oy=(h-mxy*sc)/2+30*sc,r=Math.max(1.5,27.5*sc),ti=VIS.types.indexOf(VS.type);
@@ -788,21 +861,21 @@ function vDraw(side){if(!VIS)return;const cvv=$(side==='l'?'#vcl':'#vcr'),sec=VI
  for(const p of sec.spots){const X=ox+p[0]*sc,Y=oy+p[1]*sc;
   if(ti<0){let a0=-Math.PI/2;VIS.types.forEach((t,k)=>{const f=p[3+k]/100;if(f<=0)return;g.fillStyle=GCOL[t]||'#888';g.beginPath();g.moveTo(X,Y);g.arc(X,Y,r,a0,a0+f*2*Math.PI);g.closePath();g.fill();a0+=f*2*Math.PI})}
   else{g.fillStyle=seq(Math.min(1,p[3+ti]/40));g.beginPath();g.arc(X,Y,r,0,7);g.fill()}}
- const L=500*sc;g.fillStyle='#fff';g.fillRect(w-12-L,h-12,L,2.5);g.font='11px Inter';g.textAlign='right';g.fillText('500 µm',w-12,h-17);
+ const L=500*sc;g.fillStyle='#fff';g.fillRect(w-12-L,h-12,L,2.5);g.font='11px Inter';g.textAlign='right';g.fillText(tr('500 µm','500 мкм'),w-12,h-17);
  const mean=ti<0?null:sec.spots.reduce((a,p)=>a+p[3+ti],0)/sec.spots.length;
- $(side==='l'?'#vsl':'#vsr').textContent=`${vName(sec)} · ${sec.spots.length} spots`+(mean==null?'':` · ${glab(VS.type)} on average ${mean.toFixed(1)}% of a spot`)}
+ $(side==='l'?'#vsl':'#vsr').textContent=(RUS?`${vName(sec)} · пятен: ${sec.spots.length}`:`${vName(sec)} · ${sec.spots.length} spots`)+(mean==null?'':RUS?` · ${glab(VS.type)} в среднем ${mean.toFixed(1)}% пятна`:` · ${glab(VS.type)} on average ${mean.toFixed(1)}% of a spot`)}
 function vAll(){vDraw('l');vDraw('r');
- $('#vlg').innerHTML=VS.type==='pie'?VIS.types.map(t=>`<span><i style="background:${esc(GCOL[t]||'#888')}"></i>${esc(glab(t))}</span>`).join(''):`<span>${esc(glab(VS.type))} share of the spot: 0%<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>40% or more</span>`}
+ $('#vlg').innerHTML=VS.type==='pie'?VIS.types.map(t=>`<span><i style="background:${esc(GCOL[t]||'#888')}"></i>${esc(glab(t))}</span>`).join(''):`<span>${esc(glab(VS.type))}${tr(' share of the spot: 0%',', доля в пятне: 0%')}<span class="ramp" style="background:linear-gradient(90deg,${[0,.33,.66,1].map(seq).join(',')})"></span>${tr('40% or more','40% и больше')}</span>`}
 for(const side of ['l','r']){const cvv=$(side==='l'?'#vcl':'#vcr'),tp=$(side==='l'?'#vtl':'#vtr');
  cvv.addEventListener('pointermove',e=>{const G=cvv._geo;if(!G)return;const b=cvv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,ux=(x-G.ox)/G.sc,uy=(y-G.oy)/G.sc;
   let best=null,bd=50*50;for(const p of G.sec.spots){const d=(p[0]-ux)**2+(p[1]-uy)**2;if(d<bd){bd=d;best=p}}
   if(!best){tp.style.display='none';return}const top=VIS.types.map((t,k)=>[t,best[3+k]]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,f])=>`${glab(t)} ${f}%`).join(', ');
-  tp.textContent=`${G.sec.region_names[best[2]]}: ${top}`;tp.style.display='block';tp.style.left=Math.max(4,Math.min(x+12,b.width-tp.offsetWidth-4))+'px';tp.style.top=Math.max(4,y-34)+'px'});
+  const rn=G.sec.region_names[best[2]];tp.textContent=`${RUS&&REGN[rn]||rn}: ${top}`;tp.style.display='block';tp.style.left=Math.max(4,Math.min(x+12,b.width-tp.offsetWidth-4))+'px';tp.style.top=Math.max(4,y-34)+'px'});
  cvv.addEventListener('pointerleave',()=>tp.style.display='none')}
 async function vLoad(){try{VIS=await getJ('data/visium.json');
- $('#vtype').innerHTML='<option value="pie">All types (pie per spot)</option>'+VIS.types.map(t=>`<option value="${esc(t)}">${esc(glab(t))}</option>`).join('');
+ $('#vtype').innerHTML=`<option value="pie">${tr('All types (pie per spot)','Все типы (диаграмма на пятно)')}</option>`+VIS.types.map(t=>`<option value="${esc(t)}">${esc(glab(t))}</option>`).join('');
  const opts=VIS.sections.map(x=>`<option value="${esc(x.id)}">${esc(vName(x))}</option>`).join('');$('#vl').innerHTML=opts;$('#vr').innerHTML=opts;$('#vl').value=VS.l;$('#vr').value=VS.r;$('#vtype').value=VS.type;vAll()}
- catch(e){$('#vmsg').textContent='Could not load the Visium sections ('+e.message+').'}}
+ catch(e){$('#vmsg').textContent=tr('Could not load the Visium sections (','Не удалось загрузить срезы Visium (')+e.message+').'}}
 $('#vtype').addEventListener('change',e=>{VS.type=e.target.value;vAll()});$('#vl').addEventListener('change',e=>{VS.l=e.target.value;vDraw('l')});$('#vr').addEventListener('change',e=>{VS.r=e.target.value;vDraw('r')});
 const rv=new ResizeObserver(()=>vAll&&VIS&&vAll());rv.observe($('#vcl'));
 // ---- gallery ----
@@ -813,32 +886,32 @@ function studio(sec,o){const i=DS.xenium.sl.findIndex(x=>x[0]===sec);if(i<0)retu
 function compare(dis,pw,mode){CC.dis=dis;CC.ref='nonlesional';CC.mode=mode||'diff';CC.pw=pw;CC.hl=null;setSeg('#cdis',dis);setSeg('#cref2','nonlesional');setSeg('#cmode',CC.mode);
  (async()=>{if(!CDATA[dis])CDATA[dis]=await getJ('data/cci_'+dis+'.json');cFillPw();CC.pw=pw;$('#cpw').value=pw;cDraw()})();$('.cmp').scrollIntoView({behavior:'smooth',block:'start'})}
 const GAL=[
- ['IL-17 from resident T cells to keratinocytes','Psoriasis, non-lesional vs lesional: IL-17 arcs appear from TRM cells to keratinocytes and DC.','Compare · patient data',()=>compare('psoriasis','IL-17')],
- ['IL-13 in atopic dermatitis','The type 2 axis: IL-13 from TRM cells to keratinocytes and myeloid cells rises in AD lesions.','Compare · patient data',()=>compare('AD','Type 2 (IL-4/13, IL-31, TSLP, IL-33)')],
- ['Where IL-17A mRNA is found','Psoriasis plaque, Xenium: the few IL17A+ cells sit under the epidermis.','Tissue · measured',()=>studio('PSO-L-CE5',{colby:'lig',lig:'IL17A'})],
- ['Inflamed keratinocytes in a plaque','Measured IL-17 response program (DEFB4A, SERPINB4…) of every keratinocyte; switch the program or compare with the non-lesional section in the list.','Tissue · measured',()=>studio('PSO-L-CE5',{colby:'state'})],
- ['Block IL-17A in part of a plaque','An antibody soaks up IL-17 in the circle; the response network lowers the IL-17 program of keratinocytes by about half of its excess.','Studio · field model',()=>studio('PSO-L-CE5',{pert:2,colby:'delta',cx:700,cy:252})],
- ['Where IL-17 reaches (modelled field)','IL-17 spreading from TRM cells into the epidermis, before and after an anti-IL-17A antibody.','Studio · field model',()=>studio('PSO-L-CE5',{pert:2,colby:'fld',fld:'IL17',cx:700,cy:252})],
- ['IL-13 injected into non-lesional AD skin','A point source of IL-13: how far it reaches and what the response network predicts for each keratinocyte program (it only knows the IL-13 levels seen in the sections).','Studio · field model',()=>studio('AD-NL-BK22',{pert:7,colby:'fld',fld:'IL13',cx:800,cy:196})],
- ['Anti-TNF vs anti-IL-17A','Same plaque, anti-TNF: keratinocytes barely change here (TNF program −6%), because in this plaque the IL-17 field drives the response. Switch the intervention to compare.','Studio · response network',()=>studio('PSO-L-CE5',{pert:3,colby:'delta',prog:'TNF',cx:700,cy:252})],
- ['Virtual drug vs real treatment','The model’s anti-IL-17A, anti-TNF and dupilumab-like scenarios against donors’ own sections after 8–12 weeks of treatment.','Check · patient data',()=>{const d=$('#vbio');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}],
- ['CCL17 in an AD lesion','Dendritic cells making CCL17, a type 2 chemokine, across the dermis.','Tissue · measured',()=>studio('AD-L-BK22',{colby:'lig',lig:'CCL17'})],
- ['Thicker epidermis in a plaque (Visium)','Patient 5, non-lesional vs lesional: suprabasal keratinocytes go from 10% to 35% of an average spot. Patient 4 (also in the list) shows no such change.','Visium · patient data',()=>{VS.type='KC_suprabasal';VS.l='PSO_NON_LES_P5';VS.r='PSO_LES_P5';if(VIS){$('#vtype').value=VS.type;$('#vl').value=VS.l;$('#vr').value=VS.r;vAll()}$('#visp').scrollIntoView({behavior:'smooth',block:'start'})}],
- ['Everything that changes in psoriasis','All pathways, strongest changes first, coloured by pathway.','Compare · patient data',()=>compare('psoriasis','all','path')]];
+ [...(RUS?['IL-17 от резидентных T-клеток к кератиноцитам','Псориаз, непоражённая кожа против очага: появляются дуги IL-17 от клеток TRM к кератиноцитам и DC.','Сравнение · данные пациентов']:['IL-17 from resident T cells to keratinocytes','Psoriasis, non-lesional vs lesional: IL-17 arcs appear from TRM cells to keratinocytes and DC.','Compare · patient data']),()=>compare('psoriasis','IL-17')],
+ [...(RUS?['IL-13 при атопическом дерматите','Ось типа 2: IL-13 от клеток TRM к кератиноцитам и миелоидным клеткам растёт в очагах AD.','Сравнение · данные пациентов']:['IL-13 in atopic dermatitis','The type 2 axis: IL-13 from TRM cells to keratinocytes and myeloid cells rises in AD lesions.','Compare · patient data']),()=>compare('AD','Type 2 (IL-4/13, IL-31, TSLP, IL-33)')],
+ [...(RUS?['Где находится мРНК IL-17A','Бляшка псориаза, Xenium: немногие клетки IL17A+ лежат под эпидермисом.','Ткань · измерено']:['Where IL-17A mRNA is found','Psoriasis plaque, Xenium: the few IL17A+ cells sit under the epidermis.','Tissue · measured']),()=>studio('PSO-L-CE5',{colby:'lig',lig:'IL17A'})],
+ [...(RUS?['Воспалённые кератиноциты в бляшке','Измеренная программа ответа на IL-17 (DEFB4A, SERPINB4…) у каждого кератиноцита; смените программу или сравните с непоражённым срезом из списка.','Ткань · измерено']:['Inflamed keratinocytes in a plaque','Measured IL-17 response program (DEFB4A, SERPINB4…) of every keratinocyte; switch the program or compare with the non-lesional section in the list.','Tissue · measured']),()=>studio('PSO-L-CE5',{colby:'state'})],
+ [...(RUS?['Блок IL-17A в части бляшки','Антитело связывает IL-17 в круге; сеть ответа снижает программу IL-17 кератиноцитов примерно на половину её превышения.','Студия · модель полей']:['Block IL-17A in part of a plaque','An antibody soaks up IL-17 in the circle; the response network lowers the IL-17 program of keratinocytes by about half of its excess.','Studio · field model']),()=>studio('PSO-L-CE5',{pert:2,colby:'delta',cx:700,cy:252})],
+ [...(RUS?['Куда доходит IL-17 (модельное поле)','IL-17 расходится от клеток TRM в эпидермис, до и после антитела к IL-17A.','Студия · модель полей']:['Where IL-17 reaches (modelled field)','IL-17 spreading from TRM cells into the epidermis, before and after an anti-IL-17A antibody.','Studio · field model']),()=>studio('PSO-L-CE5',{pert:2,colby:'fld',fld:'IL17',cx:700,cy:252})],
+ [...(RUS?['Инъекция IL-13 в непоражённую кожу при AD','Точечный источник IL-13: как далеко он доходит и что сеть ответа предсказывает для каждой программы кератиноцитов (она знает только уровни IL-13, встреченные в срезах).','Студия · модель полей']:['IL-13 injected into non-lesional AD skin','A point source of IL-13: how far it reaches and what the response network predicts for each keratinocyte program (it only knows the IL-13 levels seen in the sections).','Studio · field model']),()=>studio('AD-NL-BK22',{pert:7,colby:'fld',fld:'IL13',cx:800,cy:196})],
+ [...(RUS?['Анти-TNF против анти-IL-17A','Та же бляшка, анти-TNF: кератиноциты здесь почти не меняются (программа TNF −6%), потому что в этой бляшке ответ ведёт поле IL-17. Смените вмешательство, чтобы сравнить.','Студия · сеть ответа']:['Anti-TNF vs anti-IL-17A','Same plaque, anti-TNF: keratinocytes barely change here (TNF program −6%), because in this plaque the IL-17 field drives the response. Switch the intervention to compare.','Studio · response network']),()=>studio('PSO-L-CE5',{pert:3,colby:'delta',prog:'TNF',cx:700,cy:252})],
+ [...(RUS?['Виртуальный препарат против реального лечения','Сценарии модели анти-IL-17A, анти-TNF и «как дупилумаб» против собственных срезов доноров после 8–12 недель лечения.','Проверка · данные пациентов']:['Virtual drug vs real treatment','The model’s anti-IL-17A, anti-TNF and dupilumab-like scenarios against donors’ own sections after 8–12 weeks of treatment.','Check · patient data']),()=>{const d=$('#vbio');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}],
+ [...(RUS?['CCL17 в очаге AD','Дендритные клетки, производящие CCL17, хемокин типа 2, по всей дерме.','Ткань · измерено']:['CCL17 in an AD lesion','Dendritic cells making CCL17, a type 2 chemokine, across the dermis.','Tissue · measured']),()=>studio('AD-L-BK22',{colby:'lig',lig:'CCL17'})],
+ [...(RUS?['Утолщённый эпидермис в бляшке (Visium)','Пациент 5, непоражённая кожа против очага: доля супрабазальных кератиноцитов в среднем пятне растёт с 10% до 35%. У пациента 4 (тоже в списке) такого изменения нет.','Visium · данные пациентов']:['Thicker epidermis in a plaque (Visium)','Patient 5, non-lesional vs lesional: suprabasal keratinocytes go from 10% to 35% of an average spot. Patient 4 (also in the list) shows no such change.','Visium · patient data']),()=>{VS.type='KC_suprabasal';VS.l='PSO_NON_LES_P5';VS.r='PSO_LES_P5';if(VIS){$('#vtype').value=VS.type;$('#vl').value=VS.l;$('#vr').value=VS.r;vAll()}$('#visp').scrollIntoView({behavior:'smooth',block:'start'})}],
+ [...(RUS?['Всё, что меняется при псориазе','Все пути, сначала самые сильные изменения, цвет по пути.','Сравнение · данные пациентов']:['Everything that changes in psoriasis','All pathways, strongest changes first, coloured by pathway.','Compare · patient data']),()=>compare('psoriasis','all','path')]];
 $('#gal').innerHTML=GAL.map((c,i)=>`<button class="card" data-i="${i}"><b>${esc(c[0])}</b><span>${esc(c[1])}</span><em>${esc(c[2])}</em></button>`).join('');
-$('#gal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;if(!DS.xenium.sl.length&&GAL[+b.dataset.i][2].startsWith('T'))return;GAL[+b.dataset.i][3]()});
+$('#gal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;GAL[+b.dataset.i][3]()});
 // ---- run ----
 let raf=0;
 function show(res,animate){D=derive(res);S.res=res;legend();figures();lrRows();drawNet();cancelAnimationFrame(raf);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!animate||reduce){S.anim=1;draw();return}
  const t0=performance.now();const step=t=>{S.anim=Math.max(0,Math.min(1,(t-t0)/1100));draw();if(S.anim<1)raf=requestAnimationFrame(step)};S.anim=0;raf=requestAnimationFrame(step)}
-function pending(){S.stale=true;const b=$('#run');b.classList.add('pending');b.textContent='Run updated prediction';draw()}
-function run(animate){S.stale=false;const b=$('#run');b.classList.remove('pending');b.textContent='Run prediction';show(buildResult(tis(),S.pert,S.cx,S.cy,S.R,healthyRef()),animate)}
+function pending(){S.stale=true;const b=$('#run');b.classList.add('pending');b.textContent=tr('Run updated prediction','Запустить обновлённое предсказание');draw()}
+function run(animate){S.stale=false;const b=$('#run');b.classList.remove('pending');b.textContent=tr('Run prediction','Запустить предсказание');show(buildResult(tis(),S.pert,S.cx,S.cy,S.R,healthyRef()),animate)}
 const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
 const adWarn=()=>{$('#adw').hidden=tis()?.disease!=='AD'};
 const LIGS=['IL17A','IL17F','IL22','IL23A','TNF','IFNG','IL13','IL4','IL31','TSLP','CCL17','CCL20'];
-const fillLig=()=>{const T=tis();$('#lig').innerHTML=LIGS.map(k=>`<option value="${k}">${k}${T&&T.expr&&T.expr[k]?' ('+T.expr[k].length+' cells)':''}</option>`).join('');S.lig=T&&T.disease==='AD'?'IL13':'IL17A';$('#lig').value=S.lig};
+const fillLig=()=>{const T=tis();$('#lig').innerHTML=LIGS.map(k=>`<option value="${k}">${k}${T&&T.expr&&T.expr[k]?' ('+T.expr[k].length+tr(' cells)',' кл.)'):''}</option>`).join('');S.lig=T&&T.disease==='AD'?'IL13':'IL17A';$('#lig').value=S.lig};
 const newSection=()=>{fillLig();run(false);syncMeasured();adWarn()};
 $('#ds').addEventListener('change',e=>{S.ds=e.target.value;S.sl=0;fillSl();newSection()});
 $('#sl').addEventListener('change',e=>{S.sl=+e.target.value;newSection()});
@@ -847,26 +920,26 @@ $('#prog').innerHTML=Object.entries(PROGL).map(([k,v])=>`<option value="${k}">${
 $('#prog').addEventListener('change',e=>{S.prog=e.target.value;if(S.res)run(false)});
 $('#fld').innerHTML=FL.map(f=>`<option value="${f.id}">${esc(f.lab)}</option>`).join('');$('#fld').value=S.fld;
 $('#fld').addEventListener('change',e=>{S.fld=e.target.value;legend();draw()});
-$('#lam').addEventListener('input',e=>{S.lam=+e.target.value;$('#lamv').textContent=S.lam+' µm';HREF=null;pending()});$('#lamv').textContent=S.lam+' µm';
+$('#lam').addEventListener('input',e=>{S.lam=+e.target.value;$('#lamv').textContent=S.lam+UM;HREF=null;pending()});$('#lamv').textContent=S.lam+UM;
 $('#lig').addEventListener('change',e=>{S.lig=e.target.value;legend();draw()});seg('#view','view',draw);
 const fldFor=p=>{const P=PERTS[p];return P&&FLI[P.t]?P.t:P&&P.k==='remove'?'IL17':S.fld};
 $('#pert').addEventListener('change',e=>{S.pert=+e.target.value;S.fld=fldFor(S.pert);$('#fld').value=S.fld;pending()});
-$('#rad').addEventListener('input',e=>{S.R=+e.target.value;$('#radv').textContent=S.R+' µm';pending()});$('#radv').textContent=S.R+' µm';
+$('#rad').addEventListener('input',e=>{S.R=+e.target.value;$('#radv').textContent=S.R+UM;pending()});$('#radv').textContent=S.R+UM;
 $('#run').addEventListener('click',()=>run(true));
 run(false);
 const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return r.json()});
 (async()=>{
  try{gnnInit(await getJ('data/gnn_model.json'))}catch(e){console.warn('GNN not loaded',e)}
- try{vbio(await getJ('data/virtual_biologic.json'))}catch(e){$('#vbb').textContent='Could not load ('+e.message+').'}
+ try{vbio(await getJ('data/virtual_biologic.json'))}catch(e){$('#vbb').textContent=tr('Could not load (','Не удалось загрузить (')+e.message+').'}
  try{const meta=(await getJ('data/sections.json')).filter(m=>/^[\w-]+$/.test(m.id));
   const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json')));
   recs.forEach(r=>{REAL[r.id]=realTissue(r)});HREF=null;
-  DS.xenium.sl=meta.map(m=>[m.id,m.condition,0,secLabel(m)+' · '+m.n_cells.toLocaleString('en')+' cells']);
+  DS.xenium.sl=meta.map(m=>[m.id,m.condition,0,secLabel(m)+' · '+(RUS?'клеток: '+m.n_cells.toLocaleString(NUM):m.n_cells.toLocaleString(NUM)+' cells')]);
   S.ds='xenium';S.sl=0;fillDs();fillSl();fillLig();run(true);adWarn();cLoad();
- }catch(e){$('#lede').textContent='Could not load the Xenium sections, showing the synthetic demo. ('+e.message+')'}
- try{$('#mmsg').textContent='Loading measured communication…';MEAS=await getJ('data/cci_measured.json');
+ }catch(e){$('#lede').textContent=tr('Could not load the Xenium sections, showing the synthetic demo. (','Не удалось загрузить срезы Xenium, показано синтетическое демо. (')+e.message+')'}
+ try{$('#mmsg').textContent=tr('Loading measured communication…','Загружаю измеренную коммуникацию…');MEAS=await getJ('data/cci_measured.json');
   $('#ct').innerHTML=Object.keys(MEAS).map(k=>`<option value="${esc(k)}">${esc(CTL(k))}</option>`).join('');syncMeasured();
- }catch(e){$('#mmsg').textContent='Could not load measured communication ('+e.message+').'}
+ }catch(e){$('#mmsg').textContent=tr('Could not load measured communication (','Не удалось загрузить измеренную коммуникацию (')+e.message+').'}
  vLoad();
 })();
 }
