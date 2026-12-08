@@ -101,14 +101,166 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <h1 id="title" data-i18n="title">Predict how a skin section responds to a local intervention</h1>
   <p class="sub" id="lede" data-i18n="lede">Loading Xenium sections…</p>
  </div><nav class="lang" aria-label="Language / Язык"><a href="?lang=en" hreflang="en" lang="en" id="lang-en">EN</a><a href="?lang=ru" hreflang="ru" lang="ru" id="lang-ru">RU</a></nav></div>
- <details class="pan about" id="about" lang="ru"><summary>Как читать этот дашборд: данные, панели, методы, ограничения (описание на русском)</summary>
+ <details class="pan about" id="about-en" lang="en" data-lang="en"><summary>How to read this dashboard: data, panels, methods, limitations</summary>
+ <div class="ab">
+ <h3>In short</h3>
+ <p>The page shows how skin cells “talk” to each other with signalling molecules in psoriasis and atopic dermatitis (AD), and predicts what changes if you intervene in a patch of tissue: block a cytokine with an antibody, inject it, or remove some of the cells.</p>
+ <p>The page holds two kinds of content, and it is important not to mix them up:</p>
+ <ul>
+  <li><b>Patient data.</b> Where cells sit, which genes they express, which signalling pairs are stronger in lesions. This is measured. These panels carry a blue “Patient data, not the model” tag.</li>
+  <li><b>Model.</b> How a signal spreads and how keratinocytes respond after an intervention. This is computed in the browser on real sections. These panels carry a yellow dashed “Inside the circle only” tag.</li>
+ </ul>
+ <p>This is a demo (portfolio) project: a tool for hypotheses, not for clinical decisions.</p>
+
+ <h3>Data</h3>
+ <table class="mc"><tr><th>Dataset</th><th>What it is</th><th>What was taken from it</th></tr>
+ <tr><td>Xenium 5k, Haniffa lab atlas (preprint)</td><td>Spatial transcriptomics: about 5,000 genes and the position measured in every cell of a section. 110 sections, about 1.7 million cells; psoriasis, AD, healthy skin, and sections after 8–12 weeks of treatment</td><td>6 windows of 1000 × 560 µm for the map; 109 sections (556,101 keratinocytes, 25 donors) to train the response model; before / after treatment pairs for the check</td></tr>
+ <tr><td>scRNA-seq from the same atlas</td><td>Single cells without positions, but with the full transcriptome</td><td>Cell-cell communication (LIANA+) computed for each patient sample</td></tr>
+ <tr><td>Visium, Castillo et al. (psoriasis)</td><td>Spatial transcriptomics with 55 µm spots, about 10 cells each</td><td>Cell composition of the spots, as an independent check</td></tr></table>
+ <table class="mc"><tr><th>Section on the map</th><th>Diagnosis</th><th>Cells in the window</th></tr>
+ <tr><td>PSO-L-CE5</td><td>psoriasis, plaque</td><td>3421</td></tr>
+ <tr><td>PSO-L-CE4</td><td>psoriasis, plaque</td><td>4232</td></tr>
+ <tr><td>PSO-NL-CE5</td><td>psoriasis, non-lesional skin of the same donor</td><td>1857</td></tr>
+ <tr><td>AD-L-BK22</td><td>AD, lesion</td><td>5131</td></tr>
+ <tr><td>AD-NL-BK22</td><td>AD, non-lesional skin of the same donor</td><td>1827</td></tr>
+ <tr><td>HEALTHY-1</td><td>healthy skin</td><td>2155</td></tr></table>
+ <p>Cell types come from the atlas annotation, merged into a shared vocabulary of 17 groups (basal and suprabasal keratinocytes, fibroblasts, endothelium, resident memory T cells (TRM), dendritic cells, macrophages, mast cells, neutrophils and others). In the healthy sections the types were transferred automatically from the scRNA atlas.</p>
+ <p>The sections were picked by hand so that there are pairs from one donor: psoriasis CE5 (plaque and non-lesional skin), AD BK22 (lesion and non-lesional skin), plus a second plaque, CE4, and healthy skin. The 1000 × 560 µm window inside a section is found automatically: a scan in 100 µm steps, at least 1,500 cells, 20–60% keratinocytes. The window with the most immune cells at about 40% keratinocytes wins, that is, the place where immune cells meet the epidermis.</p>
+ <p>Communication was computed from these scRNA-seq samples: healthy skin 160, AD lesional 36 and non-lesional 24, psoriasis plaque 27 and non-lesional 23.</p>
+
+ <h3>What is on the page, top to bottom</h3>
+ <h4>1. The “Start here” gallery</h4>
+ <p>Twelve cards with ready-made views. A click on a card sets the section, intervention and colouring and scrolls to the right panel. The tag at the bottom of a card says what you will see: “patient data” (measured), “field model” or “response network” (model), “Check” (the model against treatment). This is the fastest way to get to know the page.</p>
+ <h4>2. Studio: left column, settings</h4>
+ <ul>
+  <li><b>Dataset / Tissue section.</b> The dataset (real Xenium sections or a synthetic demo section) and the section. Changing the section redraws the whole map and switches the panels below to the same disease.</li>
+  <li><b>Intervention.</b> What is done to the tissue inside the dashed circle. An antibody (anti-IL-17A, anti-IL-23, anti-TNF) soaks up its cytokine in the circle. A receptor blocker (anti-IL-4Rα, like dupilumab) stops cells in the circle from sensing IL-4 and IL-13. An injection adds a cytokine source at the centre of the circle. “Remove …” deletes cells of that type in the circle.</li>
+  <li><b>Region radius.</b> Size of the circle, 40 to 320 µm. All numbers on the right and the network count only the cells inside the circle.</li>
+  <li><b>Signal range.</b> How far a cytokine travels from its source cell before it decays (50 µm by default; measured values in tissue are about 30–100 µm). Changes both halves of the map.</li>
+  <li><b>Colour cells by.</b> What colours the map (see the table below).</li>
+  <li><b>View.</b> Only “before”, only “after”, or a split view with a draggable white line.</li>
+  <li><b>Run prediction.</b> Recomputes. Clicking the tissue or the arrow keys move the circle, but nothing is recomputed until you press the button: it turns yellow when the settings have changed.</li>
+ </ul>
+ <h4>3. Studio: tissue map in the centre</h4>
+ <p>Each dot is one real cell at its own position. The left half shows the tissue “before”, the right half the predicted “after”. The 100 µm scale bar is in the bottom right corner. Hovering a cell shows its type and its activity before and after.</p>
+ <table class="mc"><tr><th>Colour mode</th><th>What it shows</th><th>Measured or model</th></tr>
+ <tr><td>Signal</td><td>Level of the chosen cytokine in the tissue. Before on the left, after on the right. 1 = half of the receptors occupied</td><td>Model</td></tr>
+ <tr><td>Signal Δ</td><td>“After minus before” over the whole map: blue = the signal fell, red = it rose</td><td>Model</td></tr>
+ <tr><td>Response</td><td>The chosen keratinocyte response program (IL-17, TNF/NF-κB, interferon, type 2). Measured on the left; on the right, measured + the shift the network predicts</td><td>Left measured, right model</td></tr>
+ <tr><td>Response Δ</td><td>Only the shift of the response program: blue = calmed down, red = activated</td><td>Model</td></tr>
+ <tr><td>Cell type</td><td>Type of every cell</td><td>Measured</td></tr>
+ <tr><td>mRNA</td><td>Cells in which mRNA of the chosen ligand was found (IL17A, IL13, TNF, CCL17 and others); brighter = more transcripts</td><td>Measured</td></tr></table>
+ <h4>4. Studio: “who talks to whom in the circle”</h4>
+ <p>Dots are the cell types inside the circle, size = how many there are. An arrow goes from the signal source to the cell that receives it. Width = signal strength after the intervention, colour = direction: red rose, blue fell, grey unchanged. A blocked pair almost disappears, pairs that depend on it weaken.</p>
+ <h4>5. Studio: right column, results for the circle</h4>
+ <ul>
+  <li><b>Program tiles.</b> For each of the four keratinocyte response programs: what share of the “excess” inflammation the intervention closes. Excess = how far this circle is above non-lesional skin of the same disease; −100% means “brought back to the non-lesional level”. If the circle is not above non-lesional skin anyway, the shift is shown in standard deviations (SD).</li>
+  <li><b>Other tiles.</b> Change in TRM and neutrophil activity, how many cells were removed, how many cells are in the circle.</li>
+  <li><b>Signals in the circle.</b> Ligand–receptor pairs summed over the circle: hollow dot = before, filled = after. The blocked signal should drop most.</li>
+ </ul>
+ <h4>6. Compare: communication circle over tissue</h4>
+ <p>Patient data, independent of the studio settings. Two columns: non-lesional (or healthy) skin on the left, lesion on the right. Each has a circle: dots = cell types (size = their share in the Xenium sections of that condition), arcs = signals from source to receiver, width = strength averaged over all scRNA samples of the condition. Under the circle, an example section: source cells filled, receivers ringed. You can choose the disease, the pathway (IL-17, type 2, TNF, interferon, chemokines and others) and the arc colour: by the lesion-vs-reference difference or by pathway. Hovering a dot leaves only its signals.</p>
+ <h4>7. Measured in patients: what changes in lesions</h4>
+ <p>Also patient data. A network and a list of the strongest changes in signalling pairs between lesional and non-lesional or healthy skin. Each pair shows its FDR (correction for multiple comparisons) and the share of samples in which it is significant before and after. A good treatment should reverse what rose here.</p>
+ <h4>8. Visium: which cells sit where</h4>
+ <p>A second, independent dataset (Castillo et al., psoriasis). Each dot is a 55 µm spot with a pie of its cell composition, estimated by deconvolution. You can show one cell type and compare two sections, by default non-lesional skin and a plaque of the same patient.</p>
+ <h4>9. Expandable blocks at the bottom</h4>
+ <ul>
+  <li><b>Virtual biologic vs real treatment.</b> The “virtual drug” checked against real sections after treatment (more below).</li>
+  <li><b>How well does the keratinocyte response model predict?</b> Accuracy of the response model on donors it did not see in training.</li>
+ </ul>
+
+ <h3>How it is computed</h3>
+ <p>The dashboard has four layers: measured communication in patients, a physical model of cytokine fields, a neural network for the keratinocyte response, and a check on sections after treatment.</p>
+ <h4>Layer 1. Cell-cell communication in patients (CCI)</h4>
+ <p>Cells communicate through “ligand → receptor” pairs: one cell releases a signalling molecule, another catches it with a receptor. From scRNA-seq data, LIANA+ estimates how likely each such pair is between every two cell types. This is done separately for each patient sample. Conditions are then compared across samples with the Mann–Whitney test and Benjamini–Hochberg correction (FDR). Pairs are grouped into pathways: IL-17, IL-23, type 2 (IL-4/13, IL-31, TSLP, IL-33), TNF, interferon, chemokines and others.</p>
+ <p>Details: LIANA+ in rank_aggregate mode; the LIANA consensus ligand–receptor resource, with three IL-17A/F → IL17RA/IL17RC pairs added by hand. Pairs significant in at least 30% of the samples of one group enter the test. The Compare circles show only arcs significant (p &lt; 0.05) in at least 25% of samples. This threshold was chosen by hand for a readable picture, not taken from the literature.</p>
+ <p>This layer recovers known biology: IL-17A/F and IL-22 from resident T cells to keratinocytes are stronger in psoriasis plaques, IL-13 is stronger in AD lesions. It is inferred from ligand and receptor mRNA, so it is a hypothesis about signalling, not a direct measurement of protein.</p>
+ <h4>Layer 2. Cytokine field on a real section</h4>
+ <p>To see where a signal reaches in space, a field of 8 cytokines is computed on each section: IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, IFN-γ, CXCL8 and CCL20. It runs in the browser on an 8 µm grid.</p>
+ <ol>
+  <li><b>Sources.</b> Each cytokine is released by its own cell types. A cell releases more where mRNA of that cytokine was measured in it. For the T-cell cytokines (IL-17, IL-22, IL-13) there is a source only where the mRNA was found, so the data decide which axis dominates.</li>
+  <li><b>Diffusion, decay, uptake.</b> The cytokine spreads from its source, decays and is taken up by cells with the receptor. The steady state of D∇²c − kc − u(x)c + s(x) = 0 is computed. The signal range √(D/k) is set by the Signal range slider.</li>
+  <li><b>Receptor response.</b> A cell responds to the share of occupied receptors x/(1+x): at x = 1 half are occupied.</li>
+  <li><b>Cascade.</b> IL-23 from dendritic cells switches on T cells. Their cytokines switch on keratinocytes. Keratinocytes release CXCL8 (attracts neutrophils) and CCL20 (attracts T cells and dendritic cells).</li>
+  <li><b>An intervention</b> changes one link: an antibody adds uptake in the circle, a receptor blocker switches off signal reception, an injection adds a source, removal deletes cells. Then the whole field is recomputed.</li>
+ </ol>
+ <p>The “who talks to whom in the circle” network is built from the same field: the signal a cell receives is shared among its sources by their distance.</p>
+ <h4>Layer 3. Keratinocyte response: graph neural network</h4>
+ <p>How a keratinocyte responds to the signals is predicted by a graph neural network, GraphSAGE (2 layers). In the graph, every cell is linked to its neighbours within 30 µm. For each cell the network sees its type, its neighbours’ types and the levels of five fields (IL-17, IL-22, TNF, IL-13, IFN-γ). The output is 27 target genes, grouped into four programs:</p>
+ <table class="mc"><tr><th>Program</th><th>Genes</th></tr>
+ <tr><td>IL-17</td><td>DEFB4A, SERPINB4, ZC3H12A, IL36G, TYMP</td></tr>
+ <tr><td>TNF / NF-κB</td><td>NFKB1, NFKB2, TNIP1, RELB, MAFF, RIPK2</td></tr>
+ <tr><td>Interferon</td><td>IFIT1, IFIT3, MX1, STAT1, STAT2, IRF1, IRF7, OAS1, OAS3, IFI44L, RSAD2, GBP1</td></tr>
+ <tr><td>Type 2 (IL-13)</td><td>SERPINB4, ALOX15, TNC, DPP4, SOCS1</td></tr></table>
+ <p>The network was trained on 556,101 keratinocytes from 109 Xenium sections of 25 donors. How a program is scored: for each gene, log1p(the cell’s share of transcripts × 100), then the gene is standardised over all 556,101 keratinocytes (z-score). Program = mean of its standardised genes. 0 = the average keratinocyte of the atlas, the scale is in standard deviations (SD). The “before” map uses the measured program; “after” = measured + the difference between the network’s predictions after and before the intervention. The network’s inputs are capped at the highest field levels seen in the sections, so it does not extrapolate.</p>
+ <p>Release of the chemokines CXCL8 and CCL20 by keratinocytes (and, through CXCL8, neutrophil activation) still follows a simpler rule: a logistic regression on one score of 8 genes, trained on 383,000 keratinocytes. The four response programs on the page come from the neural network.</p>
+ <h4>Layer 4. Virtual drug vs real treatment</h4>
+ <p>For some donors the atlas has a lesional section before treatment and one after: 8 weeks for psoriasis (4 donors), 12 weeks for AD (9 donors). Each virtual drug is run on the whole before-treatment section (its cytokine cut by 90%), and the predicted change of the programs is compared with the measured change in the same donor. Which drug each donor actually received is not stated in the data.</p>
+
+ <h3>How far to trust it</h3>
+ <p>The response model separates inflamed from quiet tissue well in new donors, but tells neighbouring cells within one section apart poorly, and the virtual anti-IL-17A gets the direction right at about one fifth of the real effect.</p>
+ <h4>Accuracy of the response model on new donors</h4>
+ <p>Check: five-fold cross-validation, each fold holding out whole donors the model has not seen. Number = correlation (r) of predicted and measured program over all held-out keratinocytes; 0 = no prediction, 1 = perfect.</p>
+ <table class="mc"><tr><th>Model</th><th>IL-17</th><th>TNF</th><th>Interferon</th><th>Type 2</th></tr>
+ <tr><td><b>GNN: cell types + fields (used on the page)</b></td><td><b>0.51</b></td><td><b>0.16</b></td><td><b>0.18</b></td><td><b>0.26</b></td></tr>
+ <tr><td>Cell’s own field, neural network without neighbours</td><td>0.39</td><td>0.13</td><td>0.18</td><td>0.21</td></tr>
+ <tr><td>Cell’s own field, linear model</td><td>0.36</td><td>0.13</td><td>0.15</td><td>0.19</td></tr>
+ <tr><td>GNN: neighbour types only, no fields</td><td>0.28</td><td>0.14</td><td>0.17</td><td>0.15</td></tr>
+ <tr><td>Mean level of the epidermal layer only</td><td>0.14</td><td>0.00</td><td>0.03</td><td>−0.03</td></tr>
+ <tr><td>Celcomen (official package, 5 epochs)</td><td>0.00</td><td>−0.06</td><td>−0.15</td><td>−0.03</td></tr></table>
+ <p>For comparison: the neighbouring cells’ expression of the same genes predicts the program even better (IL-17 r 0.81). But it is not a competitor: it does not say which cytokine to block, and it cannot be perturbed. Within one section every model, this one included, gives r 0.1–0.2.</p>
+ <h4>Virtual drug vs real treatment</h4>
+ <p>Psoriasis, 4 donors, change of the programs in SD (negative = inflammation went down):</p>
+ <table class="mc"><tr><th></th><th>IL-17</th><th>TNF</th><th>Interferon</th><th>Type 2</th></tr>
+ <tr><td>Measured (after − before treatment)</td><td>−1.16</td><td>−0.06</td><td>−0.37</td><td>−0.46</td></tr>
+ <tr><td>Model: anti-IL-17A</td><td>−0.21</td><td>0.00</td><td>−0.03</td><td>−0.09</td></tr>
+ <tr><td>Model: anti-IL-23</td><td>−0.08</td><td>−0.01</td><td>−0.01</td><td>−0.04</td></tr>
+ <tr><td>Model: anti-TNF</td><td>−0.01</td><td>−0.02</td><td>−0.04</td><td>−0.02</td></tr></table>
+ <p>The pattern matches an IL-17 blocker: the IL-17 program falls most, then type 2 and interferon. Anti-IL-17A is closest for 2 of 4 donors. The size is about 5 times smaller: over 8 weeks the plaque resolved, immune cells left and the epidermis remodelled, while the model only blocks the signal in the tissue as it was.</p>
+ <p>In AD (9 donors) the measured change is modest (IL-17 and type 2 about −0.2 SD), and no single blocker reproduces it. The dupilumab-like scenario changes almost nothing, because the 5k panel carries almost no keratinocyte response to IL-13.</p>
+ <h4>Limitations</h4>
+ <ul>
+  <li>Communication and fields are computed from mRNA, not protein. They are hypotheses, not proof of causality.</li>
+  <li>Field parameters (diffusion, decay, thresholds) are approximate; the signal range is on a slider so you can see how the result depends on it.</li>
+  <li>The “IL-23 → T-cell activation” step is set by hand, so anti-IL-23 comes out weaker than anti-IL-17A.</li>
+  <li>Resident memory T cells (TRM) stand in for the main producers of IL-17 and IL-13; separate populations such as ILC3 are not modelled.</li>
+  <li>AD numbers are rougher: the keratinocyte activity genes (SERPINB4, DEFB4A) lean towards psoriasis.</li>
+  <li>The model does not describe immune cells leaving or the epidermis remodelling over weeks of treatment.</li>
+ </ul>
+
+ <h3>Glossary</h3>
+ <table class="mc"><tr><th>Term</th><th>Meaning</th></tr>
+ <tr><td>CCI (cell-cell interaction)</td><td>Cell-cell communication: which cells “talk” to which, and with which signal</td></tr>
+ <tr><td>Ligand, receptor</td><td>A signalling molecule, and the protein on the receiving cell that catches it</td></tr>
+ <tr><td>Cytokine</td><td>A signalling protein of the immune system (IL-17, TNF, IL-13 and others)</td></tr>
+ <tr><td>Keratinocyte (KC)</td><td>The main cell of the epidermis; basal ones lie at the bottom, suprabasal ones above</td></tr>
+ <tr><td>TRM</td><td>Resident memory T cells that live in the skin; the main source of IL-17 and IL-13</td></tr>
+ <tr><td>Non-lesional skin</td><td>Skin of the same patient outside the lesion; the “before disease” reference on the page</td></tr>
+ <tr><td>Xenium, Visium</td><td>Spatial transcriptomics methods: Xenium at single-cell resolution, Visium in 55 µm spots</td></tr>
+ <tr><td>scRNA-seq</td><td>RNA sequencing of single cells, without their position in the tissue</td></tr>
+ <tr><td>Response program</td><td>A set of genes a cell switches on in response to a particular signal</td></tr>
+ <tr><td>SD</td><td>Standard deviation; a change of 1 SD = a noticeable shift relative to the spread between cells</td></tr>
+ <tr><td>r</td><td>Correlation coefficient: 0 = no relation, 1 = perfect agreement</td></tr>
+ <tr><td>FDR</td><td>False discovery rate; a correction for testing many pairs at once</td></tr>
+ <tr><td>GNN, GraphSAGE</td><td>Graph neural network: learns from a cell and its neighbours in the tissue</td></tr>
+ <tr><td>Celcomen</td><td>A published method for modelling cell-cell communication; used as a competitor for comparison</td></tr></table>
+
+ <h3>Sources</h3>
+ <ul>
+  <li>Haniffa lab, “Hidden immune memory niches in inflammatory skin diseases”, bioRxiv 2026: <a href="https://doi.org/10.64898/2026.03.20.713219" target="_blank" rel="noopener">doi.org/10.64898/2026.03.20.713219</a>. Source of the Xenium 5k and scRNA-seq data.</li>
+  <li>Castillo et al., Science Immunology 2023, psoriasis Visium: <a href="https://datacatalog.med.nyu.edu/dataset/10587" target="_blank" rel="noopener">NYU data catalog</a>, GEO GSE202011, Zenodo 7813973.</li>
+  <li>Code and recomputation: <a href="https://github.com/algird42/CCI_visualization" target="_blank" rel="noopener">README of the CCI_visualization repository</a>.</li>
+ </ul>
+ </div></details>
+ <details class="pan about" id="about-ru" lang="ru" data-lang="ru" hidden><summary>Как читать этот дашборд: данные, панели, методы, ограничения</summary>
  <div class="ab">
  <h3>Коротко</h3>
  <p>Страница показывает, как клетки кожи «переговариваются» сигнальными молекулами при псориазе и атопическом дерматите (АД), и предсказывает, что изменится, если вмешаться в участок ткани: заблокировать цитокин антителом, ввести его или убрать часть клеток.</p>
  <p>На странице два вида содержимого, их важно не путать:</p>
  <ul>
-  <li><b>Данные пациентов.</b> Где лежат клетки, какие гены они экспрессируют, какие сигнальные пары усилены в очагах. Это измерено. Такие панели помечены синей плашкой «Patient data, not the model».</li>
-  <li><b>Модель.</b> Как распространяется сигнал и как на него отвечают кератиноциты после вмешательства. Это расчёт прямо в браузере на реальных срезах. Такие панели помечены жёлтой пунктирной плашкой «Inside the circle only».</li>
+  <li><b>Данные пациентов.</b> Где лежат клетки, какие гены они экспрессируют, какие сигнальные пары усилены в очагах. Это измерено. Такие панели помечены синей плашкой «Данные пациентов, не модель».</li>
+  <li><b>Модель.</b> Как распространяется сигнал и как на него отвечают кератиноциты после вмешательства. Это расчёт прямо в браузере на реальных срезах. Такие панели помечены жёлтой пунктирной плашкой «Только внутри круга».</li>
  </ul>
  <p>Это демонстрационный проект (портфолио): инструмент для гипотез, а не для клинических решений.</p>
 
@@ -129,58 +281,58 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
  <p>Для расчёта коммуникации использованы образцы scRNA-seq: здоровая кожа 160, АД очаг 36 и непоражённая 24, псориаз бляшка 27 и непоражённая 23.</p>
 
  <h3>Что на странице, сверху вниз</h3>
- <h4>1. Галерея «Start here»</h4>
- <p>Двенадцать карточек с готовыми видами. Нажатие на карточку само выставляет срез, вмешательство и раскраску и прокручивает к нужной панели. Подпись внизу карточки говорит, что вы увидите: «patient data» (измерено), «field model» или «response network» (модель), «Check» (сверка модели с лечением). Это самый быстрый способ понять страницу.</p>
+ <h4>1. Галерея «С чего начать»</h4>
+ <p>Двенадцать карточек с готовыми видами. Нажатие на карточку само выставляет срез, вмешательство и раскраску и прокручивает к нужной панели. Подпись внизу карточки говорит, что вы увидите: «данные пациентов» (измерено), «модель полей» или «сеть ответа» (модель), «Проверка» (сверка модели с лечением). Это самый быстрый способ понять страницу.</p>
  <h4>2. Студия: левая колонка, настройки</h4>
  <ul>
-  <li><b>Dataset / Tissue section.</b> Набор (настоящие срезы Xenium или синтетический демо-срез) и конкретный срез. Смена среза перерисовывает всю карту и переключает нижние панели на ту же болезнь.</li>
-  <li><b>Intervention.</b> Что делаем с тканью внутри пунктирного круга. Антитело (анти-IL-17A, анти-IL-23, анти-TNF) связывает свой цитокин в круге. Блокатор рецептора (анти-IL-4Rα, как дупилумаб) не даёт клеткам в круге чувствовать IL-4 и IL-13. Инъекция добавляет источник цитокина в центр круга. «Remove …» удаляет клетки этого типа в круге.</li>
-  <li><b>Region radius.</b> Размер круга, от 40 до 320 мкм. Все числа справа и сеть считаются только по клеткам внутри круга.</li>
-  <li><b>Signal range.</b> Как далеко цитокин уходит от клетки-источника, прежде чем распасться (по умолчанию 50 мкм; в тканях измеряют примерно 30–100 мкм). Меняет обе половины карты.</li>
-  <li><b>Colour cells by.</b> Чем раскрашивать карту (см. таблицу ниже).</li>
-  <li><b>View.</b> Только «до», только «после» или разделённый вид с перетаскиваемой белой линией.</li>
-  <li><b>Run prediction.</b> Пересчёт. Клик по ткани или стрелки двигают круг, но ничего не пересчитывается, пока не нажата кнопка: она становится жёлтой, когда настройки изменились.</li>
+  <li><b>Набор данных / Срез ткани.</b> Набор (настоящие срезы Xenium или синтетический демо-срез) и конкретный срез. Смена среза перерисовывает всю карту и переключает нижние панели на ту же болезнь.</li>
+  <li><b>Вмешательство.</b> Что делаем с тканью внутри пунктирного круга. Антитело (анти-IL-17A, анти-IL-23, анти-TNF) связывает свой цитокин в круге. Блокатор рецептора (анти-IL-4Rα, как дупилумаб) не даёт клеткам в круге чувствовать IL-4 и IL-13. Инъекция добавляет источник цитокина в центр круга. «Удалить …» удаляет клетки этого типа в круге.</li>
+  <li><b>Радиус области.</b> Размер круга, от 40 до 320 мкм. Все числа справа и сеть считаются только по клеткам внутри круга.</li>
+  <li><b>Дальность сигнала.</b> Как далеко цитокин уходит от клетки-источника, прежде чем распасться (по умолчанию 50 мкм; в тканях измеряют примерно 30–100 мкм). Меняет обе половины карты.</li>
+  <li><b>Цвет клеток.</b> Чем раскрашивать карту (см. таблицу ниже).</li>
+  <li><b>Вид.</b> Только «до», только «после» или «обе» половины с перетаскиваемой белой линией.</li>
+  <li><b>Запустить предсказание.</b> Пересчёт. Клик по ткани или стрелки двигают круг, но ничего не пересчитывается, пока не нажата кнопка: она становится жёлтой, когда настройки изменились.</li>
  </ul>
  <h4>3. Студия: карта ткани в центре</h4>
  <p>Каждая точка это одна реальная клетка в своих координатах. Левая половина показывает ткань «до», правая предсказание «после». Масштабная линейка 100 мкм в правом нижнем углу. Наведение на клетку показывает её тип и активность до и после.</p>
  <table class="mc"><tr><th>Режим раскраски</th><th>Что показывает</th><th>Измерено или модель</th></tr>
- <tr><td>Signal</td><td>Уровень выбранного цитокина в ткани. Слева до, справа после. 1 = занята половина рецепторов</td><td>Модель</td></tr>
- <tr><td>Signal Δ</td><td>«После минус до» по всей карте: синий = сигнал упал, красный = вырос</td><td>Модель</td></tr>
- <tr><td>Response</td><td>Выбранная программа ответа кератиноцитов (IL-17, TNF/NF-κB, интерферон, тип 2). Слева измеренная, справа измеренная + сдвиг, который предсказала сеть</td><td>Слева измерено, справа модель</td></tr>
- <tr><td>Response Δ</td><td>Только сдвиг программы ответа: синий = успокоились, красный = активировались</td><td>Модель</td></tr>
- <tr><td>Cell type</td><td>Тип каждой клетки</td><td>Измерено</td></tr>
- <tr><td>mRNA</td><td>Клетки, в которых найдена мРНК выбранного лиганда (IL17A, IL13, TNF, CCL17 и др.); ярче = больше транскриптов</td><td>Измерено</td></tr></table>
+ <tr><td>Сигнал</td><td>Уровень выбранного цитокина в ткани. Слева до, справа после. 1 = занята половина рецепторов</td><td>Модель</td></tr>
+ <tr><td>Сигнал Δ</td><td>«После минус до» по всей карте: синий = сигнал упал, красный = вырос</td><td>Модель</td></tr>
+ <tr><td>Ответ</td><td>Выбранная программа ответа кератиноцитов (IL-17, TNF/NF-κB, интерферон, тип 2). Слева измеренная, справа измеренная + сдвиг, который предсказала сеть</td><td>Слева измерено, справа модель</td></tr>
+ <tr><td>Ответ Δ</td><td>Только сдвиг программы ответа: синий = успокоились, красный = активировались</td><td>Модель</td></tr>
+ <tr><td>Тип клетки</td><td>Тип каждой клетки</td><td>Измерено</td></tr>
+ <tr><td>мРНК</td><td>Клетки, в которых найдена мРНК выбранного лиганда (IL17A, IL13, TNF, CCL17 и др.); ярче = больше транскриптов</td><td>Измерено</td></tr></table>
  <h4>4. Студия: сеть «кто с кем говорит в круге»</h4>
  <p>Точки это типы клеток внутри круга, размер = сколько их. Стрелка идёт от источника сигнала к клетке, которая его принимает. Толщина = сила сигнала после вмешательства, цвет = направление: красный усилился, синий ослаб, серый не изменился. Заблокированная пара почти исчезает, зависящие от неё ослабевают.</p>
  <h4>5. Студия: правая колонка, итоги по кругу</h4>
  <ul>
   <li><b>Плитки программ.</b> Для каждой из четырёх программ ответа кератиноцитов: какую долю «лишнего» воспаления закрывает вмешательство. Лишнее = насколько этот круг выше непоражённой кожи той же болезни; −100% значит «вернули к уровню непоражённой кожи». Если круг и так не выше непоражённой кожи, показан сдвиг в стандартных отклонениях (SD).</li>
   <li><b>Другие плитки.</b> Изменение активности TRM-клеток и нейтрофилов, сколько клеток удалено, сколько клеток в круге.</li>
-  <li><b>Signals in the circle.</b> Пары лиганд–рецептор, сумма по кругу: полая точка = до, залитая = после. Заблокированный сигнал должен упасть сильнее всех.</li>
+  <li><b>Сигналы в круге.</b> Пары лиганд–рецептор, сумма по кругу: полая точка = до, залитая = после. Заблокированный сигнал должен упасть сильнее всех.</li>
  </ul>
- <h4>6. Compare: круг коммуникации над тканью</h4>
+ <h4>6. Сравнение: круг коммуникации над тканью</h4>
  <p>Данные пациентов, от настроек студии не зависит. Две колонки: слева непоражённая (или здоровая) кожа, справа очаг. В каждой круговая диаграмма: точки = типы клеток (размер = их доля в срезах Xenium этого состояния), дуги = сигналы от источника к приёмнику, толщина = сила, усреднённая по всем scRNA-образцам состояния. Под кругом пример среза: клетки-источники залиты, приёмники обведены. Можно выбрать болезнь, путь (IL-17, тип 2, TNF, интерферон, хемокины и др.) и цвет дуг: по разнице «очаг против нормы» или по пути. Наведение на точку оставляет только её сигналы.</p>
- <h4>7. Measured in patients: что меняется в очагах</h4>
+ <h4>7. Измерено у пациентов: что меняется в очагах</h4>
  <p>Тоже данные пациентов. Сеть и список самых сильных изменений сигнальных пар между очагом и непоражённой или здоровой кожей. Для каждой пары указан FDR (поправка на множественные сравнения) и в какой доле образцов она значима до и после. Хорошее лечение должно развернуть то, что здесь выросло.</p>
  <h4>8. Visium: какие клетки где сидят</h4>
  <p>Второй, независимый набор (Castillo et al., псориаз). Каждая точка это пятно 55 мкм, внутри него круговая диаграмма состава клеток, оценённого деконволюцией. Можно показать один тип клеток и сравнить два среза, по умолчанию непоражённую кожу и бляшку одного пациента.</p>
  <h4>9. Раскрывающиеся блоки внизу</h4>
  <ul>
-  <li><b>Virtual biologic vs real treatment.</b> Сверка «виртуального препарата» с настоящими срезами после лечения (подробнее ниже).</li>
-  <li><b>How well does the keratinocyte response model predict?</b> Таблица точности модели ответа на донорах, которых она не видела при обучении.</li>
+  <li><b>Виртуальный биопрепарат против реального лечения.</b> Сверка «виртуального препарата» с настоящими срезами после лечения (подробнее ниже).</li>
+  <li><b>Насколько хорошо модель ответа кератиноцитов предсказывает?</b> Таблица точности модели ответа на донорах, которых она не видела при обучении.</li>
  </ul>
 
  <h3>Как это посчитано</h3>
  <p>Дашборд собран из четырёх слоёв: измеренная коммуникация по пациентам, физическая модель поля цитокинов, нейросеть ответа кератиноцитов и проверка на срезах после лечения.</p>
  <h4>Слой 1. Межклеточная коммуникация у пациентов (CCI)</h4>
  <p>Клетки общаются парами «лиганд → рецептор»: одна клетка выделяет сигнальную молекулу, другая ловит её рецептором. Инструмент LIANA+ по данным scRNA-seq оценивает, насколько вероятна каждая такая пара между каждыми двумя типами клеток. Расчёт сделан отдельно для каждого образца пациента. Затем условия сравниваются по образцам тестом Манна–Уитни с поправкой Бенджамини–Хохберга (FDR). Пары сгруппированы по путям: IL-17, IL-23, тип 2 (IL-4/13, IL-31, TSLP, IL-33), TNF, интерферон, хемокины и другие.</p>
- <p>Детали: LIANA+ в режиме rank_aggregate; база пар лиганд–рецептор LIANA consensus, к ней вручную добавлены три пары IL-17A/F → IL17RA/IL17RC. В тест попадают пары, значимые хотя бы в 30% образцов одной из групп. На круговых диаграммах Compare показаны только дуги, значимые (p &lt; 0.05) не менее чем в 25% образцов. Этот порог выбран вручную для читаемости картинки, а не взят из литературы.</p>
+ <p>Детали: LIANA+ в режиме rank_aggregate; база пар лиганд–рецептор LIANA consensus, к ней вручную добавлены три пары IL-17A/F → IL17RA/IL17RC. В тест попадают пары, значимые хотя бы в 30% образцов одной из групп. На круговых диаграммах сравнения показаны только дуги, значимые (p &lt; 0.05) не менее чем в 25% образцов. Этот порог выбран вручную для читаемости картинки, а не взят из литературы.</p>
  <p>Этот слой находит известную биологию: в бляшке псориаза усилены IL-17A/F и IL-22 от резидентных T-клеток к кератиноцитам, в очагах АД усилен IL-13. Это вывод по мРНК лиганда и рецептора, то есть гипотеза о сигнале, а не прямое измерение белка.</p>
  <h4>Слой 2. Поле цитокинов на реальном срезе</h4>
  <p>Чтобы увидеть, куда сигнал доходит в пространстве, на каждом срезе считается поле 8 цитокинов: IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, IFN-γ, CXCL8 и CCL20. Расчёт идёт прямо в браузере на сетке с шагом 8 мкм.</p>
  <ol>
   <li><b>Источники.</b> Каждый цитокин выделяют свои типы клеток. Клетка выделяет больше там, где в ней измерена мРНК этого цитокина. Для T-клеточных цитокинов (IL-17, IL-22, IL-13) источник есть только там, где мРНК найдена, поэтому какая ось преобладает, решают данные.</li>
-  <li><b>Диффузия, распад, поглощение.</b> Цитокин расходится от источника, распадается и поглощается клетками с рецептором. Считается установившееся состояние уравнения D∇²c − kc − u(x)c + s(x) = 0. Дальность сигнала √(D/k) задаёт ползунок Signal range.</li>
+  <li><b>Диффузия, распад, поглощение.</b> Цитокин расходится от источника, распадается и поглощается клетками с рецептором. Считается установившееся состояние уравнения D∇²c − kc − u(x)c + s(x) = 0. Дальность сигнала √(D/k) задаёт ползунок «Дальность сигнала».</li>
   <li><b>Отклик рецептора.</b> Клетка реагирует на долю занятых рецепторов x/(1+x): при x = 1 занята половина.</li>
   <li><b>Каскад.</b> IL-23 от дендритных клеток включает T-клетки. Их цитокины включают кератиноциты. Кератиноциты выделяют CXCL8 (зовёт нейтрофилы) и CCL20 (зовёт T-клетки и дендритные клетки).</li>
   <li><b>Вмешательство</b> меняет одно звено: антитело добавляет поглощение в круге, блокатор рецептора выключает приём сигнала, инъекция добавляет источник, удаление убирает клетки. После этого всё поле пересчитывается заново.</li>
@@ -250,7 +402,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
  <ul>
   <li>Haniffa lab, «Hidden immune memory niches in inflammatory skin diseases», bioRxiv 2026: <a href="https://doi.org/10.64898/2026.03.20.713219" target="_blank" rel="noopener">doi.org/10.64898/2026.03.20.713219</a>. Источник Xenium 5k и scRNA-seq.</li>
   <li>Castillo et al., Science Immunology 2023, Visium псориаза: <a href="https://datacatalog.med.nyu.edu/dataset/10587" target="_blank" rel="noopener">NYU data catalog</a>, GEO GSE202011, Zenodo 7813973.</li>
-  <li>Код и пересчёт: README репозитория CCI_visualization.</li>
+  <li>Код и пересчёт: <a href="https://github.com/algird42/CCI_visualization" target="_blank" rel="noopener">README репозитория CCI_visualization</a>.</li>
  </ul>
  </div></details>
  <h2 style="font-size:17px;margin-bottom:8px" data-i18n="gal_h">Start here: ready-made views</h2>
@@ -398,6 +550,7 @@ const I18N={
  loading:'Загрузка…'};
 document.documentElement.lang=RUS?'ru':'en';
 document.getElementById(RUS?'lang-ru':'lang-en').setAttribute('aria-current','true');
+document.querySelectorAll('[data-lang]').forEach(e=>{e.hidden=e.dataset.lang!==(RUS?'ru':'en')});
 if(RUS){document.querySelectorAll('[data-i18n]').forEach(e=>{const v=I18N[e.dataset.i18n];if(v!=null)e.innerHTML=v});
  document.querySelectorAll('[data-i18n-a]').forEach(e=>{const v=I18N[e.dataset.i18nA];if(v!=null)e.setAttribute('aria-label',v)})}
 // display names for data keys
