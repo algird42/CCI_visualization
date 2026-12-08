@@ -17,3 +17,9 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 .DS_Store
+
+# large per-cell outputs of scripts/thermo_fields.py (regenerate locally)
+reports/thermo/cells_*.tsv
+reports/thermo/grids.npz
+reports/thermo/landscape_kc.tsv
+reports/thermo/visium_spots.tsv
