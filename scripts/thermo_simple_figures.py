@@ -27,10 +27,10 @@ def fig(name,title,mapfn,lines,cb):
         else: t.text(0,y,txt,fontsize=9.6,va='top',color='#333',wrap=True); y-=0.075*(txt.count('\n')+1)
     f.text(0.01,0.02,'○ красный — разобранный кератиноцит (701, 376)    □ оранжевый — TRM-источник (698, 359)    серые точки — не кератиноциты',fontsize=8.5,color='#555')
     f.savefig(f'{OUT}/{name}.png',dpi=120,facecolor='white'); plt.close(f)
-def cells(col,norm,kcs=kc):
+def cells(col,norm,kcs=kc,cmap=BLUE):
     def m(a):
         a.scatter(ot.x,ot.y,s=3,c='#dcdcdc',lw=0)
-        return a.scatter(kcs.x,kcs.y,s=6,c=kcs[col].clip(lower=norm.vmin),cmap=BLUE,norm=norm,lw=0)
+        return a.scatter(kcs.x,kcs.y,s=6,c=kcs[col].clip(lower=norm.vmin),cmap=cmap,norm=norm,lw=0)
     return m
 def grid(arr,norm):
     def m(a):
@@ -50,8 +50,8 @@ fig('03_theta_chi','Восприимчивость рецептора IL-17: χ'
  ('h','Что это'),('t','θ — доля занятых рецепторов. χ — насколько сильно θ\nизменится при небольшом изменении дозы (например, антитело).\nМаксимум 0.25 при θ = 0.5.'),
  ('f',r'$\theta=\dfrac{x}{1+x},\quad \chi=\theta\,(1-\theta)$'),('h','Откуда берётся'),('t','Только x. θ уже используется в SkinSignal (вход GNN).'),
  ('h','Пример'),('t','θ = 0.83 / 1.83 = 0.45;  χ = 0.45 × 0.55 = 0.248\n(почти максимум: клетка очень чувствительна к блокаде IL-17)')],'χ (0 … 0.25)')
-fig('04_omega','Свободная энергия рецепторов: Ω',cells('omega',Normalize(-1.5,0)),[
- ('h','Что это'),('t','Суммарная «сигнальная нагрузка» клетки по всем\nцитокинам. Чем отрицательнее, тем сильнее клетку\nсигналят. Светлое = сильнее (шкала обращена).'),
+fig('04_omega','Свободная энергия рецепторов: Ω',cells('omega',Normalize(-1.5,0),cmap=BLUE.reversed()),[
+ ('h','Что это'),('t','Суммарный сигнал, который клетка ПОЛУЧАЕТ от соседей\nпо всем цитокинам (клетка — приёмник). Чем отрицательнее,\nтем сильнее сигнал. Темнее = сильнее.'),
  ('f',r'$\Omega = -\sum_{r} \ln(1+x_r)$'),('h','Откуда берётся'),('t','x пяти цитокинов в вокселе клетки:\nIL-17, IL-22, TNF, IL-13, IFN-γ.'),
  ('h','Пример'),('t','−[ln 1.83 + ln 1.002 + ln 1.225 + 0 + ln 1.0006] = −0.81')],'Ω, RT')
 fig('05_dF','Свободная энергия относительно здоровой кожи: ΔF',cells('dF_total',LogNorm(1e-2,30)),[
