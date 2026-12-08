@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DermaLink Perturbation Studio</title>
+<meta name="claude:search" content="Interactive dark-themed lab console for skin spatial transcriptomics: a Xenium tissue section with a before/after split where you place a circle, apply an anti-cytokine antibody, injection or cell removal, and see the predicted signal fields and keratinocyte responses. Also compares measured cell-cell communication networks in psoriasis and atopic dermatitis. English and Russian.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -100,7 +101,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <div class="brand"><b>DermaLink</b> · Perturbation Studio</div>
   <h1 id="title" data-i18n="title">Predict how a skin section responds to a local intervention</h1>
   <p class="sub" id="lede" data-i18n="lede">Loading Xenium sections…</p>
- </div><nav class="lang" aria-label="Language / Язык"><a href="?lang=en" hreflang="en" lang="en" id="lang-en">EN</a><a href="?lang=ru" hreflang="ru" lang="ru" id="lang-ru">RU</a></nav></div>
+ </div><nav class="lang" aria-label="Language / Язык"><a href="#en" hreflang="en" lang="en" id="lang-en">EN</a><a href="#ru" hreflang="ru" lang="ru" id="lang-ru">RU</a></nav></div>
  <details class="pan about" id="about-en" lang="en" data-lang="en"><summary>How to read this dashboard: data, panels, methods, limitations</summary>
  <div class="ab">
  <h3>In short</h3>
@@ -499,8 +500,9 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 </div>
 <script>
 {
-// ---- language: English / Russian (?lang=en|ru, remembered; default from the browser) ----
+// ---- language: English / Russian (#en / #ru or ?lang=en|ru, remembered; default from the browser) ----
 const RUS=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
+ const h=(location.hash||'').slice(1);if(h==='ru'||h==='en')q=h;
  if(q==='ru'||q==='en'){try{localStorage.setItem('dermalink-lang',q)}catch(e){}return q==='ru'}
  let v=null;try{v=localStorage.getItem('dermalink-lang')}catch(e){}
  if(v==='ru'||v==='en')return v==='ru';return /^ru\b/i.test(navigator.language||'')})();
@@ -550,6 +552,7 @@ const I18N={
  loading:'Загрузка…'};
 document.documentElement.lang=RUS?'ru':'en';
 document.getElementById(RUS?'lang-ru':'lang-en').setAttribute('aria-current','true');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='ru'||h==='en')&&(h==='ru')!==RUS){try{localStorage.setItem('dermalink-lang',h)}catch(e){}location.reload()}});
 document.querySelectorAll('[data-lang]').forEach(e=>{e.hidden=e.dataset.lang!==(RUS?'ru':'en')});
 if(RUS){document.querySelectorAll('[data-i18n]').forEach(e=>{const v=I18N[e.dataset.i18n];if(v!=null)e.innerHTML=v});
  document.querySelectorAll('[data-i18n-a]').forEach(e=>{const v=I18N[e.dataset.i18nA];if(v!=null)e.setAttribute('aria-label',v)})}
