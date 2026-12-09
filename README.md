@@ -94,7 +94,7 @@ conda activate cci
 Jupyter kernel: `Python (cci)`.
 
 ## Data
-Download everything with one command (resumes partial files, checks sizes, retries on dropped connections; a second instance will not start):
+Download everything with one command, from a shell with `conda activate cci` (or set `PYTHON=/path/to/python`); it resumes partial files, checks sizes, retries on dropped connections, and a second instance will not start. The interpreter and its version are written to the log; the script exits non-zero if it gives up:
 ```bash
 setsid nohup bash scripts/fetch_all.sh >/dev/null 2>&1 &
 tail -f logs/fetch_all.log
