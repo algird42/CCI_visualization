@@ -1,115 +1,114 @@
-# CCI-демо: план по этапам
+# CCI demo: stage-by-stage plan
 
-Копия плана из Claude Doc на 3 декабря 2026: https://claude.ai/artifact/7Lk1eWHqFhYQzmbJcgait5
-Живая версия плана в документе; при расхождении верна она. Реплики Jane из документа сохранены с пометкой «Jane:».
+Copy of the plan as of 3 December 2026. Remarks from Jane in the original document are kept and marked "Jane:".
 
-## Коротко
+## In short
 
-Идея реалистична для одного человека, если разделить её на две части: «атлас» (готовые расчёты CCI, круг и пространственный вид) и «песочница» (клик по ткани и пересчёт поля сигнала). Атлас делается за 3–5 недель на стандартных инструментах. Песочница честно работает только как **модель диффузии лиганда поверх реальных координат клеток** с обученным предсказателем ответа соседей, а не как «ИИ, который знает биологию».
+The idea is realistic for one person if it is split into two parts: an "atlas" (precomputed CCI, the circle and the spatial view) and a "sandbox" (click on the tissue and recompute the signal field). The atlas takes 3–5 weeks with standard tools. The sandbox only works honestly as a **ligand diffusion model on top of real cell coordinates** with a trained predictor of the neighbours' response, not as "an AI that knows biology".
 
-Итоговый продукт для резюме: статичный сайт с галереей тканей «здоровая vs поражённая», интерактивным кругом CCI, видом Xenium-среза с клетками и стрелками сигналов, и режимом «ткнуть и посмотреть», который считается прямо в браузере без GPU.
+The end product for a CV: a static site with a gallery of "healthy vs lesional" tissues, an interactive CCI circle, a Xenium section view with cells and signal arrows, and a "poke and see" mode that runs in the browser without a GPU.
 
-Оговорка: CCI-методы предсказывают *потенциал* общения по экспрессии мРНК лиганда и рецептора. Это не измерение белка и не причинность; в демо это проговорить одной строкой.
+Caveat: CCI methods predict the *potential* for communication from ligand and receptor mRNA. This is not a protein measurement and not causality; the demo should say so in one line.
 
-## Этап 1. Данные (1–2 недели)
+## Stage 1. Data (1–2 weeks)
 
-Начать с кожи: single-cell атлас со здоровой, псориатической и экземной кожей плюс пространственные данные с парами «поражённая / непоражённая». Другие ткани добавлять только после того, как пайплайн заработал на коже.
+Start with skin: a single-cell atlas with healthy, psoriatic and eczema skin, plus spatial data with lesional / non-lesional pairs. Add other tissues only after the pipeline works on skin.
 
-| Датасет | Тип | Что сравнивать | Зачем в демо |
+| Dataset | Type | What to compare | Why in the demo |
 | --- | --- | --- | --- |
-| [Reynolds et al., Science 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7611557) | scRNA-seq | здоровая vs псориаз vs AD | основа для кругов CCI, хорошая аннотация |
-| [GSE162183](https://pmc.ncbi.nlm.nih.gov/articles/PMC12439697/) | scRNA-seq | псориаз vs здоровая (3 + 3) | независимый датасет для проверки |
-| [Castillo et al., Sci Immunol 2023](https://datacatalog.med.nyu.edu/dataset/10587) (GSE202011, Zenodo 7813973) | Visium | здоровая, непоражённая и поражённая, 25 биопсий | сравнение «соседний участок vs бляшка» |
-| [10x Xenium Human Skin (preview)](https://www.10xgenomics.com/datasets/human-skin-preview-data-xenium-human-skin-gene-expression-panel-1-standard) | Xenium, 282 гена | меланома | single-cell пространство, CC BY 4.0 |
-| [CELLxGENE Census](https://cellxgene.cziscience.com/) | scRNA-seq, много тканей | здоровая vs болезнь в лёгком, кишке, почке | расширение на «не только кожу» |
+| [Reynolds et al., Science 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7611557) | scRNA-seq | healthy vs psoriasis vs AD | basis for CCI circles, good annotation |
+| [GSE162183](https://pmc.ncbi.nlm.nih.gov/articles/PMC12439697/) | scRNA-seq | psoriasis vs healthy (3 + 3) | independent dataset for validation |
+| [Castillo et al., Sci Immunol 2023](https://datacatalog.med.nyu.edu/dataset/10587) (GSE202011, Zenodo 7813973) | Visium | healthy, non-lesional and lesional, 25 biopsies | "adjacent skin vs plaque" comparison |
+| [10x Xenium Human Skin (preview)](https://www.10xgenomics.com/datasets/human-skin-preview-data-xenium-human-skin-gene-expression-panel-1-standard) | Xenium, 282 genes | melanoma | single-cell spatial, CC BY 4.0 |
+| [CELLxGENE Census](https://cellxgene.cziscience.com/) | scRNA-seq, many tissues | healthy vs disease in lung, gut, kidney | extension beyond skin |
 
-Xenium: набор Haniffa (Sanger, препринт [Hidden immune memory niches in inflammatory skin diseases](https://www.biorxiv.org/content/10.64898/2026.03.20.713219v1.full)) — 113 срезов Xenium 5k: здоровая и непоражённая кожа, поражённая при AD и псориазе, AD до и через 12 недель после дупилумаба или метотрексата. **Обновление 3 декабря 2026:** набор выложен (GCS `haniffalab/adult-skin`), скачан и становится основным пространственным набором; Castillo и 10x-превью остаются как дополнительные.
+Xenium: the Haniffa dataset (Sanger, preprint [Hidden immune memory niches in inflammatory skin diseases](https://www.biorxiv.org/content/10.64898/2026.03.20.713219v1.full)): 113 Xenium 5k sections covering healthy and non-lesional skin, AD and psoriasis lesions, and AD before and 12 weeks after dupilumab or methotrexate. **Update 3 December 2026:** the dataset is public (GCS `haniffalab/adult-skin`), downloaded, and becomes the main spatial dataset; Castillo and the 10x preview stay as supporting data.
 
-Что сделать на этом этапе:
-1. Скачать и привести всё к AnnData (`scanpy`, `spatialdata` / `spatialdata-io` для Xenium). Папка проекта теперь `/home/admin1/Portfolio/CCI_visualization` (VivoBook).
-2. Унифицировать типы клеток между датасетами (общий словарь из 10–15 типов: кератиноциты по слоям, фибробласты, эндотелий, меланоциты, T-клетки, DC, макрофаги, тучные клетки).
-3. Для Visium сделать деконволюцию спотов в доли типов клеток (`cell2location` или `RCTD`).
-4. Проверить, какие лиганды и рецепторы есть в Xenium-панелях. От этого зависит, какие цитокины можно «тыкать».
+Tasks for this stage:
+1. Download everything and convert to AnnData (`scanpy`, `spatialdata` / `spatialdata-io` for Xenium).
+2. Harmonise cell types across datasets (a shared vocabulary of 10–15 types: keratinocytes by layer, fibroblasts, endothelium, melanocytes, T cells, DC, macrophages, mast cells).
+3. Deconvolve Visium spots into cell-type fractions (`cell2location` or `RCTD`).
+4. Check which ligands and receptors are in the Xenium panels. This decides which cytokines can be "poked".
 
-## Этап 2. Вывод CCI (1–2 недели)
+## Stage 2. CCI inference (1–2 weeks)
 
-Модель обучать не нужно: CCI считается готовыми методами по базам лиганд–рецептор. Главное — статистически аккуратное и одинаковое для всех тканей сравнение «здоровая vs поражённая». Jane: можно ещё использовать SpaTalk.
+No model training is needed: CCI is computed with existing methods over ligand–receptor databases. What matters is a statistically careful "healthy vs lesional" comparison done the same way for every tissue. Jane: SpaTalk could be used as well.
 
-| Инструмент | Что даёт | Когда брать |
+| Tool | What it gives | When to use |
 | --- | --- | --- |
-| LIANA+ (Python) | единый интерфейс к CellPhoneDB, CellChat-подобным и другим методам, консенсусный ранг, пространственные метрики | основной движок |
-| CellChat v2 (R) | вероятности сигналов по путям, стандартные круговые диаграммы | сверка и «эталонные» картинки |
-| CellPhoneDB v5 | курированная база, мультимерные рецепторы | база для LIANA+ |
-| NicheNet | какие лиганды объясняют изменения экспрессии в мишенях | «что это меняет» |
-| COMMOT | оптимальный транспорт сигнала в пространстве | основа пространственного вида |
-| Tensor-cell2cell | разложение CCI по многим образцам и условиям | когда образцов больше 5–6 |
+| LIANA+ (Python) | one interface to CellPhoneDB, CellChat-like and other methods, consensus rank, spatial metrics | main engine |
+| CellChat v2 (R) | signalling probabilities by pathway, standard circle plots | cross-check and reference figures |
+| CellPhoneDB v5 | curated database, multimeric receptors | database for LIANA+ |
+| NicheNet | which ligands explain expression changes in targets | "what it changes" |
+| COMMOT | optimal transport of signal in space | basis for the spatial view |
+| Tensor-cell2cell | decomposition of CCI across many samples and conditions | when there are more than 5–6 samples |
 
-**SpaTalk** (R) хорошо подходит для Visium: раскладывает спот на клетки, считает взаимодействия с учётом расстояния и ведёт сигнал по графу «лиганд → рецептор → ТФ → гены-мишени». SpaTalk или LIANA+ дают «что известно», модель даёт «что предсказано».
+**SpaTalk** (R) suits Visium well: it decomposes spots into cells, scores interactions with distance, and follows the signal through a "ligand → receptor → TF → target genes" graph. SpaTalk or LIANA+ give "what is known", the model gives "what is predicted".
 
-Порядок работы:
-1. Считать CCI отдельно для каждого образца, а не для объединённых клеток всех доноров.
-2. Сравнивать условия на уровне образцов (healthy vs nonlesional vs lesional) с поправкой на множественные сравнения.
-3. Проверить на известной биологии: в псориазе ось IL-23 / IL-17 (DC, T-клетки, кератиноциты), в AD ось IL-4/IL-13 и Th2. Если не всплывает, искать ошибку в аннотации.
-4. Выгрузить результат в компактный JSON на ткань и условие: узлы (типы клеток, доли), рёбра (лиганд, рецептор, путь, сила, p-value).
+Order of work:
+1. Compute CCI separately for each sample, not on pooled cells from all donors.
+2. Compare conditions at the sample level (healthy vs non-lesional vs lesional) with multiple-testing correction.
+3. Check against known biology: the IL-23 / IL-17 axis in psoriasis (DC, T cells, keratinocytes), the IL-4 / IL-13 and Th2 axis in AD. If they do not show up, look for an annotation error.
+4. Export the result as compact JSON per tissue and condition: nodes (cell types, fractions), edges (ligand, receptor, pathway, strength, p-value).
 
-## Этап 3. Визуализация: круг CCI и пространственный вид (1–2 недели)
+## Stage 3. Visualisation: CCI circle and spatial view (1–2 weeks)
 
-Раскладка (согласовано с Jane): две колонки, в каждой «круг над тканью» — один компонент, показанный дважды.
-- **Сравнение:** слева здоровая или непоражённая кожа, справа поражённая.
-- **Песочница:** слева исходная ткань, где можно тыкать; после кнопки Run справа появляется предсказанный круг и ткань с новым распределением сигнала.
+Layout (agreed with Jane): two columns, each a "circle over tissue", one component shown twice.
+- **Compare:** healthy or non-lesional skin on the left, lesional on the right.
+- **Sandbox:** the original tissue on the left, where you can poke; after Run, the predicted circle and the tissue with the new signal distribution appear on the right.
 
-Дуги правого круга красятся по разнице с левым (красный — усилилось, синий — ослабло). Jane: «Вот это мне нравится».
+Arcs of the right circle are coloured by the difference from the left one (red = stronger, blue = weaker). Jane: "I like this one."
 
-**Круг CCI (D3).** Узлы = типы клеток, размер = доля клеток. Дуги = взаимодействия, толщина = сила, цвет = путь. Режим «разница» и фильтр по пути (IL-17, TNF, IFN, TGF-β, хемокины). Jane: согласна.
+**CCI circle (D3).** Nodes = cell types, size = cell fraction. Arcs = interactions, width = strength, colour = pathway. A "difference" mode and a pathway filter (IL-17, TNF, IFN, TGF-β, chemokines). Jane: agreed.
 
-**Пространственный вид (deck.gl или three.js).** Xenium: клетки точками или полигонами, поверх стрелки потоков из COMMOT и тепловая карта лиганда. Visium: спот-гексагоны с пай-чартами долей типов.
+**Spatial view (deck.gl or three.js).** Xenium: cells as dots or polygons, with COMMOT flow arrows and a ligand heat map on top. Visium: spot hexagons with cell-type pie charts.
 
-**Галерея.** 6–10 заранее посчитанных карточек; всё офлайн, статические JSON и тайлы (GitHub Pages или Cloud Storage + CDN).
+**Gallery.** 6–10 precomputed cards; everything offline, static JSON and tiles (GitHub Pages or Cloud Storage + CDN).
 
-## Этап 4. Модель и «ткнуть и посмотреть» (3–5 недель)
+## Stage 4. Model and "poke and see" (3–5 weeks)
 
-**Статус 5 декабря 2026: черновик сделан.** Поле 8 цитокинов в браузере; GraphSAGE с полями предсказывает 4 программы ответа кератиноцитов (проверка на отложенных донорах, сравнение с базовыми линиями и Celcomen); виртуальный биопрепарат сверен с парными срезами после лечения. Модель работает в браузере как JS (без ONNX). Подробно: [RESPONSE_MODEL.md](RESPONSE_MODEL.md).
+**Status 5 December 2026: first version done.** A field of 8 cytokines in the browser; GraphSAGE with fields predicts 4 keratinocyte response programs (tested on held-out donors, compared with baselines and Celcomen); the virtual biologic is checked against paired sections after treatment. The model runs in the browser as plain JS (no ONNX). Details: [RESPONSE_MODEL.md](RESPONSE_MODEL.md).
 
-Два слоя: физика переносит сигнал, обученная модель предсказывает ответ клеток.
+Two layers: physics carries the signal, a trained model predicts the cells' response.
 
-**Слой 1: поле лиганда (без обучения).** Секреция пропорционально экспрессии, диффузия, распад и поглощение клетками с рецептором; стационарное поле на сетке в браузере (WebGL/WebGPU, итерации Якоби). Клик: добавить источник цитокина, выключить клетку, заблокировать рецептор (как анти-IL-17).
+**Layer 1: ligand field (no training).** Secretion proportional to expression, diffusion, decay and uptake by receptor-bearing cells; a steady-state field on a grid in the browser (WebGL/WebGPU, Jacobi iterations). A click adds a cytokine source, switches a cell off, or blocks a receptor (like anti-IL-17).
 
 ```latex
 D \nabla^2 c - k\,c - u(x)\,c + s(x) = 0
 ```
 
-c — концентрация лиганда, D — диффузия, k — распад, u(x) — поглощение, s(x) — секреция. Параметры приближённые, в интерфейсе — ползунок.
+c is ligand concentration, D diffusion, k decay, u(x) uptake, s(x) secretion. Parameters are approximate and exposed as a slider.
 
-**Слой 2: ответ клеток (GNN).** Небольшая графовая сеть на Xenium предсказывает экспрессию генов-ответа по типу клетки и сигналам от соседей (идея NCEM, MISTy). Пример: по полю IL-17A предсказать в кератиноцитах DEFB4A, S100A7/8/9, CXCL1/CXCL8.
+**Layer 2: cell response (GNN).** A small graph network on Xenium predicts response-gene expression from the cell type and the signals from neighbours (the idea behind NCEM, MISTy). Example: from the IL-17A field, predict DEFB4A, S100A7/8/9, CXCL1/CXCL8 in keratinocytes.
 
-**Проверка.** Обучать на одних участках среза, проверять на отложенных; базовая линия «средняя экспрессия типа клетки без соседей». Пертурбации называть «сценарий модели», а не «предсказание эксперимента».
+**Validation.** Train on some regions of a section, test on held-out ones; baseline = mean expression of the cell type without neighbours. Perturbations are called "model scenarios", not "predictions of an experiment".
 
-**Где запускать.** Модель 1–5 млн параметров → ONNX → ONNX Runtime Web в браузере. Обучение: Colab или одна L4 на пару часов.
+**Where it runs.** A 1–5 M parameter model → ONNX → ONNX Runtime Web in the browser. Training: Colab or one L4 for a couple of hours.
 
-**Сравнение с [Celcomen / Simcomen](https://celcomen.readthedocs.io)** (Teichmann lab, [ICLR 2025](https://proceedings.iclr.cc/paper_files/paper/2025/file/f8d8d09728100b1947d6add8ec625d56-Paper-Conference.pdf)): вкладка «наша простая модель vs Celcomen». Jane: очень интересно; если наша будет хуже, смотреть, что взять у них.
+**Comparison with [Celcomen / Simcomen](https://celcomen.readthedocs.io)** (Teichmann lab, [ICLR 2025](https://proceedings.iclr.cc/paper_files/paper/2025/file/f8d8d09728100b1947d6add8ec625d56-Paper-Conference.pdf)): a "our simple model vs Celcomen" tab. Jane: very interesting; if ours turns out worse, see what to borrow from them.
 
-## Альтернативы и улучшения
+## Alternatives and improvements
 
-Рекомендация (Jane согласна): вариант B как основа, в него встроить сценарий C «виртуальный биопрепарат».
+Recommendation (Jane agrees): option B as the base, with scenario C "virtual biologic" built into it.
 
-| Вариант | Что это | Срок | Чем силён | Риск |
+| Option | What it is | Time | Strength | Risk |
 | --- | --- | --- | --- | --- |
-| A. Атлас (MVP) | этапы 1–3 без модели | 3–5 недель | гарантированно доводится | похоже на готовые порталы |
-| B. Атлас + песочница | A + поле лиганда + GNN в браузере | 8–12 недель | интерактив, которого нет у порталов | GNN может не обыграть базовую линию |
-| C. «Виртуальный биопрепарат» | выбрать препарат (анти-IL-17A, анти-IL-23, анти-IL-4Rα) и увидеть, какие дуги гаснут | +2–3 недели к B | сверка с публикациями до/после лечения | нужен набор «до/после» (есть у Haniffa) |
-| D. Связка с CellGemma | LLM подписывает кластеры и объясняет взаимодействие | +1–2 недели | два демо в одном портфолио | галлюцинации, нужны ссылки на базы |
-| E. Поиск похожих ниш | эмбеддинги ниш, поиск таких же ниш | 3–4 недели после A | ML-навыки | совместимые панели генов |
-| F. Один путь, много тканей | одна ось (IL-17 или TNF) в коже, кишке, лёгком | +3–4 недели | нарратив «воспаление на барьерах» | много ручной аннотации |
+| A. Atlas (MVP) | stages 1–3 without a model | 3–5 weeks | certain to be finished | looks like existing portals |
+| B. Atlas + sandbox | A + ligand field + GNN in the browser | 8–12 weeks | interactivity portals do not have | the GNN may not beat the baseline |
+| C. "Virtual biologic" | pick a drug (anti-IL-17A, anti-IL-23, anti-IL-4Rα) and see which arcs fade | +2–3 weeks on top of B | check against before / after treatment studies | needs a before / after dataset (Haniffa has one) |
+| D. Link with CellGemma | an LLM labels clusters and explains interactions | +1–2 weeks | two demos in one portfolio | hallucinations, needs database references |
+| E. Similar niche search | niche embeddings, search for matching niches | 3–4 weeks after A | ML skills | compatible gene panels |
+| F. One pathway, many tissues | one axis (IL-17 or TNF) in skin, gut, lung | +3–4 weeks | "inflammation at barriers" narrative | lots of manual annotation |
 
-Улучшения: показывать согласие методов LIANA+ как меру уверенности; в пространственном виде отфильтровать далёкие пары клеток.
+Improvements: show agreement between LIANA+ methods as a confidence measure; filter distant cell pairs out of the spatial view.
 
-## Дорожная карта, стоимость, риски
+## Roadmap, cost, risks
 
-Сроки — для 10–15 часов в неделю. Этапы 1–3 дают самостоятельный результат.
+Timelines assume 10–15 hours a week. Stages 1–3 give a self-contained result.
 
-Стоимость: хостинг от нуля (GitHub Pages); обучение GNN — Colab или несколько часов L4. Постоянный GPU не нужен.
+Cost: hosting is free (GitHub Pages); GNN training on Colab or a few hours of an L4. No permanent GPU is needed.
 
-Риски:
-- Xenium-панели маленькие; нужных цитокинов может не оказаться. Проверить в первую неделю.
-- CCI по мРНК даёт гипотезы, а не измерения: подписи «предсказано по экспрессии» и страница с ограничениями.
-- Перегруженный круг: нужны фильтры по пути и режим «разница».
+Risks:
+- Xenium panels are small; key cytokines may be missing. Check in the first week.
+- mRNA-based CCI gives hypotheses, not measurements: label results "predicted from expression" and add a limitations page.
+- An overloaded circle: needs pathway filters and a "difference" mode.

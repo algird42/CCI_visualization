@@ -1,25 +1,25 @@
-# Этап 2: CCI по образцам (4 декабря 2026)
+# Stage 2: per-sample CCI (4 December 2026)
 
-**Метод.** LIANA+ `rank_aggregate` отдельно для каждого образца (scRNA атлас Haniffa: 160 здоровых, AD поражённая 36 / непоражённая 24, псориаз 27 / 23; Xenium 5k: 57 срезов). Группы клеток: общий словарь, T-клетки разделены на T_TRM / Treg / T_other (`src/cci/celltypes.py`). База: LIANA `consensus` + 3 пары IL-17A/F → IL17RA, добавленные вручную (`src/cci/resource.py`). Сравнение условий по образцам: Mann-Whitney на средней силе пары (lr_means), FDR Бенджамини-Хохберга; тестируются пары, значимые (p < 0.05) хотя бы в 30 % образцов одной из групп.
+**Method.** LIANA+ `rank_aggregate` run separately for each sample (Haniffa scRNA atlas: 160 healthy, AD lesional 36 / non-lesional 24, psoriasis 27 / 23; Xenium 5k: 57 sections). Cell groups: the shared vocabulary, with T cells split into T_TRM / Treg / T_other (`src/cci/celltypes.py`). Resource: LIANA `consensus` + 3 IL-17A/F → IL17RA pairs added by hand (`src/cci/resource.py`). Conditions are compared across samples: Mann-Whitney on the mean pair strength (lr_means), Benjamini-Hochberg FDR; pairs significant (p < 0.05) in at least 30 % of samples of either group are tested.
 
-## Проверка на известной биологии (scRNA)
+## Check against known biology (scRNA)
 
-| Ось | Сравнение | Пара | Доля образцов с сигналом | FDR |
+| Axis | Comparison | Pair | Share of samples with signal | FDR |
 | --- | --- | --- | --- | --- |
-| IL-17 (псориаз) | поражённая vs непоражённая | T_TRM → кератиноциты, IL17A → IL17RA | 46 % vs 4 % | 0.028 |
-| IL-17 (псориаз) | поражённая vs здоровая | T_TRM → KC_suprabasal, IL17A_IL17F → IL17RA_IL17RC | 42 % vs 1 % | < 0.001 |
-| IL-22 (псориаз) | поражённая vs непоражённая | T_TRM → KC, IL22 → IL20RA | 35–46 % vs 0 % | 0.02–0.03 |
-| IL-13 (AD) | поражённая vs непоражённая | T_TRM → KC_basal, IL13 → IL13RA1_IL4R | 42 % vs 0 % | 0.021 |
-| IL-13 (AD) | поражённая vs здоровая | T_TRM → KC_suprabasal, IL13 → TMEM219 | 69 % vs 7 % | < 0.001 |
+| IL-17 (psoriasis) | lesional vs non-lesional | T_TRM → keratinocytes, IL17A → IL17RA | 46 % vs 4 % | 0.028 |
+| IL-17 (psoriasis) | lesional vs healthy | T_TRM → KC_suprabasal, IL17A_IL17F → IL17RA_IL17RC | 42 % vs 1 % | < 0.001 |
+| IL-22 (psoriasis) | lesional vs non-lesional | T_TRM → KC, IL22 → IL20RA | 35–46 % vs 0 % | 0.02–0.03 |
+| IL-13 (AD) | lesional vs non-lesional | T_TRM → KC_basal, IL13 → IL13RA1_IL4R | 42 % vs 0 % | 0.021 |
+| IL-13 (AD) | lesional vs healthy | T_TRM → KC_suprabasal, IL13 → TMEM219 | 69 % vs 7 % | < 0.001 |
 
-IL-23 (DC → T, IL12B_IL23A → IL12RB1_IL23R) не проходит фильтр экспрессии ни в одной группе: IL23A в scRNA кожи почти не детектируется.
+IL-23 (DC → T, IL12B_IL23A → IL12RB1_IL23R) does not pass the expression filter in any group: IL23A is barely detected in skin scRNA.
 
-## Сколько пар меняется (FDR < 0.05)
+## How many pairs change (FDR < 0.05)
 
-См. `reports/cci_scrna_differential_summary.tsv` и `reports/cci_xenium_differential_summary.tsv`. Псориаз, поражённая vs непоражённая: 2544 пары усилились, 74 ослабли (scRNA). На Xenium при AD поражённая vs непоражённая значимых различий нет (открытый вопрос: смесь когорт и непарный тест; нужен парный тест по донорам).
+See `reports/cci_scrna_differential_summary.tsv` and `reports/cci_xenium_differential_summary.tsv`. Psoriasis, lesional vs non-lesional: 2544 pairs up, 74 down (scRNA). On Xenium, AD lesional vs non-lesional shows no significant differences (open question: mixed cohorts and an unpaired test; a paired test by donor is needed).
 
-## Выход для фронтенда
+## Output for the front end
 
-`web/data/cci_psoriasis.json`, `web/data/cci_AD.json`: узлы (18 групп, доли по Xenium), рёбра (лиганд, рецептор, путь, сила, доля образцов, log2FC и FDR относительно предыдущего состояния).
+`web/data/cci_psoriasis.json`, `web/data/cci_AD.json`: nodes (18 groups, fractions from Xenium), edges (ligand, receptor, pathway, strength, share of samples, log2FC and FDR relative to the previous condition).
 
-Оговорка: CCI предсказан по мРНК лиганда и рецептора; это гипотеза, а не измерение белка или причинности.
+Caveat: CCI is inferred from ligand and receptor mRNA; it is a hypothesis, not a measurement of protein or causality.

@@ -12,8 +12,8 @@ D = tf.ROOT / "reports" / "thermo" / "hotspots"
 BLUE = LinearSegmentedColormap.from_list("b", ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"])
 plt.rcParams.update({"font.size": 10, "font.family": "DejaVu Sans"})
 S = pd.read_csv(D / "summary.tsv", sep="\t").set_index("window")
-WIN = [("PSO-L-CE5", "Псориаз, очаг CE5 (12 клеток-источников, 28 транскриптов IL-17)"),
-       ("PSO-L-CE4", "Псориаз, очаг CE4 (2 клетки-источника, 3 транскрипта IL-17)")]
+WIN = [("PSO-L-CE5", "Psoriasis, lesion CE5 (12 source cells, 28 IL-17 transcripts)"),
+       ("PSO-L-CE4", "Psoriasis, lesion CE4 (2 source cells, 3 IL-17 transcripts)")]
 fig, ax = plt.subplots(2, 3, figsize=(18, 8.2))
 for r, (w, lab) in enumerate(WIN):
     k = pd.read_csv(D / f"kc_{w}.tsv", sep="\t")
@@ -31,13 +31,13 @@ for r, (w, lab) in enumerate(WIN):
     ax[r, 1].scatter(m.x, m.y, s=7, c="#c0504d", lw=0)
     # 3 overlap
     both = k.hot_field & k.hot_prog
-    ax[r, 2].scatter(k.x[k.hot_field & ~k.hot_prog], k.y[k.hot_field & ~k.hot_prog], s=7, c="#84b9f3", lw=0, label="только поле")
-    ax[r, 2].scatter(k.x[~k.hot_field & k.hot_prog], k.y[~k.hot_field & k.hot_prog], s=7, c="#f2a7a5", lw=0, label="только измерено")
-    ax[r, 2].scatter(k.x[both], k.y[both], s=9, c="#5b2a86", lw=0, label="совпало")
+    ax[r, 2].scatter(k.x[k.hot_field & ~k.hot_prog], k.y[k.hot_field & ~k.hot_prog], s=7, c="#84b9f3", lw=0, label="field only")
+    ax[r, 2].scatter(k.x[~k.hot_field & k.hot_prog], k.y[~k.hot_field & k.hot_prog], s=7, c="#f2a7a5", lw=0, label="measured only")
+    ax[r, 2].scatter(k.x[both], k.y[both], s=9, c="#5b2a86", lw=0, label="both")
     s = S.loc[w]
-    titles = [f"Горячие точки поля IL-17: {int(s.hot_field_n)} KC\nцвет = доля прогонов с выбрасыванием половины транскриптов,\nгде точка осталась горячей; ★ — клетки-источники",
-              f"Горячие точки измеренной программы IL-17: {int(s.hot_prog_n)} KC\n(гены DEFB4A, SERPINB4, ZC3H12A, IL36G, TYMP)",
-              f"Совпадение: Жаккар {s.jaccard_field_vs_measured:.2f} (случайно {s.null_jaccard_mean:.2f}, p = {s.p_perm_jaccard:.3f})\nотношение шансов {s.odds_ratio_field_vs_measured:.1f}; ρ(x, программа) = {s.spearman_x_prog:.2f} (случайно {s.null_rho_mean:.2f})"]
+    titles = [f"IL-17 field hot spots: {int(s.hot_field_n)} KC\ncolour = share of half-transcript-dropout runs\nwhere the spot stayed hot; ★ = source cells",
+              f"Hot spots of the measured IL-17 program: {int(s.hot_prog_n)} KC\n(genes DEFB4A, SERPINB4, ZC3H12A, IL36G, TYMP)",
+              f"Overlap: Jaccard {s.jaccard_field_vs_measured:.2f} (random {s.null_jaccard_mean:.2f}, p = {s.p_perm_jaccard:.3f})\nodds ratio {s.odds_ratio_field_vs_measured:.1f}; ρ(x, program) = {s.spearman_x_prog:.2f} (random {s.null_rho_mean:.2f})"]
     for j, a in enumerate(ax[r]):
         a.set_xlim(0, 1000); a.set_ylim(560, 0); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
         for sp_ in a.spines.values():
@@ -47,8 +47,8 @@ for r, (w, lab) in enumerate(WIN):
     if r == 0:
         ax[r, 2].legend(loc="lower left", fontsize=8.5, frameon=False, markerscale=2.5)
 cb = fig.colorbar(im, cax=fig.add_axes([0.03, 0.035, 0.2, 0.014]), orientation="horizontal")
-cb.outline.set_visible(False); cb.set_label("устойчивость горячей точки (0–1)", fontsize=9)
-fig.suptitle("Проверка очагов IL-17. Горячие точки Getis–Ord Gi* (соседи в 50 мкм, FDR 5%) для поля и для измеренного ответа кератиноцитов",
+cb.outline.set_visible(False); cb.set_label("hot-spot robustness (0–1)", fontsize=9)
+fig.suptitle("IL-17 hot-spot check. Getis–Ord Gi* hot spots (neighbours within 50 µm, FDR 5%) for the field and for the measured keratinocyte response",
              x=.01, ha="left", fontsize=12)
 fig.subplots_adjust(left=.03, right=.99, top=.8, bottom=.1, wspace=.05, hspace=.62)
 fig.savefig(D / "hotspots.png", dpi=120, facecolor="white")

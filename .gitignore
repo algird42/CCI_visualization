@@ -1,4 +1,4 @@
-# данные: качаются заново скриптом scripts/fetch_all.sh
+# data: re-downloaded by scripts/fetch_all.sh
 data/raw/
 data/processed/
 *.part
@@ -10,7 +10,7 @@ data/processed/
 *.tar
 *.tar.gz
 *.ome.tif
-# логи и служебное
+# logs and housekeeping
 logs/
 *.lock
 __pycache__/

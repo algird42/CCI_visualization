@@ -25,8 +25,8 @@ FIG.mkdir(parents=True, exist_ok=True)
 SLOT = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 COND = ["healthy", "nonlesional", "lesional", "treated", "other"]
-COND_RU = {"healthy": "здоровая", "nonlesional": "нелезионная", "lesional": "лезионная",
-           "treated": "после лечения", "other": "другое"}
+COND_LAB = {"healthy": "healthy", "nonlesional": "non-lesional", "lesional": "lesional",
+           "treated": "treated", "other": "other"}
 COND_COL = dict(zip(COND, SLOT))
 CT = ["KC", "T", "Fibroblast", "Myeloid", "VE/Pericyte/muscle", "Sweat gland", "Other", "Unannotated"]
 CT_COL = dict(zip(CT, SLOT[:7] + ["#b8b8b8"]))
@@ -125,34 +125,34 @@ def per_section_panel(ax, col, label, log=False):
 
 
 fig, axes = plt.subplots(4, 1, figsize=(12, 9), sharex=True)
-per_section_panel(axes[0], "n_cells", "клеток в срезе")
-per_section_panel(axes[1], "median_counts", "медиана\nтранскриптов/клетку")
-per_section_panel(axes[2], "median_genes", "медиана\nгенов/клетку")
-per_section_panel(axes[3], "frac_low_counts", f"доля клеток\n<{LOW_COUNTS} транскриптов")
+per_section_panel(axes[0], "n_cells", "cells per section")
+per_section_panel(axes[1], "median_counts", "median\ntranscripts / cell")
+per_section_panel(axes[2], "median_genes", "median\ngenes / cell")
+per_section_panel(axes[3], "frac_low_counts", f"share of cells\n<{LOW_COUNTS} transcripts")
 for x in np.flatnonzero(sec.batch != "atlas"):
     axes[0].annotate("▼", (x, 1), xycoords=("data", "axes fraction"), ha="center", va="bottom", fontsize=6, color=INK2)
-axes[0].annotate("▼ = отдельный прогон 2026-04 (рецидив/ремиссия)", (1, 1.08), xycoords="axes fraction", ha="right", fontsize=8, color=INK2)
+axes[0].annotate("▼ = separate run 2026-04 (relapse / remission)", (1, 1.08), xycoords="axes fraction", ha="right", fontsize=8, color=INK2)
 # condition brackets under the last panel
 for c in COND:
     xs = np.flatnonzero(sec.condition == c)
     if len(xs):
-        axes[3].annotate(f"{COND_RU[c]} ({len(xs)})", xy=((xs[0] + xs[-1]) / 2, 0), xycoords=("data", "axes fraction"),
+        axes[3].annotate(f"{COND_LAB[c]} ({len(xs)})", xy=((xs[0] + xs[-1]) / 2, 0), xycoords=("data", "axes fraction"),
                          xytext=(0, -14), textcoords="offset points", ha="center", va="top", color=INK, fontsize=9)
         for ax in axes:
             ax.axvspan(xs[0] - 0.5, xs[-1] + 0.5, color=COND_COL[c], alpha=0.06, linewidth=0)
-fig.suptitle(f"QC по срезам: {len(sec)} срезов Xenium 5k, {n_total:,} клеток (сортировка: состояние, болезнь, медиана транскриптов)",
+fig.suptitle(f"Per-section QC: {len(sec)} Xenium 5k sections, {n_total:,} cells (sorted by condition, disease, median transcripts)",
              x=0.01, ha="left", color=INK, fontsize=11)
 fig.savefig(FIG / "01_per_section.png")
 plt.close(fig)
 
 # ---------------------------------------------------------------- fig 2: per-cell distributions by condition
 fig, axes = plt.subplots(1, 3, figsize=(12, 3.6))
-for ax, col, lab in [(axes[0], "counts", "транскриптов на клетку"), (axes[1], "genes", "генов на клетку")]:
+for ax, col, lab in [(axes[0], "counts", "transcripts per cell"), (axes[1], "genes", "genes per cell")]:
     bins = np.unique(np.round(np.logspace(0.6, np.log10(cells[col].max() + 1), 45))) + 0.5
     for c in COND:
         v = cells.loc[cells.condition == c, col]
-        ax.hist(v, bins=bins, histtype="step", density=True, lw=2, color=COND_COL[c], label=f"{COND_RU[c]} (мед. {np.median(v):.0f})")
-    ax.set_xscale("log"); ax.set_xlabel(lab); ax.set_ylabel("плотность")
+        ax.hist(v, bins=bins, histtype="step", density=True, lw=2, color=COND_COL[c], label=f"{COND_LAB[c]} (median {np.median(v):.0f})")
+    ax.set_xscale("log"); ax.set_xlabel(lab); ax.set_ylabel("density")
     ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(0, -0.2), ncol=2)
 ax = axes[2]
 med = cells.groupby("ct", observed=True).counts.median().reindex(CT)
@@ -160,8 +160,8 @@ q = cells.groupby("ct", observed=True).counts.quantile([0.25, 0.75]).unstack().r
 ys = np.arange(len(CT))[::-1]
 ax.barh(ys, med.values, color=[CT_COL[c] for c in CT], height=0.6)
 ax.errorbar(med.values, ys, xerr=[med - q[0.25], q[0.75] - med], fmt="none", ecolor=INK2, lw=1)
-ax.set_yticks(ys, CT); ax.set_xlabel("транскриптов на клетку (медиана, IQR)"); ax.grid(axis="y", visible=False)
-fig.suptitle("Распределения по клеткам (все срезы)", x=0.01, ha="left", color=INK, fontsize=11)
+ax.set_yticks(ys, CT); ax.set_xlabel("transcripts per cell (median, IQR)"); ax.grid(axis="y", visible=False)
+fig.suptitle("Per-cell distributions (all sections)", x=0.01, ha="left", color=INK, fontsize=11)
 fig.tight_layout()
 fig.savefig(FIG / "02_per_cell.png")
 plt.close(fig)
@@ -174,15 +174,15 @@ for c in CT:
     ax.bar(np.arange(len(sec)), v, bottom=bottom, width=0.85, color=CT_COL[c], label=c, linewidth=0)
     bottom += v
 ax.set_xlim(-0.8, len(sec) - 0.2); ax.set_ylim(0, 1); ax.set_xticks([]); ax.grid(False)
-ax.set_ylabel("доля клеток")
+ax.set_ylabel("share of cells")
 for c in COND:
     xs = np.flatnonzero(sec.condition == c)
     if len(xs):
-        ax.annotate(COND_RU[c], xy=((xs[0] + xs[-1]) / 2, 0), xycoords=("data", "axes fraction"), xytext=(0, -6),
+        ax.annotate(COND_LAB[c], xy=((xs[0] + xs[-1]) / 2, 0), xycoords=("data", "axes fraction"), xytext=(0, -6),
                     textcoords="offset points", ha="center", va="top", fontsize=9, color=INK)
         ax.axvline(xs[-1] + 0.5, color="white", lw=2)
 ax.legend(ncol=8, loc="upper left", bbox_to_anchor=(0, 1.14), fontsize=8)
-fig.suptitle("Состав клеточных типов по срезам (тот же порядок срезов, что на рис. 1)", x=0.01, y=1.06, ha="left", color=INK, fontsize=11)
+fig.suptitle("Cell-type composition per section (same section order as figure 1)", x=0.01, y=1.06, ha="left", color=INK, fontsize=11)
 fig.savefig(FIG / "03_composition.png")
 plt.close(fig)
 
@@ -190,15 +190,15 @@ plt.close(fig)
 fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 top = gene.head(25)[::-1]
 axes[0].barh(top.gene, top.share_of_all * 100, color=SLOT[0], height=0.65)
-axes[0].set_xlabel("% всех транскриптов"); axes[0].grid(axis="y", visible=False)
-axes[0].set_title(f"25 самых частых генов из {len(gene)} (вместе {gene.head(25).share_of_all.sum()*100:.0f}% транскриптов)",
+axes[0].set_xlabel("% of all transcripts"); axes[0].grid(axis="y", visible=False)
+axes[0].set_title(f"25 most frequent of {len(gene)} genes (together {gene.head(25).share_of_all.sum()*100:.0f}% of transcripts)",
                   loc="left", fontsize=10, color=INK)
 fc = gene.frac_cells.clip(lower=1e-7)
 axes[1].hist(np.log10(fc), bins=70, color=SLOT[0])
-axes[1].set_xlabel("доля клеток, где ген найден (log10)"); axes[1].set_ylabel("генов")
+axes[1].set_xlabel("share of cells where the gene is detected (log10)"); axes[1].set_ylabel("genes")
 n_rare = int((gene.frac_cells < 0.001).sum())
 axes[1].axvline(-3, color=INK2, lw=1, ls="--")
-axes[1].set_title(f"Детекция генов: {n_rare} генов найдены в <0.1% клеток", loc="left", fontsize=10, color=INK)
+axes[1].set_title(f"Gene detection: {n_rare} genes found in <0.1% of cells", loc="left", fontsize=10, color=INK)
 fig.tight_layout()
 fig.savefig(FIG / "04_genes.png")
 plt.close(fig)
@@ -227,9 +227,9 @@ def montage(kind, fname, title):
         sm = plt.cm.ScalarMappable(cmap="viridis", norm=plt.Normalize(1, 3.3))
         cax = fig.add_axes([0.80, 0.975, 0.15, 0.006]); cb = fig.colorbar(sm, cax=cax, orientation="horizontal")
         cb.set_ticks([1, 2, 3], labels=["10", "100", "1000"]); cb.ax.tick_params(labelsize=7)
-        cb.set_label("транскриптов на клетку", fontsize=7); cb.ax.xaxis.set_label_position("top")
+        cb.set_label("transcripts per cell", fontsize=7); cb.ax.xaxis.set_label_position("top")
         hs = []
-    hs += [plt.Rectangle((0, 0), 1, 1, color=COND_COL[c], label=f"полоска: {COND_RU[c]}") for c in COND]
+    hs += [plt.Rectangle((0, 0), 1, 1, color=COND_COL[c], label=f"bar: {COND_LAB[c]}") for c in COND]
     fig.subplots_adjust(left=0.01, right=0.99, bottom=0.01, top=0.95, wspace=0.05, hspace=0.25)
     fig.legend(handles=hs, ncol=len(hs), loc="lower left", bbox_to_anchor=(0.01, 0.96), fontsize=7)
     fig.suptitle(title, x=0.01, y=0.99, ha="left", color=INK, fontsize=12)
@@ -237,8 +237,8 @@ def montage(kind, fname, title):
     plt.close(fig)
 
 
-montage("ct", "05_spatial_celltype.png", "Все срезы: клетки, окрашенные по типу")
-montage("counts", "06_spatial_counts.png", "Все срезы: клетки, окрашенные по числу транскриптов")
+montage("ct", "05_spatial_celltype.png", "All sections: cells coloured by type")
+montage("counts", "06_spatial_counts.png", "All sections: cells coloured by transcript count")
 
 # ---------------------------------------------------------------- fig 7: close-up examples, one per condition
 picks = []
@@ -253,7 +253,7 @@ for j, r in enumerate(picks):
         ax = axes[i, j]
         if i == 0:
             ax.scatter(d.x, d.y, s=0.6, c=d.ct.map(CT_COL).astype(str), linewidths=0, rasterized=True)
-            ax.set_title(f"{COND_RU[r.condition]}, {r.disease}\n{r.short_id}\n{r.n_cells:,} клеток", fontsize=8, color=INK)
+            ax.set_title(f"{COND_LAB[r.condition]}, {r.disease}\n{r.short_id}\n{r.n_cells:,} cells", fontsize=8, color=INK)
         elif i == 1:
             sc = ax.scatter(d.x, d.y, s=0.6, c=np.log10(d.counts), cmap="viridis", vmin=1, vmax=3.3, linewidths=0, rasterized=True)
         else:
@@ -264,13 +264,13 @@ for j, r in enumerate(picks):
         if i == 2:
             xmin, ymax = d.x.min(), d.y.max()
             ax.plot([xmin, xmin + 1000], [ymax + 150] * 2, color=INK, lw=2)
-            ax.text(xmin + 500, ymax + 260, "1 мм", ha="center", va="top", fontsize=7)
-axes[0, 0].set_ylabel("тип клетки"); axes[1, 0].set_ylabel("log10 транскриптов"); axes[2, 0].set_ylabel("генов на клетку")
+            ax.text(xmin + 500, ymax + 260, "1 mm", ha="center", va="top", fontsize=7)
+axes[0, 0].set_ylabel("cell type"); axes[1, 0].set_ylabel("log10 transcripts"); axes[2, 0].set_ylabel("genes per cell")
 hs = [plt.Line2D([], [], marker="o", ls="", color=CT_COL[c], label=c, ms=6) for c in CT]
 fig.legend(handles=hs, ncol=8, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=8)
-fig.colorbar(sc, ax=axes[1, :], shrink=0.6, pad=0.01).set_label("log10 транскриптов")
+fig.colorbar(sc, ax=axes[1, :], shrink=0.6, pad=0.01).set_label("log10 transcripts")
 fig.colorbar(plt.cm.ScalarMappable(cmap="magma_r", norm=plt.Normalize(0, np.percentile(cells.genes, 99))),
-             ax=axes[2, :], shrink=0.6, pad=0.01).set_label("генов на клетку")
+             ax=axes[2, :], shrink=0.6, pad=0.01).set_label("genes per cell")
 fig.savefig(FIG / "07_examples.png")
 plt.close(fig)
 
@@ -298,17 +298,17 @@ pd.Series(ref_m).dropna().rename_axis("metric").rename("value").to_csv(OUT / "re
 
 fig, axes = plt.subplots(1, 4, figsize=(14, 3.5))
 axes[0].hist(ref.transcript_counts.clip(upper=np.percentile(ref.transcript_counts, 99.5)), bins=80, color=SLOT[0])
-axes[0].set_xlabel("транскриптов на клетку"); axes[0].set_ylabel("клеток")
-axes[1].hist(ref.cell_area.clip(upper=np.percentile(ref.cell_area, 99.5)), bins=80, color=SLOT[0], label="клетка")
-axes[1].hist(ref.nucleus_area.clip(upper=np.percentile(ref.cell_area, 99.5)), bins=80, histtype="step", lw=2, color=SLOT[1], label="ядро")
-axes[1].set_xlabel("площадь, мкм²"); axes[1].legend()
+axes[0].set_xlabel("transcripts per cell"); axes[0].set_ylabel("cells")
+axes[1].hist(ref.cell_area.clip(upper=np.percentile(ref.cell_area, 99.5)), bins=80, color=SLOT[0], label="cell")
+axes[1].hist(ref.nucleus_area.clip(upper=np.percentile(ref.cell_area, 99.5)), bins=80, histtype="step", lw=2, color=SLOT[1], label="nucleus")
+axes[1].set_xlabel("area, µm²"); axes[1].legend()
 rate = (ref.neg / tot.replace(0, np.nan)).dropna()
 axes[2].hist(rate.clip(upper=0.2), bins=60, color=SLOT[0])
-axes[2].set_xlabel("доля негативных контролей в клетке"); axes[2].set_yscale("log")
+axes[2].set_xlabel("share of negative controls in a cell"); axes[2].set_yscale("log")
 axes[3].scatter(ref.x_centroid, ref.y_centroid, s=0.1, c=np.log10(ref.transcript_counts + 1), cmap="viridis", linewidths=0, rasterized=True)
-axes[3].set_aspect("equal"); axes[3].invert_yaxis(); axes[3].axis("off"); axes[3].set_title("log10 транскриптов", fontsize=9)
-fig.suptitle(f"Эталонный срез 10x (кожа, меланома, панель {n_genes} генов): {len(ref):,} клеток, "
-             f"негативные контроли {ref_m['neg_control_rate_per_cell']*100:.3f}% событий в клетках; "
+axes[3].set_aspect("equal"); axes[3].invert_yaxis(); axes[3].axis("off"); axes[3].set_title("log10 transcripts", fontsize=9)
+fig.suptitle(f"10x reference section (skin, melanoma, {n_genes}-gene panel): {len(ref):,} cells, "
+             f"negative controls {ref_m['neg_control_rate_per_cell']*100:.3f}% of events in cells; "
              f"adjusted neg. probe rate (10x) {ref_m.get('10x_adjusted_negative_control_probe_rate', np.nan)*100:.3f}%",
              x=0.01, ha="left", color=INK, fontsize=11)
 fig.tight_layout()

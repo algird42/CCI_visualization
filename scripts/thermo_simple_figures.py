@@ -25,7 +25,7 @@ def fig(name,title,mapfn,lines,cb):
         if kind=='f': t.text(0,y,txt,fontsize=15,va='top'); y-=0.17
         elif kind=='h': t.text(0,y,txt,fontsize=10.5,va='top',weight='bold'); y-=0.08
         else: t.text(0,y,txt,fontsize=9.6,va='top',color='#333',wrap=True); y-=0.075*(txt.count('\n')+1)
-    f.text(0.01,0.02,'○ красный — разобранный кератиноцит (701, 376)    □ оранжевый — TRM-источник (698, 359)    серые точки — не кератиноциты',fontsize=8.5,color='#555')
+    f.text(0.01,0.02,'○ red = the worked-example keratinocyte (701, 376)    □ orange = TRM source (698, 359)    grey dots = non-keratinocytes',fontsize=8.5,color='#555')
     f.savefig(f'{OUT}/{name}.png',dpi=120,facecolor='white'); plt.close(f)
 def cells(col,norm,kcs=kc,cmap=BLUE):
     def m(a):
@@ -38,33 +38,33 @@ def grid(arr,norm):
         a.scatter(df.x,df.y,s=1.2,c='#999',lw=0,alpha=.5); return im
     return m
 x17=G['PSO-L-CE5__IL17__c']
-fig('01_field','Поле IL-17: x',grid(np.maximum(x17,1e-4),LogNorm(1e-3,3)),[
- ('h','Что это'),('t','Концентрация IL-17 в каждой точке, в единицах Kd:\nx = 1 — рецептор занят наполовину.'),
- ('f',r'$x=\dfrac{c}{0.378}$'),('h','Откуда берётся'),('t','c — решение уравнения поля (шаг 4).\nВход: сырые счёты IL17A + IL17F у TRM, T, NK,\nих координаты и типы клеток.'),
- ('h','Пример'),('t','x = 0.83 у разобранного кератиноцита')],'x, единицы Kd (логарифмическая шкала)')
-fig('02_mu','Химический потенциал IL-17: μ',cells('mu_IL17',Normalize(-7,1)),[
- ('h','Что это'),('t','Насколько сильно цитокин «давит» на рецептор.\n0 — ровно Kd; +2.3 — в 10 раз больше; −2.3 — в 10 раз меньше.'),
- ('f',r'$\mu = \ln x$   (в единицах RT)'),('h','Откуда берётся'),('t','x из шага 4 в вокселе, куда попала клетка.\nДля других цитокинов то же самое со своим x.'),
- ('h','Пример'),('t','μ = ln 0.83 = −0.18')],'μ, RT')
-fig('03_theta_chi','Восприимчивость рецептора IL-17: χ',cells('chi',Normalize(0,0.25)),[
- ('h','Что это'),('t','θ — доля занятых рецепторов. χ — насколько сильно θ\nизменится при небольшом изменении дозы (например, антитело).\nМаксимум 0.25 при θ = 0.5.'),
- ('f',r'$\theta=\dfrac{x}{1+x},\quad \chi=\theta\,(1-\theta)$'),('h','Откуда берётся'),('t','Только x. θ уже используется в SkinSignal (вход GNN).'),
- ('h','Пример'),('t','θ = 0.83 / 1.83 = 0.45;  χ = 0.45 × 0.55 = 0.248\n(почти максимум: клетка очень чувствительна к блокаде IL-17)')],'χ (0 … 0.25)')
-fig('04_omega','Свободная энергия рецепторов: Ω',cells('omega',Normalize(-1.5,0),cmap=BLUE.reversed()),[
- ('h','Что это'),('t','Суммарный сигнал, который клетка ПОЛУЧАЕТ от соседей\nпо всем цитокинам (клетка — приёмник). Чем отрицательнее,\nтем сильнее сигнал. Темнее = сильнее.'),
- ('f',r'$\Omega = -\sum_{r} \ln(1+x_r)$'),('h','Откуда берётся'),('t','x пяти цитокинов в вокселе клетки:\nIL-17, IL-22, TNF, IL-13, IFN-γ.'),
- ('h','Пример'),('t','−[ln 1.83 + ln 1.002 + ln 1.225 + 0 + ln 1.0006] = −0.81')],'Ω, RT')
-fig('05_dF','Свободная энергия относительно здоровой кожи: ΔF',cells('dF_total',LogNorm(1e-2,30)),[
- ('h','Что это'),('t','Насколько цитокиновая среда клетки отличается от здоровой\nкожи. 0 — как в здоровой; больше — дальше от нормы.'),
- ('f',r'$\Delta F=\sum_r \left[x_r\ln\dfrac{x_r}{x_{0,r}}-x_r+x_{0,r}\right]$'),('h','Откуда берётся'),('t','x_r — поле цитокина r у клетки (шаг 4).\nx₀ — средний x у кератиноцитов окна HEALTHY-1\n(для IL-17 он ≈ 0, берётся нижняя граница 0.001).'),
- ('h','Пример'),('t','IL-17: 0.83·ln(0.83/0.001) − 0.83 + 0.001 = 4.78;\nостальные вместе ≈ 0.002;  ΔF = 4.78')],'ΔF, RT (логарифмическая шкала)')
+fig('01_field','IL-17 field: x',grid(np.maximum(x17,1e-4),LogNorm(1e-3,3)),[
+ ('h','What it is'),('t','IL-17 concentration at each point, in units of Kd:\nx = 1 means the receptor is half occupied.'),
+ ('f',r'$x=\dfrac{c}{0.378}$'),('h','Where it comes from'),('t','c is the solution of the field equation (step 4).\nInput: raw IL17A + IL17F counts in TRM, T and NK cells,\ntheir coordinates and cell types.'),
+ ('h','Example'),('t','x = 0.83 for the worked-example keratinocyte')],'x, units of Kd (log scale)')
+fig('02_mu','IL-17 chemical potential: μ',cells('mu_IL17',Normalize(-7,1)),[
+ ('h','What it is'),('t','How hard the cytokine "pushes" on the receptor.\n0 = exactly Kd; +2.3 = 10 times more; −2.3 = 10 times less.'),
+ ('f',r'$\mu = \ln x$   (in units of RT)'),('h','Where it comes from'),('t','x from step 4 in the voxel the cell falls into.\nThe same for other cytokines with their own x.'),
+ ('h','Example'),('t','μ = ln 0.83 = −0.18')],'μ, RT')
+fig('03_theta_chi','IL-17 receptor susceptibility: χ',cells('chi',Normalize(0,0.25)),[
+ ('h','What it is'),('t','θ is the share of occupied receptors. χ is how much θ\nchanges for a small change in dose (for example, an antibody).\nMaximum 0.25 at θ = 0.5.'),
+ ('f',r'$\theta=\dfrac{x}{1+x},\quad \chi=\theta\,(1-\theta)$'),('h','Where it comes from'),('t','Only x. θ is already used in SkinSignal (GNN input).'),
+ ('h','Example'),('t','θ = 0.83 / 1.83 = 0.45;  χ = 0.45 × 0.55 = 0.248\n(near the maximum: the cell is very sensitive to IL-17 blockade)')],'χ (0 … 0.25)')
+fig('04_omega','Receptor free energy: Ω',cells('omega',Normalize(-1.5,0),cmap=BLUE.reversed()),[
+ ('h','What it is'),('t','Total signal the cell RECEIVES from its neighbours\nacross all cytokines (the cell as receiver). The more negative,\nthe stronger the signal. Darker = stronger.'),
+ ('f',r'$\Omega = -\sum_{r} \ln(1+x_r)$'),('h','Where it comes from'),('t','x of five cytokines in the cell\'s voxel:\nIL-17, IL-22, TNF, IL-13, IFN-γ.'),
+ ('h','Example'),('t','−[ln 1.83 + ln 1.002 + ln 1.225 + 0 + ln 1.0006] = −0.81')],'Ω, RT')
+fig('05_dF','Free energy relative to healthy skin: ΔF',cells('dF_total',LogNorm(1e-2,30)),[
+ ('h','What it is'),('t','How far the cell\'s cytokine environment is from healthy\nskin. 0 = as in healthy skin; larger = further from normal.'),
+ ('f',r'$\Delta F=\sum_r \left[x_r\ln\dfrac{x_r}{x_{0,r}}-x_r+x_{0,r}\right]$'),('h','Where it comes from'),('t','x_r is the field of cytokine r at the cell (step 4).\nx₀ is the mean x of keratinocytes in the HEALTHY-1 window\n(for IL-17 it is ≈ 0, so a floor of 0.001 is used).'),
+ ('h','Example'),('t','IL-17: 0.83·ln(0.83/0.001) − 0.83 + 0.001 = 4.78;\nthe others together ≈ 0.002;  ΔF = 4.78')],'ΔF, RT (log scale)')
 sg=sum(G[f'PSO-L-CE5__{c}__s_tot'] for c in tf.KCF)
-fig('06_sigma','Производство энтропии: σ',grid(np.maximum(sg,1e-4),LogNorm(1e-3,3)),[
- ('h','Что это'),('t','Сколько «стоит» поддерживать неравномерность цитокина\nв этой точке. Высоко у источников и на краях ниш.'),
- ('f',r'$\sigma=\sum_r\left[\dfrac{|\nabla x_r|^2}{x_r}+(u+k)(x_r-x_{0,r})\ln\dfrac{x_r}{x_{0,r}}\right]$'),('h','Откуда берётся'),('t','∇x — разность x с соседями по сетке (наклон поля),\nu — поглощение из шага 3, k = 0.0256, x₀ — как для ΔF.'),
- ('h','Пример'),('t','IL-17: наклон (−0.16, −0.30) → 0.115/0.83 = 0.14;\nзахват+распад: 0.106·0.83·ln 834 = 0.59;  σ = 0.75')],'σ (логарифмическая шкала)')
-fig('07_info','Информация рецепторов: I, бит',cells('info_bits',Normalize(0,1.5)),[
- ('h','Что это'),('t','Сколько бит «знает» рецептор клетки о том, где она\nнаходится в узоре цитокинов. Среднее по клеткам —\nвзаимная информация. kT·ln2 на бит — цена Ландауэра.'),
- ('f',r'$I=\sum_r \mathrm{KL}\left(\theta_r\,\|\,\bar\theta_r\right)$'),('h','Откуда берётся'),('t','θ_r клетки и θ̄_r — средняя занятость по всем\nкератиноцитам окна (для IL-17 θ̄ = 0.057).\nKL(p‖q) = p·log₂(p/q) + (1−p)·log₂((1−p)/(1−q)).'),
- ('h','Пример'),('t','IL-17: 0.45·log₂(0.45/0.057) + 0.55·log₂(0.55/0.943) = 0.93;\nIL-22, TNF, IFN-γ вместе ≈ 0.05;  I = 0.97 бит')],'I, бит')
+fig('06_sigma','Entropy production: σ',grid(np.maximum(sg,1e-4),LogNorm(1e-3,3)),[
+ ('h','What it is'),('t','How much it "costs" to keep the cytokine uneven\nat this point. High at sources and at niche edges.'),
+ ('f',r'$\sigma=\sum_r\left[\dfrac{|\nabla x_r|^2}{x_r}+(u+k)(x_r-x_{0,r})\ln\dfrac{x_r}{x_{0,r}}\right]$'),('h','Where it comes from'),('t','∇x is the difference of x from grid neighbours (field slope),\nu is uptake from step 3, k = 0.0256, x₀ as for ΔF.'),
+ ('h','Example'),('t','IL-17: slope (−0.16, −0.30) → 0.115/0.83 = 0.14;\nuptake + decay: 0.106·0.83·ln 834 = 0.59;  σ = 0.75')],'σ (log scale)')
+fig('07_info','Receptor information: I, bits',cells('info_bits',Normalize(0,1.5)),[
+ ('h','What it is'),('t','How many bits the cell\'s receptor "knows" about where it\nsits in the cytokine pattern. The mean over cells is the\nmutual information. kT·ln2 per bit is the Landauer cost.'),
+ ('f',r'$I=\sum_r \mathrm{KL}\left(\theta_r\,\|\,\bar\theta_r\right)$'),('h','Where it comes from'),('t','θ_r of the cell and θ̄_r, the mean occupancy over all\nkeratinocytes of the window (for IL-17 θ̄ = 0.057).\nKL(p‖q) = p·log₂(p/q) + (1−p)·log₂((1−p)/(1−q)).'),
+ ('h','Example'),('t','IL-17: 0.45·log₂(0.45/0.057) + 0.55·log₂(0.55/0.943) = 0.93;\nIL-22, TNF, IFN-γ together ≈ 0.05;  I = 0.97 bits')],'I, bits')
 print(sorted(os.listdir(OUT)))

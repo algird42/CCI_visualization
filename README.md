@@ -1,11 +1,30 @@
 # SkinSignal: cell-cell communication in lesional and non-lesional skin
 
-**English** · [Русский](README.ru.md)
-
 A portfolio demo of how cell-cell communication (cell-cell interaction, CCI) changes in skin with psoriasis and atopic dermatitis (AD), and what happens when you "poke" the tissue: block a cytokine, inject one or remove cells. Everything is computed in the browser on real Xenium 5k sections.
 
-**Live page:** [SkinSignal Perturbation Studio](https://algird42.github.io/CCI_visualization/web/studio/) (GitHub Pages, English and Russian). Source: `web/studio/index.html` + `web/studio/data/`.
-**Plan:** [docs/PLAN.md](docs/PLAN.md). **Reports:** [reports/STAGE2_CCI.md](reports/STAGE2_CCI.md), [docs/RESPONSE_MODEL.md](docs/RESPONSE_MODEL.md) (in Russian).
+### ▶ [Open the live demo: SkinSignal Perturbation Studio](https://algird42.github.io/CCI_visualization/web/studio/)
+
+[![SkinSignal Perturbation Studio: a psoriasis plaque before and after a virtual anti-IL-17A antibody](docs/img/studio.jpg)](https://algird42.github.io/CCI_visualization/web/studio/)
+
+*Psoriasis plaque (Xenium section PSO-L-CE5). Left half: the tissue as measured. Right half: the model's prediction after an anti-IL-17A antibody inside the dashed circle. Tiles on the right: predicted change of the keratinocyte response programs inside the circle.*
+
+Runs as a static page (GitHub Pages), no install; to run it locally see [below](#running-the-page-locally). Source: `web/studio/index.html` + `web/studio/data/`.
+**Plan:** [docs/PLAN.md](docs/PLAN.md). **Reports:** [reports/STAGE2_CCI.md](reports/STAGE2_CCI.md), [docs/RESPONSE_MODEL.md](docs/RESPONSE_MODEL.md).
+
+## Guided tour: lesional vs non-lesional psoriasis (5 minutes)
+
+The page mixes two kinds of results. **Measured** = patient data (Xenium sections, scRNA-seq). **Model** = computed in the browser from those data. Panels carry a matching tag: a blue "Patient data, not the model" tag, or a yellow dashed "Inside the circle only" tag for model output.
+
+Every step starts from a card in the "Start here: ready-made views" gallery at the top of the page.
+
+| Step | Card to click | What you see | Measured or model |
+|---|---|---|---|
+| 1 | **IL-17 from resident T cells to keratinocytes** | Two communication circles: non-lesional skin on the left, plaque on the right. IL-17A/F arcs from resident memory T cells (TRM) to keratinocytes appear only in the plaque: significant in 46% of plaque samples vs 4% of non-lesional ones (FDR 0.028). | **Measured.** scRNA-seq of patient samples, LIANA+ per sample, Mann–Whitney + FDR. Inferred from mRNA, so a hypothesis about signalling, not a protein measurement. |
+| 2 | **Inflamed keratinocytes in a plaque** | Every keratinocyte of the plaque coloured by its IL-17 response program (DEFB4A, SERPINB4…). Then pick `PSO-NL-CE5` (non-lesional skin of the same donor) in *Tissue section*: the program is low almost everywhere. | **Measured.** Gene expression of real Xenium cells at their real positions. |
+| 3 | **Block IL-17A in part of a plaque** | Back on the plaque, an antibody soaks up IL-17 inside the circle. The right half and the tiles show the predicted response: the IL-17 program falls by about 45% of its excess over non-lesional skin. | **Model.** Cytokine diffusion field + graph neural network (GraphSAGE) trained on 556,101 keratinocytes from 25 donors. A scenario, not an experiment. |
+| 4 | **Virtual drug vs real treatment** | The model's anti-IL-17A against the same donors' sections after 8 weeks of real treatment: the right direction (IL-17 program falls most), about one fifth of the size (−0.21 vs −1.16 SD). | **Both:** model prediction next to the measured change. |
+
+The "How to read this dashboard" panel at the top of the page explains every panel, the data and the methods.
 
 ## What's inside
 
@@ -86,7 +105,7 @@ Full list of sources, licences and sizes: [data/DATASETS.md](data/DATASETS.md).
 ## Running the page locally
 ```bash
 python -m http.server 8000   # from the repository root
-# open http://localhost:8000/web/studio/  (add ?lang=ru for Russian)
+# open http://localhost:8000/web/studio/
 ```
 
 ## License

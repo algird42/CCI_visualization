@@ -28,13 +28,13 @@ for a, (g, cyt) in zip(ax.ravel(), GENES):
     a.set_xlim(0, 1000); a.set_ylim(560, 0); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
     for s in a.spines.values():
         s.set_visible(False)
-    a.set_title(f"{g}  →  поле {cyt}\nисточников с счётом > 0: {int(((v > 0) & used).sum())}; транскриптов: {int(v[used].sum())}",
+    a.set_title(f"{g}  →  {cyt} field\nsources with count > 0: {int(((v > 0) & used).sum())}; transcripts: {int(v[used].sum())}",
                 loc="left", fontsize=9.5)
 h = [plt.scatter([], [], s=14 + 6 * k, c=cl, edgecolors="#0e3d7e", lw=.4) for k, cl in enumerate(COL, 1)]
 h += [plt.scatter([], [], s=14, marker="x", c="#c0504d"), plt.scatter([], [], s=8, c="#e4e4e4")]
-fig.legend(h, ["1 транскрипт", "2", "3", "4 и больше", "счёт есть, но тип клетки не источник (в расчёт не идёт)", "остальные клетки"],
+fig.legend(h, ["1 transcript", "2", "3", "4 or more", "has counts, but the cell type is not a source (not used)", "other cells"],
            loc="lower center", ncol=6, frameon=False, fontsize=9.5)
-fig.suptitle(f"Сырые счёты генов-цитокинов, которые идут в источники s (окно {W}, {len(xy)} клеток)", x=.01, ha="left", fontsize=12)
+fig.suptitle(f"Raw counts of the cytokine genes that feed the sources s (window {W}, {len(xy)} cells)", x=.01, ha="left", fontsize=12)
 fig.subplots_adjust(left=.01, right=.99, top=.86, bottom=.08, wspace=.08, hspace=.32)
 fig.savefig(OUT / f"00_expression_{W}.png", dpi=120, facecolor="white")
 print(OUT / f"00_expression_{W}.png")

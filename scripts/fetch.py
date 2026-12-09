@@ -1,9 +1,9 @@
-"""Устойчивая докачка всех нужных файлов (переживает обрывы связи и перезапуски).
+"""Resumable download of all required files (survives dropped connections and restarts).
 
-Каждый файл качается в <имя>.part с докачкой по Range и переименовывается только
-после проверки размера. Уже готовые файлы проверяются по размеру и пропускаются.
-Выход 0, когда всё скачано; 1, если что-то не удалось (обёртка fetch_all.sh повторит).
-Запуск: python3 scripts/fetch.py
+Each file is downloaded to <name>.part, resumed with Range requests, and renamed only
+after its size is checked. Finished files are checked by size and skipped.
+Exit 0 when everything is downloaded; 1 if something failed (the fetch_all.sh wrapper retries).
+Run: python3 scripts/fetch.py
 """
 import os, sys, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
@@ -21,7 +21,7 @@ def manifest(name):
 
 
 def jobs():
-    # порядок = приоритет: Xenium 5k summary -> scRNA -> 10x preview -> GSE162183 -> посрезовые Xenium
+    # order = priority: Xenium 5k summary -> scRNA -> 10x preview -> GSE162183 -> per-section Xenium
     yield from manifest("combined")
     yield from manifest("scrna")
     d = RAW / "xenium_10x_hskin_melanoma"
@@ -38,7 +38,7 @@ def fetch(url, dest, size):
         return True
     part = dest.with_name(dest.name + ".part")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.exists():  # готовый файл без известного размера, либо недокачанный старым скриптом
+    if dest.exists():  # finished file with no known size, or one left incomplete by the old script
         if size is None and not part.exists():
             return True
         dest.replace(part)
@@ -51,7 +51,7 @@ def fetch(url, dest, size):
         req = urllib.request.Request(url, headers={"Range": f"bytes={have}-", "User-Agent": "curl/8"})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
-                if r.status == 200 and have:  # сервер не умеет Range -> заново
+                if r.status == 200 and have:  # server does not support Range -> start over
                     have = 0; mode = "wb"
                 else:
                     mode = "ab"
@@ -65,7 +65,7 @@ def fetch(url, dest, size):
             if part.stat().st_size == total:
                 part.replace(dest); return True
         except urllib.error.HTTPError as e:
-            if e.code == 416 and size is None and have:  # уже полностью
+            if e.code == 416 and size is None and have:  # already complete
                 part.replace(dest); return True
             if e.code in (403, 404):
                 print(f"HTTP {e.code} {url}", flush=True); return False

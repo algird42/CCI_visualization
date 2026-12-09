@@ -14,14 +14,14 @@ BLUE = LinearSegmentedColormap.from_list("blue", ["#f4f8fe", "#cce3fd", "#84b9f3
 INK, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 plt.rcParams.update({"font.size": 9, "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
                      "axes.edgecolor": GRID, "font.family": "DejaVu Sans"})
-WIN = [("HEALTHY-1", "Здоровая кожа"), ("PSO-L-CE5", "Псориаз, очаг (CE5)"), ("AD-L-BK22", "Атопический дерматит, очаг")]
+WIN = [("HEALTHY-1", "Healthy skin"), ("PSO-L-CE5", "Psoriasis, lesion (CE5)"), ("AD-L-BK22", "Atopic dermatitis, lesion")]
 KCF = ["IL17", "IL22", "TNF", "IL13", "IFNG"]
 
 
 def maps():
     G = np.load(OUT / "grids.npz")
-    cols = [("mu", "μ лиганда IL-17 = ln(c/Kd), RT"), ("sigma", "Производство энтропии σ (все 5 цитокинов)"),
-            ("dF", "ΔF клетки относительно здоровой кожи"), ("info", "Информация рецепторов, бит")]
+    cols = [("mu", "IL-17 ligand μ = ln(c/Kd), RT"), ("sigma", "Entropy production σ (all 5 cytokines)"),
+            ("dF", "Cell ΔF relative to healthy skin"), ("info", "Receptor information, bits")]
     fig, ax = plt.subplots(len(WIN), 4, figsize=(17, 2.75 * len(WIN) + .9))
     norms = {"mu": Normalize(-8, 1), "sigma": LogNorm(1e-4, 1), "dF": LogNorm(1e-2, 30), "info": Normalize(0, 1.5)}
     ims = {}
@@ -48,18 +48,18 @@ def maps():
     for j, (k, _) in enumerate(cols):
         cb = fig.colorbar(ims[k], ax=ax[:, j], orientation="horizontal", fraction=.035, pad=.03)
         cb.outline.set_visible(False)
-    fig.suptitle("Термодинамические скоры поверх поля цитокинов (окна 1000×560 мкм Xenium 5k, λ = 50 мкм). "
-                 "Серые точки — не кератиноциты.", x=.01, ha="left", fontsize=11)
+    fig.suptitle("Thermodynamic scores on top of the cytokine field (1000×560 µm Xenium 5k windows, λ = 50 µm). "
+                 "Grey dots are non-keratinocytes.", x=.01, ha="left", fontsize=11)
     fig.savefig(OUT / "thermo_maps.png", dpi=130, bbox_inches="tight", facecolor="white")
 
 
 def bars():
     S = pd.read_csv(OUT / "summary.tsv", sep="\t")
-    names = {"HEALTHY-1": "Здоровая", "PSO-NL-CE5": "Псориаз НО", "PSO-L-CE5": "Псориаз О (CE5)", "PSO-L-CE4": "Псориаз О (CE4)",
-             "AD-NL-BK22": "АД НО", "AD-L-BK22": "АД О"}
-    met = [("mean_dF_total", "ΔF, среднее по KC"), ("sigma_tissue_per_voxel", "σ ткани на воксель"),
-           ("pattern_F_per_voxel", "Свободная энергия узора"), ("mean_info_bits", "Информация, бит/KC\n(= граница Ландауэра, kT ln2)"),
-           ("mean_U_landscape", "Ландшафт U = −ln p, среднее по KC")]
+    names = {"HEALTHY-1": "Healthy", "PSO-NL-CE5": "Psoriasis NL", "PSO-L-CE5": "Psoriasis L (CE5)", "PSO-L-CE4": "Psoriasis L (CE4)",
+             "AD-NL-BK22": "AD NL", "AD-L-BK22": "AD L"}
+    met = [("mean_dF_total", "ΔF, mean over KC"), ("sigma_tissue_per_voxel", "tissue σ per voxel"),
+           ("pattern_F_per_voxel", "Pattern free energy"), ("mean_info_bits", "Information, bits / KC\n(= Landauer bound, kT ln2)"),
+           ("mean_U_landscape", "Landscape U = −ln p, mean over KC")]
     fig, ax = plt.subplots(1, len(met), figsize=(17, 3.6))
     y = np.arange(len(S))
     for a, (c, t) in zip(ax, met):
@@ -74,7 +74,7 @@ def bars():
             a.spines[s].set_visible(False)
         for yi, vi in zip(y, v):
             a.text(vi, yi, f" {vi:.3g}", va="center", fontsize=8, color=INK)
-    fig.text(.01, -.04, "Тёмные столбцы — очаги поражения, светлые — здоровая и непоражённая кожа (НО). Ось x в логарифмическом масштабе, кроме информации и ландшафта.",
+    fig.text(.01, -.04, "Dark bars are lesions, light bars healthy and non-lesional (NL) skin. The x axis is logarithmic except for information and landscape.",
              fontsize=9, color=MUTED)
     fig.savefig(OUT / "thermo_sections.png", dpi=130, bbox_inches="tight", facecolor="white")
 
