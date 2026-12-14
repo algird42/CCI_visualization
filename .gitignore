@@ -24,3 +24,9 @@ reports/thermo/grids.npz
 reports/thermo/landscape_kc.tsv
 reports/thermo/visium_spots.tsv
 reports/thermo/hotspots/kc_*.tsv
+
+# full-size QC figures (webp versions in reports/qc_xenium/web/ are in git)
+reports/qc_xenium/figs/
+
+# private API access file, never commit
+research-access-olga.json
