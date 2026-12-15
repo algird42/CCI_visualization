@@ -1,0 +1,18 @@
+pathway	label	verdict	ligand_best	ligand_det_senders	receptor_complex	receptor_state	relay_on_panel	targets_detected	cascade_ligands
+IL13	IL-13 / IL-4 (type 2)	blockable	IL13	0.00561	IL4R+IL13RA1	ok	5/5	4/9	
+TNF	TNF	blockable	TNF	0.03234	TNFRSF1A	ok	10/11	4/12	
+CCL20	CCL20 (recruits T cells)	no	CCL20	0.00415	CCR6	ok	2/2	0/3	IL22
+CXCL8	CXCL8 / CXCL1 (recruits neutrophils)	no	CXCL2	0.00356	CXCR1	weak	1/1	0/2	IL1B,TNF
+CXCL9	CXCL9/10/11 (recruits Th1)	no	CXCL9	0.00898	CXCR3	ok	1/1	0/1	
+IFN1	Type I IFN	no	IFNL1	0.0006	IFNAR1+IFNAR2	weak	5/6	6/8	
+IFNG	IFN-gamma	no	IFNG	0.00329	IFNGR1+IFNGR2	ok	4/4	3/8	
+IL17	IL-17A/F	no	IL17F	0.00239	IL17RA	ok	6/8	5/13	IL36G
+IL1B	IL-1 beta	no	IL1B	0.00345	IL1R1+IL1RAP	ok	5/5	0/6	
+IL31	IL-31 (itch)	no	IL31	7e-05		none	3/3	0/2	
+IL33	IL-33 (alarmin)	no	IL33	0.02554	IL1RL1+IL1RAP	ok	3/3	0/3	IL13
+OSM	Oncostatin M	no	OSM	0.00421	IL6R+IL6ST	ok	4/4	1/4	
+IL22	IL-22	partial	IL22	0.01462	IL22RA1+IL10RB	ok	3/3	2/8	
+IL23	IL-23	partial	IL12B	0.00588	IL23R+IL12RB1	weak	5/5	1/5	IL22
+IL36	IL-36	partial	IL36G	0.06879	IL1RL2+IL1RAP	ok	5/5	2/6	IL36G
+TGFB	TGF-beta	partial	TGFB1	0.02981	TGFBR1+TGFBR2	ok	5/5	1/5	
+TSLP	TSLP	partial	TSLP	0.01032		none	4/4	1/4	

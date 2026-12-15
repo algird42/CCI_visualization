@@ -262,6 +262,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <p class="hint" id="dsd" style="margin-top:6px"></p>
    <label for="sl">Tissue section</label>
    <select id="sl"></select>
+   <a id="pathmap" href="pathways/">TNF / IL-17A · Pathway map →</a>
    <p class="hint" style="margin-top:6px">Changes the whole map and switches the measured panel below to this disease.</p>
    <label for="pert">Intervention</label>
    <select id="pert"></select>
@@ -299,7 +300,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <span class="scope c">Inside the circle only</span>
    <p class="fig-l" style="margin-bottom:8px">Change in the cells inside the circle, after vs before. “Back to healthy” = how much of the gap between this section and healthy skin the intervention closes.</p>
    <div class="figs" id="figs"></div>
-   <h2>Signals in the circle</h2>
+   <p id="gene36" class="fig-l"></p><h2>Signals in the circle</h2>
    <p class="fig-l" style="margin-bottom:10px">Ligand–receptor score summed over the circle, hollow = before, filled = after. The blocked signal should drop most.</p>
    <div class="rows" id="lr"></div>
   </aside>
@@ -345,6 +346,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
  <details class="note" id="vbio"><summary>Virtual biologic vs real treatment (Haniffa week 8 / week 12 sections)</summary><div id="vbb">Loading…</div></details>
  <details class="note" id="mcard"><summary>How well does the keratinocyte response model predict? (held-out donors)</summary><div id="mcb">Loading…</div></details>
 </div>
+<script src="signal-model.js"></script>
 <script>
 {
 const NUM='en',UM=' µm';
@@ -377,7 +379,7 @@ const TYPES=[
  {id:'NEU',label:'Neutrophil',c:'#e24d8b'},
  {id:'OTH',label:'Other / unassigned',c:'#55505f'},
  {id:'INJ',label:'Injected cytokine',c:'#ffd166'}];
-const G2T={KC_basal:'KCb',KC_suprabasal:'KCs',KC_appendage:'APP',Melanocyte:'MEL',Fibroblast:'FIB',Endothelial:'END',Pericyte_SMC:'PER',Schwann_neural:'SCH',T_TRM:'TH17',Treg:'T',T_other:'T',ILC_NK:'NK',B_plasma:'B',DC:'DC',LC:'DC',Mono_Mac:'MAC',Mast_cell:'MAST',Neutrophil:'NEU'};
+
 // atlas CCI groups (src/cci/celltypes.py), for the measured network
 const GCOL={T_cell:'#e0303f',KC_basal:'#1f6f8b',KC_suprabasal:'#5fa8c9',KC_appendage:'#a6cee3',Melanocyte:'#6a3d9a',Fibroblast:'#b8860b',Endothelial:'#d95f02',Pericyte_SMC:'#f4a261',Schwann_neural:'#8c6d31',T_TRM:'#e0303f',Treg:'#fb9a99',T_other:'#d6604d',ILC_NK:'#e78ac3',B_plasma:'#9b59b6',DC:'#2ca02c',LC:'#98df8a',Mono_Mac:'#17becf',Mast_cell:'#bcbd22',Other:'#9e9e9e'};
 const COND={
@@ -423,89 +425,10 @@ function realTissue(rec){
  const cond=rec.condition==='lesional'?'psoriasis':rec.condition==='nonlesional'?'nonlesional':'healthy';
  return {cond,id:rec.id,expr:rec.expr||null,prog:rec.prog||null,label:secLabel(rec),disease:rec.disease,sample:rec.sample_id,cells,...nbrs(cells)};
 }
-const sig=z=>1/(1+Math.exp(-z));
-// ---- Layer 1: ligand field model ----
-// keratinocyte response weights fitted on 383k KC from 109 Haniffa Xenium sections (scripts/train_response.py)
-const KW={b:-3.5726,s:1.1338,IL17:7.8821,IL22:1.2021,TNF:0.2353,IL13:0}; // fitted IL-13 weight was -0.29 (AD sections have IL-13 but a low score built from IL-17 target genes); set to 0, a cytokine is not made protective by confounding
-// For each cytokine, the steady state of  D∇²c − k·c − u(x)·c + s(x) = 0  on an 8 µm grid (red-black SOR, no-flux edges).
-// s: secretion of source cells = type weight × (baseline + measured transcripts of that cytokine), × T-cell activation for T-cell cytokines;
-// k = D/λ² (λ = signal range slider); u: uptake by receptor-bearing cells; an antibody adds a sink inside the circle;
-// a receptor blocker removes uptake and signalling there. Field units: see fieldRef.
-const FL=[
- {id:'IL23',lab:'IL-23',lr:'IL23A-IL23R',genes:['IL23A'],src:{DC:1,MAC:.3},rcv:['TH17','T']},
- {id:'IL17',base:0,lab:'IL-17A/F',lr:'IL17A-IL17RA',genes:['IL17A','IL17F'],src:{TH17:1,T:.3,NK:.3},gate:1,rcv:['KCb','KCs']},
- {id:'IL22',base:0,lab:'IL-22',lr:'IL22-IL22RA1',genes:['IL22'],src:{TH17:.6,T:.3,NK:.4},gate:1,rcv:['KCb','KCs']},
- {id:'TNF',base:.1,lab:'TNF',lr:'TNF-TNFRSF1A',genes:['TNF'],src:{DC:.6,MAC:.6,TH17:.3,T:.2},gate:1,rcv:['KCb','KCs']},
- {id:'IL13',base:0,lab:'IL-13 / IL-4',lr:'IL13-IL4R',genes:['IL13','IL4'],src:{TH17:.6,T:.4,MAST:.5,NK:.3},gate:1,rcv:['KCb','KCs']},
- {id:'IFNG',base:0,lab:'IFN-γ',lr:'IFNG-IFNGR1',genes:['IFNG'],src:{TH17:.5,T:.5,NK:.6},gate:1,rcv:['KCb','KCs']},
- {id:'CXCL8',kh:20,lab:'CXCL8',lr:'CXCL8-CXCR2',genes:[],src:{KCb:1,KCs:1},kc:1,rcv:['NEU']},
- {id:'CCL20',kh:20,lab:'CCL20',lr:'CCL20-CCR6',genes:['CCL20'],src:{KCb:1,KCs:1},kc:1,rcv:['TH17','DC']}];
-const FLI=Object.fromEntries(FL.map(f=>[f.id,f]));
-const PERTS=[
- {k:'none',label:'No intervention'},
- {k:'ab',t:'IL23',label:'Anti-IL-23 antibody (neutralises IL-23)'},
- {k:'ab',t:'IL17',label:'Anti-IL-17A antibody (neutralises IL-17)'},
- {k:'ab',t:'TNF',label:'Anti-TNF antibody (neutralises TNF)'},
- {k:'rcpt',t:'IL13',label:'Anti-IL-4Rα (blocks the IL-4 / IL-13 receptor)'},
- {k:'inj',t:'IL17',label:'IL-17A injected at the circle centre'},
- {k:'inj',t:'IL23',label:'IL-23 injected at the circle centre'},
- {k:'inj',t:'IL13',label:'IL-13 injected at the circle centre'},
- {k:'remove',t:'TH17',label:'Remove TRM cells'},
- {k:'remove',t:'DC',label:'Remove dendritic cells'},
- {k:'remove',t:'NEU',label:'Remove neutrophils'}];
-// receptor occupancy x/(1+x): half-occupied at x = 1
-const occ=x=>x/(1+x);
-const GH=8,BASE=.3,UPT=.08,KAB=.6,INJ=40,TGATE=['TH17','T','NK'];
-function solve(nx,ny,src,upt,lam){
- const c=new Float32Array(nx*ny),k=(GH/lam)**2,om=1.9;
- for(let it=0;it<500;it++){let dm=0,mx=1e-12;
-  for(let col=0;col<2;col++)for(let y=0;y<ny;y++){const r=y*nx;for(let x=(y+col)&1;x<nx;x+=2){const i=r+x;
-   let nb=0,q=0;if(x>0){nb+=c[i-1];q++}if(x<nx-1){nb+=c[i+1];q++}if(y>0){nb+=c[i-nx];q++}if(y<ny-1){nb+=c[i+nx];q++}
-   const d=om*((nb+src[i])/(q+k+upt[i])-c[i]);c[i]+=d;const ad=d<0?-d:d;if(ad>dm)dm=ad;if(c[i]>mx)mx=c[i]}}
-  if(it>20&&dm<2e-4*mx)break}
- return c}
-// One scenario. ref: {IL17:level,...} or null to measure this section's own levels (used for the reference section).
-function simulate(T,pert,cx,cy,R,lam,ref){
- const C=T.cells,n=C.length,nx=Math.floor(W/GH)+1,ny=Math.floor(H/GH)+1,N=nx*ny,ty=C.map(c=>c.type);
- const vox=C.map(c=>Math.min(ny-1,Math.max(0,Math.round(c.y/GH)))*nx+Math.min(nx-1,Math.max(0,Math.round(c.x/GH))));
- const alive=new Uint8Array(n).fill(1),w=new Float32Array(n),inR=new Uint8Array(n);
- for(let i=0;i<n;i++){const d=Math.hypot(C[i].x-cx,C[i].y-cy);inR[i]=d<=R;w[i]=d<=R?1:Math.exp(-(d-R)/15);
-  if(pert.k==='remove'&&ty[i]===pert.t&&inR[i])alive[i]=0}
- const wv=new Float32Array(N);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const d=Math.hypot(x*GH-cx,y*GH-cy);wv[y*nx+x]=d<=R?1:Math.exp(-(d-R)/15)}
- const cnt={};for(const f of FL){const m=new Float32Array(n);for(const g of f.genes)for(const [i,v] of (T.expr&&T.expr[g]||[]))if(i<n)m[i]+=v;cnt[f.id]=m}
- const X={},F={},SRC={},R0=ref||{},aT=new Float32Array(n),sK=new Float32Array(n),aN=new Float32Array(n);
- const field=f=>{const src=new Float32Array(N),upt=new Float32Array(N),s=new Float32Array(n),rb=pert.k==='rcpt'&&pert.t===f.id;
-  for(let i=0;i<n;i++){if(!alive[i])continue;const wt=f.src[ty[i]];
-   if(wt){let v=wt*((f.base??BASE)+cnt[f.id][i]);if(f.gate&&TGATE.includes(ty[i]))v*=.2+.8*aT[i];if(f.kc)v*=sK[i];s[i]=v;src[vox[i]]+=v}
-   if(f.rcv.includes(ty[i]))upt[vox[i]]+=UPT*(rb?1-w[i]:1)}
-  if(pert.k==='ab'&&pert.t===f.id)for(let v=0;v<N;v++)upt[v]+=KAB*wv[v];
-  let inj=null;if(pert.k==='inj'&&pert.t===f.id){inj=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(Math.hypot(x*GH-cx,y*GH-cy)<=12)inj.push(y*nx+x);inj.forEach(v=>src[v]+=INJ/inj.length)}
-  const c=solve(nx,ny,src,upt,lam);let lv=R0[f.id];
-  if(lv==null){const v=[];for(let i=0;i<n;i++)if(f.rcv.includes(ty[i]))v.push(c[vox[i]]);v.sort((a,b)=>a-b);lv=R0[f.id]=Math.max(1e-6,v.length?v[Math.floor(v.length*.9)]:1)}
-  for(let v=0;v<N;v++)c[v]/=lv;
-  const x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=c[vox[i]]*(rb?1-w[i]:1);
-  F[f.id]=c;X[f.id]=x;SRC[f.id]={s,inj:inj&&inj.length?1:0}};
- field(FLI.IL23);for(let i=0;i<n;i++)if(TGATE.includes(ty[i])&&alive[i])aT[i]=sig(4*(occ(X.IL23[i])-.4));
- for(const id of ['IL17','IL22','TNF','IL13','IFNG'])field(FLI[id]);
- for(let i=0;i<n;i++)if((ty[i]==='KCb'||ty[i]==='KCs')&&alive[i])sK[i]=sig(KW.b+KW.s*(ty[i]==='KCs')+KW.IL17*occ(X.IL17[i])+KW.IL22*occ(X.IL22[i])+KW.TNF*occ(X.TNF[i])+KW.IL13*occ(X.IL13[i]));
- field(FLI.CXCL8);field(FLI.CCL20);
- for(let i=0;i<n;i++)if(ty[i]==='NEU'&&alive[i])aN[i]=sig(-2+3*occ(X.CXCL8[i]));
- const state=C.map((c,i)=>!alive[i]?null:TGATE.includes(c.type)?aT[i]:c.type==='NEU'?aN[i]:(c.type==='KCb'||c.type==='KCs')?sK[i]:null);
- // who sends what: share each receiver's signal among source cells by a distance kernel (the field is linear in its sources)
- const inter=[],cut=4*lam;
- for(const f of FL){const S0=SRC[f.id],src=[];for(let j=0;j<n;j++)if(S0.s[j]>0)src.push(j);const acc={};
-  for(let i=0;i<n;i++){if(!inR[i]||!alive[i]||!f.rcv.includes(ty[i]))continue;const sigv=X[f.id][i];if(!(sigv>0))continue;
-   const sh={};let tot=0;
-   for(const j of src){const d=Math.hypot(C[j].x-C[i].x,C[j].y-C[i].y);if(d>cut)continue;const v=S0.s[j]*Math.exp(-d/lam)/Math.sqrt(d+4);sh[ty[j]]=(sh[ty[j]]||0)+v;tot+=v}
-   if(S0.inj){const d=Math.hypot(cx-C[i].x,cy-C[i].y);if(d<=cut){const v=INJ*Math.exp(-d/lam)/Math.sqrt(d+4);sh.INJ=(sh.INJ||0)+v;tot+=v}}
-   if(!tot)continue;for(const t in sh){const k=t+'>'+ty[i];acc[k]=(acc[k]||0)+sigv*sh[t]/tot}}
-  for(const k in acc){const [s,t]=k.split('>');inter.push({lr:f.lr,source:s,target:t,score:acc[k]})}}
- return {state,alive,inter,F,nx,ny,ref:R0,prog:GNN?gnnPredict(T,X,alive):null};
-}
 // ---- Layer 2: keratinocyte response GNN (scripts/train_gnn.py) ----
 // 2-layer GraphSAGE (mean over neighbours within 30 µm). Input per cell: type one-hot + receptor occupancy of IL-17, IL-22, TNF, IL-13, IFN-γ
 // from the field above. Output per keratinocyte: 27 response genes (standardised), averaged into 4 programs. Trained on 109 Xenium sections.
-let GNN=null;
+
 const PROGL={IL17:'IL-17 program',TNF:'TNF / NF-κB program',IFN:'Interferon program',T2:'Type 2 (IL-13) program'};
 const PROGS={IL17:'IL-17',TNF:'TNF / NF-κB',IFN:'Interferon',T2:'Type 2 (IL-13)'};
 
@@ -518,36 +441,9 @@ function vbio(V){const ps=Object.keys(PROGL),f=v=>(v>0?'+':v<0?'−':'')+Math.ab
   const rows=[['Measured (treated − lesional)',S0.mean_observed,'#ffd166'],...Object.entries(S0.mean_predicted).map(([k,v])=>['Model: '+drugN(k),v,'var(--dn)'])];
   return `<h4 style="margin:10px 0 4px">${(dis==='AD'?'Atopic dermatitis: baseline → week 12':'Psoriasis: baseline → week 8 (resolved)')+', '+S0.n_donors+' donors'}</h4><table class="mc"><tr><th></th>${ps.map(p=>`<th>${esc(PROGS[p])}</th>`).join('')}</tr>${rows.map(([n,v,c])=>`<tr><td>${esc(n)}</td>${ps.map(p=>`<td>${bar(v[p],mx,c)} ${f(v[p])}</td>`).join('')}</tr>`).join('')}</table><p class="fig-l">${'Closest virtual drug per donor'}: ${esc(Object.entries(S0.best_counts).map(([k,n])=>drugN(k)+' '+n).join(', '))}.</p>`};
  $('#vbb').innerHTML=`<p>${`For each donor with a lesional and a treated section, the field model and response GNN were run on the lesional section with each virtual drug acting on the whole section (its cytokine cut by ${Math.round(V.efficacy*100)}%), and the predicted change of the keratinocyte programs (mean over the section, SD units) compared with the measured change in the same donor’s treated section. The atlas does not say which drug each donor received.`}</p>`+tab('psoriasis')+tab('AD')+`<p>${esc(false?VNOTE_RU:V.note||'')}</p>`}
-function gnnInit(M){mcard(M);const f=(k,r,c)=>Float32Array.from(M.weights[k].flat());
- const d=M.types.length+M.fields.length,h=M.hidden||64,g=M.genes.length;
- M.W={s1:f('s1.weight'),b1:f('s1.bias'),n1:f('n1.weight'),s2:f('s2.weight'),b2:f('s2.bias'),n2:f('n2.weight'),o:f('out.weight'),bo:f('out.bias'),d,h,g};
- M.pidx=Object.fromEntries(Object.entries(M.programs).map(([p,gs])=>[p,gs.map(x=>M.genes.indexOf(x))]));GNN=M}
-function gnnAdj(T){if(T._adj)return T._adj;const C=T.cells,n=C.length,r=GNN.radius_um,cs=r,grid=new Map();
- C.forEach((c,i)=>{const k=Math.floor(c.x/cs)+','+Math.floor(c.y/cs);(grid.get(k)||grid.set(k,[]).get(k)).push(i)});
- const nb=[];for(let i=0;i<n;i++){const gx=Math.floor(C[i].x/cs),gy=Math.floor(C[i].y/cs),l=[];
-  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of grid.get((gx+dx)+','+(gy+dy))||[])if(j!==i&&Math.hypot(C[j].x-C[i].x,C[j].y-C[i].y)<r)l.push(j);nb.push(l)}
- return T._adj=nb}
-function gnnPredict(T,X,alive){const W=GNN.W,{d,h,g}=W,C=T.cells,n=C.length,nb=gnnAdj(T),ti=Object.fromEntries(GNN.types.map((t,i)=>[t,i])),nt=GNN.types.length;
- const x=new Float32Array(n*d);for(let i=0;i<n;i++){x[i*d+(ti[C[i].type]??ti.OTH)]=1;GNN.fields.forEach((f,k)=>{x[i*d+nt+k]=Math.min(occ(X[f][i]),GNN.occ_max?GNN.occ_max[f]:1)})}
- const layer=(inp,din,Ws,b,Wn)=>{const out=new Float32Array(n*h),agg=new Float32Array(din);
-  for(let i=0;i<n;i++){if(!alive[i])continue;agg.fill(0);let q=0;for(const j of nb[i])if(alive[j]){q++;for(let k=0;k<din;k++)agg[k]+=inp[j*din+k]}
-   if(q)for(let k=0;k<din;k++)agg[k]/=q;
-   for(let o=0;o<h;o++){let v=b[o];const r=o*din;for(let k=0;k<din;k++)v+=Ws[r+k]*inp[i*din+k]+Wn[r+k]*agg[k];out[i*h+o]=v>0?v:0}}
-  return out};
- const h1=layer(x,d,W.s1,W.b1,W.n1),h2=layer(h1,h,W.s2,W.b2,W.n2);
- const P=Object.fromEntries(Object.keys(GNN.programs).map(p=>[p,new Float32Array(n).fill(NaN)])),z=new Float32Array(g);
- for(let i=0;i<n;i++){if(!alive[i]||(C[i].type!=='KCb'&&C[i].type!=='KCs'))continue;
-  for(let o=0;o<g;o++){let v=W.bo[o];for(let k=0;k<h;k++)v+=W.o[o*h+k]*h2[i*h+k];z[o]=v}
-  for(const p in P){const ix=GNN.pidx[p];let v=0;for(const j of ix)v+=z[j];P[p][i]=v/ix.length}}
- return P}
 const zc=z=>Math.max(0,Math.min(1,(z+.5)/2.5));
 // Units: 1 = the level that a single cell secreting one transcript-equivalent produces 30 µm away, times kh
 // (kh = how many such sources half-occupy the receptor). The same scale for every section, so differences come from the data.
-const FREF={};
-function fieldRef(lam){if(FREF[lam])return FREF[lam];
- const nx=61,ny=61,src=new Float32Array(nx*ny),upt=new Float32Array(nx*ny);src[30*nx+30]=1;
- const c=solve(nx,ny,src,upt,lam),d=30/GH,i0=Math.floor(d),t=d-i0,U=c[30*nx+30+i0]*(1-t)+c[30*nx+30+i0+1]*t;
- return FREF[lam]=Object.fromEntries(FL.map(f=>[f.id,U*(f.kh||3)]))}
 function buildResult(T,pi,cx,cy,R,href){
  const pert=PERTS[pi],ref=fieldRef(S.lam),b=simulate(T,PERTS[0],cx,cy,R,S.lam,{...ref}),a=simulate(T,pert,cx,cy,R,S.lam,{...ref}),key=x=>x.lr+'|'+x.source+'|'+x.target,m=new Map();
  b.inter.forEach(x=>m.set(key(x),{lr:x.lr,source:x.source,target:x.target,before:x.score,after:0}));
@@ -565,7 +461,16 @@ function buildResult(T,pi,cx,cy,R,href){
   const dis=T.disease==='AD'?'AD':'psoriasis',nl=(GNN.ref_nl||{})[dis]||{};programs={};
   for(const p in GNN.programs){let sb=0,sa=0,q=0;for(let i=0;i<T.cells.length;i++){if(!isK(i)||isNaN(b.prog[p][i])||!a.alive[i])continue;if(Math.hypot(T.cells[i].x-cx,T.cells[i].y-cy)>R)continue;sb+=zb(p,i);sa+=za(p,i);q++}
    const ex=q?sb/q-(nl[p]??0):0;programs[p]=q?{before:sb/q,after:sa/q,excess:ex,frac:ex>.15?(sa-sb)/q/ex:null,dis}:null}}
- return {schema:'skinsignal.perturbation/v1',source:(T.sample?'ligand-field model on real Xenium cells':'ligand-field model on a synthetic section')+', signal range '+S.lam+UM,
+ let il36g=null;
+ if(b.prog && a.prog){
+  let before=0,after=0,n=0;
+  T.cells.forEach((c,i)=>{
+   const v=b.prog.IL36G[i],w=a.prog.IL36G[i];
+   if(Math.hypot(c.x-cx,c.y-cy)<=R && Number.isFinite(v) && Number.isFinite(w)){before+=v;after+=w;n++}
+  });
+  if(n)il36g={n,before:before/n,after:after/n,delta:(after-before)/n};
+ }
+ return {il36g,schema:'skinsignal.perturbation/v1',source:(T.sample?'ligand-field model on real Xenium cells':'ligand-field model on a synthetic section')+', signal range '+S.lam+UM,
   sample:{id:T.id,label:T.label,sample_id:T.sample||null,condition:T.cond,units:'um',width:W,height:H},
   cell_types:TYPES.map(t=>({id:t.id,label:t.label})),
   cells:T.cells.map((c,i)=>({id:c.id,x:c.x,y:c.y,type:c.type,group:c.g||null,state:r3(bs(i))})),
@@ -586,7 +491,7 @@ const DS={
 const REAL={},cache={};
 const tis=()=>{const s=DS[S.ds].sl[S.sl];if(S.ds==='xenium')return REAL[s[0]];const k=S.ds+'/'+s[0];return cache[k]||(cache[k]=tissue(s[1],s[2],s[0]))};
 const fillDs=()=>{$('#ds').innerHTML=Object.entries(DS).filter(([,d])=>d.sl.length).map(([k,d])=>`<option value="${k}">${esc(d.label)}</option>`).join('');$('#ds').value=S.ds};
-const fillSl=()=>{$('#sl').innerHTML=DS[S.ds].sl.map((s,i)=>`<option value="${i}">${esc(s[0])} · ${esc(s[3])}</option>`).join('');$('#sl').value=S.sl;$('#dsd').textContent=DS[S.ds].d};
+const fillSl=()=>{$('#sl').innerHTML=DS[S.ds].sl.map((s,i)=>`<option value="${i}">${esc(s[0])} · ${esc(s[3])}</option>`).join('');$('#sl').value=S.sl;$('#pathmap').hidden=S.ds!=='xenium';$('#pathmap').href='pathways/?section='+encodeURIComponent(DS[S.ds].sl[S.sl][0]);$('#dsd').textContent=DS[S.ds].d};
 fillDs();fillSl();
 let HREF=null;
 const healthyRef=()=>{if(HREF==null){const T=REAL['HEALTHY-1']||tissue('healthy'),r=simulate(T,PERTS[0],0,0,0,S.lam,{...fieldRef(S.lam)});const v=T.cells.map((c,i)=>c.type==='KCb'||c.type==='KCs'?(c.m!=null?c.m:r.state[i]):null).filter(v=>v!=null);HREF=Math.round(v.reduce((a,b)=>a+b,0)/v.length*1000)/1000}return HREF};
@@ -845,7 +750,33 @@ $('#gal').innerHTML=GAL.map((c,i)=>`<button class="card" data-i="${i}"><b>${esc(
 $('#gal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;GAL[+b.dataset.i][3]()});
 // ---- run ----
 let raf=0;
-function show(res,animate){D=derive(res);S.res=res;legend();figures();lrRows();drawNet();cancelAnimationFrame(raf);
+function publishRegion(res){
+ const gene=res.il36g;
+ $('#gene36').textContent=regionalBlockers.get(PERTS[S.pert].t)===S.pert?(gene?
+  'IL36G · keratinocyte RNA, GNN prediction (mean z-score): '+gene.before.toFixed(3)+' → '+gene.after.toFixed(3)+' (Δ '+gene.delta.toPrecision(3)+', n = '+gene.n+').':
+  'IL36G · no regional keratinocyte prediction available.'):'';
+
+ const link=$('#pathmap');
+ if(!res.field || S.ds!=='xenium' || regionalBlockers.get(PERTS[S.pert].t)!==S.pert){
+  if(S.ds==='xenium')link.href='pathways/?section='+encodeURIComponent(res.sample.id);
+  try{localStorage.removeItem('skinsignal.region.v1')}catch{}
+  return;
+ }
+ const cp=res.perturbation, field=res.field;
+ const circle={cx:S.cx,cy:S.cy,R:S.R,lam:S.lam};
+ const grid=[];
+ for(let y=0;y<field.ny;y++)for(let x=0;x<field.nx;x++)
+  if(Math.hypot(x*field.h-S.cx,y*field.h-S.cy)<=S.R)grid.push(y*field.nx+x);
+ const mean=arr=>grid.length?grid.reduce((sum,i)=>sum+arr[i],0)/grid.length:null;
+ const snapshot={il36g:res.il36g,section:res.sample.id,block:cp.target,...circle,n:grid.length,
+  fields:FL.map(f=>({label:f.lab,b:mean(field.b[f.id]),a:mean(field.a[f.id])})),
+  edges:res.prediction.interactions.filter(e=>e.lr===FLI[cp.target].lr)
+   .map(e=>({...e,source:TLAB[e.source]||e.source,target:TLAB[e.target]||e.target}))};
+ const params=new URLSearchParams({section:snapshot.section,block:snapshot.block,...circle});
+ link.href='pathways/?'+params;
+ try{localStorage.setItem('skinsignal.region.v1',JSON.stringify(snapshot))}catch{}
+}
+function show(res,animate){publishRegion(res);D=derive(res);S.res=res;legend();figures();lrRows();drawNet();cancelAnimationFrame(raf);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!animate||reduce){S.anim=1;draw();return}
  const t0=performance.now();const step=t=>{S.anim=Math.max(0,Math.min(1,(t-t0)/1100));draw();if(S.anim<1)raf=requestAnimationFrame(step)};S.anim=0;raf=requestAnimationFrame(step)}
@@ -855,7 +786,7 @@ const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.close
 const adWarn=()=>{$('#adw').hidden=tis()?.disease!=='AD'};
 const LIGS=['IL17A','IL17F','IL22','IL23A','TNF','IFNG','IL13','IL4','IL31','TSLP','CCL17','CCL20'];
 const fillLig=()=>{const T=tis();$('#lig').innerHTML=LIGS.map(k=>`<option value="${k}">${k}${T&&T.expr&&T.expr[k]?' ('+T.expr[k].length+' cells)':''}</option>`).join('');S.lig=T&&T.disease==='AD'?'IL13':'IL17A';$('#lig').value=S.lig};
-const newSection=()=>{fillLig();run(false);syncMeasured();adWarn()};
+const newSection=()=>{fillSl();fillLig();run(false);syncMeasured();adWarn()};
 $('#ds').addEventListener('change',e=>{S.ds=e.target.value;S.sl=0;fillSl();newSection()});
 $('#sl').addEventListener('change',e=>{S.sl=+e.target.value;newSection()});
 seg('#colby','colby',()=>{$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld'&&S.colby!=='dfld';legend();draw()});
@@ -872,13 +803,23 @@ $('#run').addEventListener('click',()=>run(true));
 run(false);
 const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return r.json()});
 (async()=>{
- try{gnnInit(await getJ('data/gnn_model.json'))}catch(e){console.warn('GNN not loaded',e)}
+ try{const weights=await getJ('data/gnn_model.json');gnnInit(weights);mcard(weights)}catch(e){console.warn('GNN not loaded',e)}
  try{vbio(await getJ('data/virtual_biologic.json'))}catch(e){$('#vbb').textContent='Could not load ('+e.message+').'}
  try{const meta=(await getJ('data/sections.json')).filter(m=>/^[\w-]+$/.test(m.id));
   const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json')));
   recs.forEach(r=>{REAL[r.id]=realTissue(r)});HREF=null;
   DS.xenium.sl=meta.map(m=>[m.id,m.condition,0,secLabel(m)+' · '+(m.n_cells.toLocaleString(NUM)+' cells')]);
-  S.ds='xenium';S.sl=0;fillDs();fillSl();fillLig();run(true);adWarn();cLoad();
+  S.ds='xenium';S.sl=0;
+  const query=new URLSearchParams(location.search), section=meta.findIndex(m=>m.id===query.get('section'));
+  if(section>=0 && regionalBlockers.has(query.get('block'))){
+   S.sl=section;S.fld=query.get('block');S.pert=regionalBlockers.get(S.fld);S.prog=S.fld==='IL13'?'T2':S.fld==='TNF'?'TNF':'IL17';
+   for(const [key,min,max] of [['cx',0,W],['cy',0,H],['R',40,320],['lam',20,150]]){
+    const value=Number(query.get(key));if(query.has(key)&&Number.isFinite(value))S[key]=Math.max(min,Math.min(max,value));
+   }
+   for(const [id,value] of [['pert',S.pert],['fld',S.fld],['prog',S.prog],['rad',S.R],['lam',S.lam]])$('#'+id).value=value;
+   $('#radv').textContent=S.R+UM;$('#lamv').textContent=S.lam+UM;
+  }
+  fillDs();fillSl();fillLig();run(true);adWarn();cLoad();
  }catch(e){$('#lede').textContent='Could not load the Xenium sections, showing the synthetic demo. ('+e.message+')'}
  try{$('#mmsg').textContent='Loading measured communication…';MEAS=await getJ('data/cci_measured.json');
   $('#ct').innerHTML=Object.keys(MEAS).map(k=>`<option value="${esc(k)}">${esc(CTL(k))}</option>`).join('');syncMeasured();

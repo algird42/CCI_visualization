@@ -1,0 +1,111 @@
+sample_id	n_cells	file	donor_id	site_status	condition	disease	frac_unassigned	donor	state	reason	alternative
+3D_BK22_Lesional_baseline-A1	23013	3D_BK22_Lesional_baseline-A1.h5ad		3D_Lesional_baseline	lesional	AD	0.0	BK22	lesional	additional section of donor/state	True
+3D_BK22_Lesional_baseline-A2	19147	3D_BK22_Lesional_baseline-A2.h5ad		3D_Lesional_baseline	lesional	AD	0.0	BK22	lesional	additional section of donor/state	True
+3D_BK22_Lesional_baseline-B1	20444	3D_BK22_Lesional_baseline-B1.h5ad		3D_Lesional_baseline	lesional	AD	0.0	BK22	lesional	additional section of donor/state	True
+3D_BK22_Lesional_baseline-B2	24315	3D_BK22_Lesional_baseline-B2.h5ad		3D_Lesional_baseline	lesional	AD	0.0	BK22	lesional	additional section of donor/state	True
+3D_BK22_Lesional_baseline-C2	22069	3D_BK22_Lesional_baseline-C2.h5ad		3D_Lesional_baseline	lesional	AD	0.0	BK22	lesional	additional section of donor/state	True
+3D_BK22_Lesional_baseline-D1	23777	3D_BK22_Lesional_baseline-D1.h5ad		3D_Lesional_baseline	lesional	AD	0.0	BK22	lesional	additional section of donor/state	True
+3D_BK22_Lesional_baseline-D2	20714	3D_BK22_Lesional_baseline-D2.h5ad		3D_Lesional_baseline	lesional	AD	0.0	BK22	lesional	additional section of donor/state	True
+3D_BK25_week12-A1	14728	3D_BK25_week12-A1.h5ad		3D_Week12	treated	AD	0.0	BK25	treated	additional section of donor/state	True
+3D_BK25_week12-A2	20084	3D_BK25_week12-A2.h5ad		3D_Week12	treated	AD	0.0	BK25	treated	additional section of donor/state	True
+3D_BK25_week12-B1	16608	3D_BK25_week12-B1.h5ad		3D_Week12	treated	AD	0.0	BK25	treated	additional section of donor/state	True
+3D_BK25_week12-B2	17723	3D_BK25_week12-B2.h5ad		3D_Week12	treated	AD	0.0	BK25	treated	additional section of donor/state	True
+3D_BK25_week12-C1	16095	3D_BK25_week12-C1.h5ad		3D_Week12	treated	AD	0.0	BK25	treated	additional section of donor/state	True
+3D_BK25_week12-C2	19688	3D_BK25_week12-C2.h5ad		3D_Week12	treated	AD	0.0	BK25	treated	additional section of donor/state	True
+3D_BK25_week12-D1orE1a	16887	3D_BK25_week12-D1orE1a.h5ad		3D_Week12	treated	AD	0.0	BK25	treated	additional section of donor/state	True
+3D_BK25_week12-D1orE1b	17173	3D_BK25_week12-D1orE1b.h5ad		3D_Week12	treated	AD	0.0	BK25	treated	additional section of donor/state	True
+3D_BK25_week12-D2	41325	3D_BK25_week12-D2.h5ad		3D_Week12	treated	AD	0.0	BK25	treated	additional section of donor/state	True
+BK18_Lesional Baseline	17731	BK18_Lesional_Baseline.h5ad	BK18	Lesional	lesional	AD	0.0	BK18	lesional	included	False
+BK18_Non-lesional Baseline	7620	BK18_Non-lesional_Baseline.h5ad	BK18	Non-lesional	nonlesional	AD	0.0	BK18	nonlesional	included	False
+BK18_Week 12	15091	BK18_Week_12.h5ad	BK18	Week 12	treated	AD	0.0	BK18	treated	included	False
+BK20_Lesional Baseline	2290	BK20_Lesional_Baseline.h5ad	BK20	Lesional	lesional	AD	0.0	BK20	lesional	included	False
+BK20_Non-lesional Baseline	6870	BK20_Non-lesional_Baseline.h5ad	BK20	Non-lesional	nonlesional	AD	0.0	BK20	nonlesional	included	False
+BK20_Week 12	14893	BK20_Week_12.h5ad	BK20	Week 12	treated	AD	0.0	BK20	treated	included	False
+BK21_Lesional Baseline	15508	BK21_Lesional_Baseline.h5ad	BK21	Lesional	lesional	AD	0.0	BK21	lesional	included	False
+BK21_Non-lesional Baseline	6127	BK21_Non-lesional_Baseline.h5ad	BK21	Non-lesional	nonlesional	AD	0.0	BK21	nonlesional	included	False
+BK21_Week 12	8978	BK21_Week_12.h5ad	BK21	Week 12	treated	AD	0.0	BK21	treated	included	False
+BK22_Lesional Baseline	21567	BK22_Lesional_Baseline.h5ad	BK22	Lesional	lesional	AD	0.0	BK22	lesional	included	False
+BK22_Non-lesional Baseline	9152	BK22_Non-lesional_Baseline.h5ad	BK22	Non-lesional	nonlesional	AD	0.0	BK22	nonlesional	included	False
+BK22_Week 12	9649	BK22_Week_12.h5ad	BK22	Week 12	treated	AD	0.0	BK22	treated	included	False
+BK23_Lesional Baseline	24433	BK23_Lesional_Baseline.h5ad	BK23	Lesional	lesional	AD	0.0	BK23	lesional	included	False
+BK23_Non-lesional Baseline	17684	BK23_Non-lesional_Baseline.h5ad	BK23	Non-lesional	nonlesional	AD	0.0	BK23	nonlesional	included	False
+BK23_Week 12	11247	BK23_Week_12.h5ad	BK23	Week 12	treated	AD	0.0	BK23	treated	included	False
+BK24_Lesional Baseline	12954	BK24_Lesional_Baseline.h5ad	BK24	Lesional	lesional	AD	0.0	BK24	lesional	included	False
+BK24_Non-lesional Baseline	12069	BK24_Non-lesional_Baseline.h5ad	BK24	Non-lesional	nonlesional	AD	0.0	BK24	nonlesional	included	False
+BK24_Week 12	11265	BK24_Week_12.h5ad	BK24	Week 12	treated	AD	0.0	BK24	treated	included	False
+BK25_Lesional Baseline	11638	BK25_Lesional_Baseline.h5ad	BK25	Lesional	lesional	AD	0.0	BK25	lesional	included	False
+BK25_Non-lesional Baseline	13511	BK25_Non-lesional_Baseline.h5ad	BK25	Non-lesional	nonlesional	AD	0.0	BK25	nonlesional	included	False
+BK25_Week 12	13999	BK25_Week_12.h5ad	BK25	Week 12	treated	AD	0.0	BK25	treated	included	False
+BK27_Lesional Baseline	7907	BK27_Lesional_Baseline.h5ad	BK27	Lesional	lesional	AD	0.0	BK27	lesional	included	False
+BK27_Non-lesional Baseline	8579	BK27_Non-lesional_Baseline.h5ad	BK27	Non-lesional	nonlesional	AD	0.0	BK27	nonlesional	included	False
+BK27_Week 12	13422	BK27_Week_12.h5ad	BK27	Week 12	treated	AD	0.0	BK27	treated	included	False
+BK30_Day 14	30438	BK30_Day_14.h5ad	BK30	Day 14_HF	other	AD	0.0	BK30	other	outside disease states	False
+BK30_Lesional Baseline	13456	BK30_Lesional_Baseline.h5ad	BK30	Lesional	lesional	AD	0.0	BK30	lesional	included	False
+BK30_Non-lesional Baseline	16910	BK30_Non-lesional_Baseline.h5ad	BK30	Non-lesional	nonlesional	AD	0.0	BK30	nonlesional	included	False
+BK30_Week 12	18678	BK30_Week_12.h5ad	BK30	Week 12	treated	AD	0.0	BK30	treated	included	False
+BK39_Lesional Baseline	16503	BK39_Lesional_Baseline.h5ad	BK39	Lesional	lesional	AD	0.0	BK39	lesional	included	False
+BK39_Non-lesional Baseline	16377	BK39_Non-lesional_Baseline.h5ad	BK39	Non-lesional	nonlesional	AD	0.0	BK39	nonlesional	included	False
+BK39_Week 12	32058	BK39_Week_12.h5ad	BK39	Week 12	treated	AD	0.0	BK39	treated	included	False
+BK43_Never Lesional	12110	BK43_Never_Lesional.h5ad	BK43	Remission_longterm (never)	other	AD	0.0	BK43	other	outside disease states	False
+BK43_Past Lesional	6883	BK43_Past_Lesional.h5ad	BK43	Remission_longterm (past)	other	AD	0.0	BK43	other	outside disease states	False
+BK46_Never Lesional	18754	BK46_Never_Lesional.h5ad	BK46	Remission_longterm (never)	other	AD	0.0	BK46	other	outside disease states	False
+BK46_Past Lesional	18353	BK46_Past_Lesional.h5ad	BK46	Remission_longterm (past)	other	AD	0.0	BK46	other	outside disease states	False
+BK49_Never Lesional	13472	BK49_Never_Lesional.h5ad	BK49	Remission_longterm (never)	other	AD	0.0	BK49	other	outside disease states	False
+BK49_Past Lesional	27387	BK49_Past_Lesional.h5ad	BK49	Remission_longterm (past)	other	AD	0.0	BK49	other	outside disease states	False
+BK49_Past Lesional wk8 relaspe	12682	BK49_Past_Lesional_wk8_relaspe.h5ad	BK49	No disease signs (at time of relapse)	other	AD	0.0	BK49	other	outside disease states	False
+BK49_wk8 Relapse	11403	BK49_wk8_Relapse.h5ad	BK49	Relapse	lesional	AD	0.0	BK49	relapse	included	False
+BK50_Never Lesional	14673	BK50_Never_Lesional.h5ad	BK50	Remission_longterm (never)	other	AD	0.0	BK50	other	outside disease states	False
+BK50_Past Lesional	9800	BK50_Past_Lesional.h5ad	BK50	Remission_longterm (past)	other	AD	0.0	BK50	other	outside disease states	False
+BK51_Never Lesional	15454	BK51_Never_Lesional.h5ad	BK51	Remission_longterm (never)	other	AD	0.0	BK51	other	outside disease states	False
+BK51_Past Lesional	12627	BK51_Past_Lesional.h5ad	BK51	Remission_longterm (past)	other	AD	0.0	BK51	other	outside disease states	False
+BK51_Past Lesional wk8 relaspe	10690	BK51_Past_Lesional_wk8_relaspe.h5ad	BK51	No disease signs (at time of relapse)	other	AD	0.0	BK51	other	outside disease states	False
+BK51_wk8 Relapse	14433	BK51_wk8_Relapse.h5ad	BK51	Relapse	lesional	AD	0.0	BK51	relapse	included	False
+Baseline_never_CE3-SKI-28-FO-2-S22-C1	14745	Baseline_never_CE3-SKI-28-FO-2-S22-C1.h5ad	CE3	Non-lesional	nonlesional	psoriasis	0.0	CE3	nonlesional	included	False
+Baseline_never_CE3-SKI-28-FO-2-S22_replicate	14257	Baseline_never_CE3-SKI-28-FO-2-S22_replicate.h5ad		Psoriasis_replicate_non-lesional	nonlesional	psoriasis	0.0	CE3	nonlesional	additional section of donor/state	True
+Baseline_never_CE4-SKI-21-FO-1-S22-C2	9319	Baseline_never_CE4-SKI-21-FO-1-S22-C2.h5ad	CE4	Non-lesional	nonlesional	psoriasis	0.0	CE4	nonlesional	included	False
+Baseline_never_CE4-SKI-21-FO-1-S22_replicate	9119	Baseline_never_CE4-SKI-21-FO-1-S22_replicate.h5ad		Psoriasis_replicate_non-lesional	nonlesional	psoriasis	0.0	CE4	nonlesional	additional section of donor/state	True
+Baseline_never_CE5-SKI-27-FO-2-S22-C1	11041	Baseline_never_CE5-SKI-27-FO-2-S22-C1.h5ad	CE5	Non-lesional	nonlesional	psoriasis	0.0	CE5	nonlesional	additional section of donor/state	False
+Baseline_never_CE5-SKI-27-FO-2-S22_replicate	10700	Baseline_never_CE5-SKI-27-FO-2-S22_replicate.h5ad		Psoriasis_replicate_non-lesional	nonlesional	psoriasis	0.0	CE5	nonlesional	additional section of donor/state	True
+Baseline_resolved_CE3-SKI-28-FO-1-S22-B1	6193	Baseline_resolved_CE3-SKI-28-FO-1-S22-B1.h5ad	CE3	Non-lesional	nonlesional	psoriasis	0.0	CE3	nonlesional	additional section of donor/state	False
+Baseline_resolved_CE3-SKI-28-FO-1-S22_replicate	6214	Baseline_resolved_CE3-SKI-28-FO-1-S22_replicate.h5ad		Psoriasis_replicate_non-lesional	nonlesional	psoriasis	0.0	CE3	nonlesional	additional section of donor/state	True
+Baseline_resolved_CE4-SKI-27-FO-1-S22-B2	5642	Baseline_resolved_CE4-SKI-27-FO-1-S22-B2.h5ad	CE4	Non-lesional	nonlesional	psoriasis	0.0	CE4	nonlesional	additional section of donor/state	False
+Baseline_resolved_CE4-SKI-27-FO-1-S22_replicate	5477	Baseline_resolved_CE4-SKI-27-FO-1-S22_replicate.h5ad		Psoriasis_replicate_non-lesional	nonlesional	psoriasis	0.0	CE4	nonlesional	additional section of donor/state	True
+Baseline_resolved_CE5-SKI-27-FO-1-S22-B1	15680	Baseline_resolved_CE5-SKI-27-FO-1-S22-B1.h5ad	CE5	Non-lesional	nonlesional	psoriasis	0.0	CE5	nonlesional	included	False
+Baseline_resolved_CE5-SKI-27-FO-1-S22_replicate	15256	Baseline_resolved_CE5-SKI-27-FO-1-S22_replicate.h5ad		Psoriasis_replicate_non-lesional	nonlesional	psoriasis	0.0	CE5	nonlesional	additional section of donor/state	True
+Baseline_resolved_CE6-SKI-20-FO-1-S22-C2	6046	Baseline_resolved_CE6-SKI-20-FO-1-S22-C2.h5ad	CE6	Non-lesional	nonlesional	psoriasis	0.0	CE6	nonlesional	additional section of donor/state	False
+Baseline_resolved_CE6-SKI-20-FO-1-S22_replicate	5853	Baseline_resolved_CE6-SKI-20-FO-1-S22_replicate.h5ad		Psoriasis_replicate_non-lesional	nonlesional	psoriasis	0.0	CE6	nonlesional	additional section of donor/state	True
+Baseline_resolved_CE6-SKI-28-FO-1-S22-B2	9387	Baseline_resolved_CE6-SKI-28-FO-1-S22-B2.h5ad	CE6	Non-lesional	nonlesional	psoriasis	0.0	CE6	nonlesional	included	False
+Baseline_resolved_CE6-SKI-28-FO-4-S22_replicate	9172	Baseline_resolved_CE6-SKI-28-FO-4-S22_replicate.h5ad		Psoriasis_replicate_non-lesional	nonlesional	psoriasis	0.0	CE6	nonlesional	additional section of donor/state	True
+Healthy1	29833	Healthy1.h5ad		Healthy	healthy	healthy	1.0		healthy	insufficient annotation	False
+Healthy2	29482	Healthy2.h5ad		Healthy	healthy	healthy	1.0		healthy	insufficient annotation	False
+Lesional_Baseline_resolved_CE3-SKI-24-FO-1-S22_replicate	21443	Lesional_Baseline_resolved_CE3-SKI-24-FO-1-S22_replicate.h5ad		Psoriasis_replicate_Lesional	lesional	psoriasis	0.0	CE3	lesional	additional section of donor/state	True
+Lesional_CE3-SKI-24-FO-1-S22-A1	22124	Lesional_CE3-SKI-24-FO-1-S22-A1.h5ad	CE3	Lesional	lesional	psoriasis	0.0	CE3	lesional	included	False
+Lesional_CE4-SKI-27-FO-4-S22-A2	20471	Lesional_CE4-SKI-27-FO-4-S22-A2.h5ad	CE4	Lesional	lesional	psoriasis	0.0	CE4	lesional	included	False
+Lesional_CE4-SKI-27-FO-4-S22_replicate	20573	Lesional_CE4-SKI-27-FO-4-S22_replicate.h5ad		Psoriasis_replicate_Lesional	lesional	psoriasis	0.0	CE4	lesional	additional section of donor/state	True
+Lesional_CE5-SKI-28-FO-1-S22-A1	11082	Lesional_CE5-SKI-28-FO-1-S22-A1.h5ad	CE5	Lesional	lesional	psoriasis	0.0	CE5	lesional	included	False
+Lesional_CE5-SKI-28-FO-1-S22_replicate	10902	Lesional_CE5-SKI-28-FO-1-S22_replicate.h5ad		Psoriasis_replicate_Lesional	lesional	psoriasis	0.0	CE5	lesional	additional section of donor/state	True
+Lesional_CE6-SKI-28-FO-4-S22-A1	8121	Lesional_CE6-SKI-28-FO-4-S22-A1.h5ad	CE6	Lesional	lesional	psoriasis	0.0	CE6	lesional	included	False
+Lesional_CE6-SKI-28-FO-4-S22_replicate	7729	Lesional_CE6-SKI-28-FO-4-S22_replicate.h5ad		Psoriasis_replicate_Lesional	lesional	psoriasis	0.0	CE6	lesional	additional section of donor/state	True
+Week 8 (resolved)_CE3-SKI-28-FO-4-S22-E1_a	12801	Week_8__resolved__CE3-SKI-28-FO-4-S22-E1_a.h5ad	CE3	Week 8 Psoriasis	treated	psoriasis	0.0	CE3	treated	included	False
+Week 8 (resolved)_CE3-SKI-28-FO-4-S22-E1_b	9924	Week_8__resolved__CE3-SKI-28-FO-4-S22-E1_b.h5ad	CE3	Week 8 Psoriasis	treated	psoriasis	0.0	CE3	treated	additional section of donor/state	False
+Week 8 (resolved)_CE3-SKI-28-FO-4-S22_replicate	12504	Week_8__resolved__CE3-SKI-28-FO-4-S22_replicate.h5ad		Psoriasis_replicate_PostRx	treated	psoriasis	0.0	CE3	treated	additional section of donor/state	True
+Week 8 (resolved)_CE4-SKI-27-FO-3-S22-E2_a	11135	Week_8__resolved__CE4-SKI-27-FO-3-S22-E2_a.h5ad	CE4	Week 8 Psoriasis	treated	psoriasis	0.0	CE4	treated	additional section of donor/state	False
+Week 8 (resolved)_CE4-SKI-27-FO-3-S22-E2_b	11694	Week_8__resolved__CE4-SKI-27-FO-3-S22-E2_b.h5ad	CE4	Week 8 Psoriasis	treated	psoriasis	0.0	CE4	treated	included	False
+Week 8 (resolved)_CE4-SKI-27-FO-3-S22_replicate	10820	Week_8__resolved__CE4-SKI-27-FO-3-S22_replicate.h5ad		Psoriasis_replicate_PostRx	treated	psoriasis	0.0	CE4	treated	additional section of donor/state	True
+Week 8 (resolved)_CE5-SKI-27-FO-4-S22-E1	18088	Week_8__resolved__CE5-SKI-27-FO-4-S22-E1.h5ad	CE5	Week 8 Psoriasis	treated	psoriasis	0.0	CE5	treated	included	False
+Week 8 (resolved)_CE5-SKI-27-FO-4-S22_replicate	17704	Week_8__resolved__CE5-SKI-27-FO-4-S22_replicate.h5ad		Psoriasis_replicate_PostRx	treated	psoriasis	0.0	CE5	treated	additional section of donor/state	True
+Week 8 (resolved)_CE6-SKI-28-FO-3-S22-E2	8452	Week_8__resolved__CE6-SKI-28-FO-3-S22-E2.h5ad	CE6	Week 8 Psoriasis	treated	psoriasis	0.0	CE6	treated	included	False
+Week 8 (resolved)_CE6-SKI-28-FO-3-S22_replicate	8357	Week_8__resolved__CE6-SKI-28-FO-3-S22_replicate.h5ad		Psoriasis_replicate_PostRx	treated	psoriasis	0.0	CE6	treated	additional section of donor/state	True
+output-XETG00272__0080896__BK70-SKI-0-FO-1-s5__20260413__125221	20903	output-XETG00272__0080896__BK70-SKI-0-FO-1-s5__20260413__125221.h5ad	BK70	No disease signs (at time of relapse)	other	AD	0.0	BK70	other	outside disease states	False
+output-XETG00272__0080896__BK70-SKI-22-FO-1-s5_BK72-SKI-26-FO-1-s5__20260413__125221	24514	output-XETG00272__0080896__BK70-SKI-22-FO-1-s5_BK72-SKI-26-FO-1-s5__20260413__125221.h5ad	BK72	No disease signs (at time of relapse)	other	AD	0.0	BK72	other	outside disease states	False
+output-XETG00272__0080896__BK70-SKI-27-FO-1-s5__20260413__125221	16999	output-XETG00272__0080896__BK70-SKI-27-FO-1-s5__20260413__125221.h5ad	BK70	Remission_longterm (past)	other	AD	0.0	BK70	other	outside disease states	False
+output-XETG00272__0080896__BK70-SKI-28-FO-1-s5__20260413__125220	13737	output-XETG00272__0080896__BK70-SKI-28-FO-1-s5__20260413__125220.h5ad	BK70	Remission_longterm (never)	other	AD	0.0	BK70	other	outside disease states	False
+output-XETG00272__0080896__BK72-SKI-0-FO-1-s5_BK72-SKI-22-FO-1-s5__20260413__125221	27877	output-XETG00272__0080896__BK72-SKI-0-FO-1-s5_BK72-SKI-22-FO-1-s5__20260413__125221.h5ad	BK72	Relapse	lesional	AD	0.0	BK72	relapse	included	False
+output-XETG00272__0080896__BK72-SKI-27-FO-1-s3__20260413__125221	16497	output-XETG00272__0080896__BK72-SKI-27-FO-1-s3__20260413__125221.h5ad	BK72	Remission_longterm (past)	other	AD	0.0	BK72	other	outside disease states	False
+output-XETG00272__0080896__BK72-SKI-28-FO-1-s5__20260413__125221	6631	output-XETG00272__0080896__BK72-SKI-28-FO-1-s5__20260413__125221.h5ad	BK72	Remission_longterm (never)	other	AD	0.0	BK72	other	outside disease states	False
+output-XETG00272__0081038__BK73-SKI-26-FO-1-s2__20260413__125221	14358	output-XETG00272__0081038__BK73-SKI-26-FO-1-s2__20260413__125221.h5ad	BK73	Remission_longterm (past)	other	AD	0.0	BK73	other	outside disease states	False
+output-XETG00272__0081038__BK73-SKI-26-FO-3-s2_BK74-SKI-27-FO-1-s2__20260413__125221	32171	output-XETG00272__0081038__BK73-SKI-26-FO-3-s2_BK74-SKI-27-FO-1-s2__20260413__125221.h5ad	BK74	Remission_longterm (past)	other	AD	0.0	BK74	other	outside disease states	False
+output-XETG00272__0081038__BK73-SKI-27-FO-1-s2__20260413__125221	7602	output-XETG00272__0081038__BK73-SKI-27-FO-1-s2__20260413__125221.h5ad	BK73	Remission_longterm (never)	other	AD	0.0	BK73	other	outside disease states	False
+output-XETG00272__0081038__BK74-SKI-26-FO-1-s2__20260413__125221	24599	output-XETG00272__0081038__BK74-SKI-26-FO-1-s2__20260413__125221.h5ad	BK74	Remission_longterm (never)	other	AD	0.0	BK74	other	outside disease states	False
+output-XETG00272__0081038__BK74-SKI-27-FO-3-s3__20260413__125221	18584	output-XETG00272__0081038__BK74-SKI-27-FO-3-s3__20260413__125221.h5ad	BK74	Relapse	lesional	AD	0.0	BK74	relapse	included	False
+output-XETG00272__0081038__BK74-SKI-27-FO-4-s3__20260413__125221	17601	output-XETG00272__0081038__BK74-SKI-27-FO-4-s3__20260413__125221.h5ad	BK74	No disease signs (at time of relapse)	other	AD	0.0	BK74	other	outside disease states	False
