@@ -3,7 +3,7 @@ const scenario={summary:null,model:null,edges(){
   return this.links.filter(e=>e.lr===lr);
 }};
 const viewAxis=()=>$('axis').value==='IL-17A'?'IL17':$('axis').value;
-const cellNames={KCb:'Базальные KC',KCs:'Супрабазальные KC',DC:'ДК / Лангерганса',MAC:'Моноциты / макрофаги',TH17:'Резидентные T',T:'Другие T',NK:'ILC / NK',MAST:'Тучные клетки',NEU:'Нейтрофилы'};
+const cellNames={KCb:'Basal keratinocytes',KCs:'Suprabasal keratinocytes',DC:'DC / Langerhans',MAC:'Monocytes / macrophages',TH17:'Resident T cells',T:'Other T cells',NK:'ILC / NK',MAST:'Mast cells',NEU:'Neutrophils'};
 function setupNetwork(){
   for(const field of FL)$('neighborField').add(new Option(field.lab,field.id));
   for(const field of FL)$('deltaField').add(new Option(field.lab,field.id));
@@ -61,7 +61,7 @@ function renderNetwork(){
   }
   const difference=mode==='delta';
   $('filterLabel').hidden=$('stableLabel').hidden=!difference;
-  $('networkLegend').textContent=difference?'Получатели находятся внутри выбранного круга. Синие стрелки — ослабление, оранжевые — усиление. Толщина отражает абсолютное изменение расчётного сигнала.':'Ширина сплошных линий показывает расчётный сигнал у получателей в круге. Пунктир связывает белки по литературе.';
+  $('networkLegend').textContent=difference?'Receivers are inside the selected circle. Blue arrows indicate weaker signals and orange arrows indicate stronger signals. Width shows the magnitude of the predicted change.':'Solid lines show the predicted signal strength at receivers inside the circle. Dashed lines link proteins based on published evidence.';
   if(difference)drawDifference(svg,element);
   else {
   svg.setAttribute('viewBox','0 0 1100 300');
@@ -69,7 +69,7 @@ function renderNetwork(){
   const columns=[Object.keys(f.src),[f.lab],f.rcv,[stages[1].join(' + ')],
     viewAxis()==='IL13'?stages[2]:[viewAxis()==='TNF'?'TRADD / TRAF2':'ACT1 / TRAF6',viewAxis()==='TNF'?'RIPK1 / IKKβ':'IKKβ'],
     viewAxis()==='IL13'?['STAT6']:['NF-κB (p50/p65)'],stages[4]];
-  const cols=['Источники','Цитокин','Получатели','Рецептор','Каскад','Транскр. фактор','Гены ответа'];
+  const cols=['Sources','Cytokine','Receivers','Receptor','Cascade','Transcription factor','Response genes'];
   const x=j=>82+j*155,y=(j,k)=>155+(k-(columns[j].length-1)/2)*62;
   const aggregate=(key,v,side)=>edges.filter(e=>e[key]===v).reduce((sum,e)=>sum+e[side],0);
   const scale=Math.max(.000001,...['before','after'].flatMap(side=>[...columns[0].map(v=>aggregate('source',v,side)),...columns[2].map(v=>aggregate('target',v,side))]));
@@ -106,8 +106,8 @@ function renderNetwork(){
   }
   const adjacent=scenario.model.cells.filter(c=>{const d=Math.hypot(c.x-r.cx,c.y-r.cy)-r.R;return d>0&&d<=50});
   const avg=arr=>adjacent.reduce((sum,c)=>sum+arr[voxel(c)],0)/adjacent.length;
-  const fmt=v=>Number(v.toPrecision(3)).toLocaleString('ru',{maximumSignificantDigits:3});
-  $('neighbors').textContent=adjacent.length?'Соседи в полосе 0–50 мкм за границей круга: '+adjacent.length+' клеток. Среднее поле '+FLI[field].lab+' в их координатах: '+fmt(avg(baseline))+' → '+fmt(avg(treated))+'. Общая шкала яркости: 0–'+fmt(max)+' ед. модели.':'В соседней полосе нет клеток.';
+  const fmt=v=>Number(v.toPrecision(3)).toLocaleString('en',{maximumSignificantDigits:3});
+  $('neighbors').textContent=adjacent.length?'Neighbours within 50 µm outside the circle: '+adjacent.length+' cells. Mean '+FLI[field].lab+' field at their positions: '+fmt(avg(baseline))+' → '+fmt(avg(treated))+'. Shared brightness scale: 0–'+fmt(max)+' model units.':'No cells in the neighbouring band.';
 }
 
 function drawDifference(svg,element){
@@ -120,13 +120,13 @@ function drawDifference(svg,element){
   const height=Math.max(100,50+rows.length*36);
   svg.setAttribute('viewBox','0 0 1100 '+height);
   const label=(x,y,text,attrs={})=>element('text',{x,y,fill:'#254039','font-size':15,...attrs},text);
-  for(const [x,title] of [[12,'Источник'],[287,'Цитокин'],[560,'Получатель'],[788,'До → после'],[985,'Δ сигнала']])label(x,20,title,{'font-weight':650});
+  for(const [x,title] of [[12,'Source'],[287,'Cytokine'],[560,'Receiver'],[788,'Before → after'],[985,'Signal Δ']])label(x,20,title,{'font-weight':650});
   if(!rows.length){
-    label(12,65,$('stable').checked?'В области нет расчётных связей для этого выбора.':'Для этого выбора модель не предсказывает изменений связей.');
+    label(12,65,$('stable').checked?'No modelled connections for this selection.':'The model predicts no changes in connections for this selection.');
     return;
   }
   const maximum=Math.max(...rows.map(e=>Math.abs(e.delta)),1e-12);
-  const fmt=n=>n.toLocaleString('ru',{maximumSignificantDigits:3});
+  const fmt=n=>n.toLocaleString('en',{maximumSignificantDigits:3});
   rows.forEach((e,i)=>{
     const y=49+i*36,color=e.delta<0?'#266cad':e.delta>0?'#aa4b17':'#87948e';
     const width=1+6*Math.abs(e.delta)/maximum;
