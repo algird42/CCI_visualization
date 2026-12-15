@@ -94,6 +94,9 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .about{margin-bottom:16px}.about>summary{cursor:pointer;font:600 16px Sora,Inter,sans-serif;min-height:28px}.about .ab{max-width:110ch;font-size:15px}.about h3{font:600 19px Sora,Inter,sans-serif;margin:22px 0 6px}.about h4{font:600 15px Inter,sans-serif;margin:14px 0 4px}.about p{margin:6px 0}.about ul,.about ol{margin:6px 0;padding-left:22px}.about li{margin:3px 0}.about .mc{font-size:13px;margin:8px 0;max-width:100%}.about .mc td,.about .mc th{border-bottom:1px solid var(--line);vertical-align:top;padding:4px 8px}.about .mc td:not(:first-child),.about .mc th:not(:first-child){text-align:left}.about a{color:#aab4ff}
 .mc{border-collapse:collapse;font-size:12px;margin:6px 0}.mc td,.mc th{padding:2px 8px;border-bottom:1px solid #ddd;text-align:right}.mc td:first-child,.mc th:first-child{text-align:left}#mcard summary{cursor:pointer;font-weight:600}
+#pathmap:not([hidden]){display:flex;align-items:center;justify-content:center;min-height:44px;margin:12px 0;padding:0 16px;border-radius:8px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
+#pathmap:hover{text-decoration:underline}
+#pathmap:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 </style></head><body>
 <div class="wrap">
  <div class="top"><div>
@@ -262,7 +265,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <p class="hint" id="dsd" style="margin-top:6px"></p>
    <label for="sl">Tissue section</label>
    <select id="sl"></select>
-   <a id="pathmap" href="pathways/">TNF / IL-17A · Pathway map →</a>
+   <a id="pathmap" href="pathways/">Карта путей</a>
    <p class="hint" style="margin-top:6px">Changes the whole map and switches the measured panel below to this disease.</p>
    <label for="pert">Intervention</label>
    <select id="pert"></select>
