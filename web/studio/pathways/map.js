@@ -100,7 +100,7 @@ function displayPrediction(){
   const saved=scenario.summary, region=activeRegion();
   const params=new URLSearchParams({section,block:saved.block});
   if(region)for(const k of ['cx','cy','R','lam'])params.set(k,region[k]);
-  $('blockLink').href='../?'+params;
+  $('studioLink').href=$('blockLink').href='../?'+params;
   const panel=$('prediction');panel.replaceChildren();
   const compare=viewAxis()==='IL13' && saved.block==='IL13' && tissue.disease==='AD';
   $('comparisonControls').hidden=!compare;
