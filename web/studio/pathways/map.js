@@ -66,7 +66,7 @@ async function load(){
   const seq=++sequence, sid=$('section').value;
   $('view').hidden=true;$('state').textContent='Loading…';
   try{
-    const [windowData,rna]=await Promise.all([json('../data/'+sid+'.json'),json(sid+'.json?v=stat6')]);
+    const [windowData,rna]=await Promise.all([json('../data/'+sid+'.json?v=hybrid1'),json(sid+'.json?v=stat6')]);
     if(seq!==sequence)return;
     tissue=windowData;hits=Object.fromEntries(Object.entries(rna).map(([g,v])=>[g,v===null?null:new Set(v)]));
     computeScenario();reset();$('state').textContent=sid+' · '+tissue.sample_id+' · '+tissue.cells.length+' cells · 1000 × 560 µm window';
@@ -98,17 +98,18 @@ function validRegion(value){
 function displayPrediction(){
   const section=$('section').value, block=$('axis').value==='TNF'?'TNF':'IL17';
   const saved=scenario.summary, region=activeRegion();
-  const params=new URLSearchParams({section,block:saved.block});
+  const params=new URLSearchParams({section,block:saved.block,reception:saved.reception});
   if(region)for(const k of ['cx','cy','R','lam'])params.set(k,region[k]);
   $('studioLink').href=$('blockLink').href='../?'+params;
   const panel=$('prediction');panel.replaceChildren();
   const compare=viewAxis()==='IL13' && saved.block==='IL13' && tissue.disease==='AD';
   $('comparisonControls').hidden=!compare;
-  const fullAvailable=compare && section==='AD-L-BK22' && saved.lam===50 && wholeBK22;
+  const fullAvailable=compare && saved.reception==='type' && section==='AD-L-BK22' && saved.lam===50 && wholeBK22;
   $('scope').options[1].disabled=!fullAvailable;
   if(!fullAvailable)$('scope').value='circle';
   const whole=fullAvailable && $('scope').value==='full' ? wholeBK22[$('layer').value] : null;
   $('regionText').textContent=region?'Circle centre ('+[region.cx,region.cy].map(Math.round).join(', ')+') µm, radius '+region.R+' µm.':'Select a circle in Studio and click Run prediction. The map will receive the results automatically.';
+  if(saved.reception!=='type')$('regionText').textContent+=' Receptor availability: '+saved.reception+'.';
   if(!region || !saved || saved.section!==section ||
      ['cx','cy','R','lam'].some(k=>region[k]!==saved[k])){
     if(region)$('regionText').textContent+=' Run a prediction in Studio for this pathway and region.';
@@ -189,7 +190,7 @@ function activeRegion(){
   if(validRegion(saved)&&saved.section===$('section').value)return saved;
   const q=new URLSearchParams(location.search);
   if(q.get('section')!==$('section').value)return null;
-  const r={block:q.get('block')};
+  const r={block:q.get('block'),reception:q.get('reception')};
   for(const k of ['cx','cy','R','lam'])r[k]=q.has(k)?Number(q.get(k)):NaN;
   return validRegion(r)?r:null;
 }

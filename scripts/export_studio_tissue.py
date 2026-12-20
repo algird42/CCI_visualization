@@ -105,6 +105,10 @@ def main():
                "disease": str(a.obs["disease"].iloc[0]), "width": W, "height": H,
                "window_origin_um": [float(x0), float(y0)], "groups": groups, "cells": cells,
                "score_genes": SCORE_GENES, "_score": sc, "_kc": np.isin(gg, list(KC)), "expr": expr}
+        rec["receptors"] = {
+            gene: np.flatnonzero(X[:, vi[gene]].toarray().ravel() > 0).tolist()
+            for gene in ("IL17RA", "IL22RA1", "TNFRSF1A") if gene in vi
+        }
         recs.append(rec)
         counts = {k: int((gg == k).sum()) for k in groups}
         meta.append({"id": sid, "sample_id": sample, "condition": rec["condition"], "disease": rec["disease"],

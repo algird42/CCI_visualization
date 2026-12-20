@@ -44,7 +44,48 @@ function solve(nx,ny,src,upt,lam){
   if(it>20&&dm<2e-4*mx)break}
  return c}
 // One scenario. ref: {IL17:level,...} or null to measure this section's own levels (used for the reference section).
-function simulate(T,pert,cx,cy,R,lam,ref){
+// Sparse arrays contain indices in the same order as T.cells. An absent key
+// means unmeasured, while [] means measured with no positive cells.
+const receptorGenes = {IL17:'IL17RA', IL22:'IL22RA1', TNF:'TNFRSF1A'};
+function receptorWeights(T, mode) {
+  if (!T.receptors || mode === 'type') return {};
+  const weights = {};
+  const neighbours = mode === 'hybrid' ? spatialNeighbours(T.cells, 30) : null;
+  for (const [axis, gene] of Object.entries(receptorGenes)) {
+    const indices = T.receptors[gene];
+    if (!Array.isArray(indices)) continue;
+    const hit = new Uint8Array(T.cells.length);
+    for (const i of indices) hit[i] = 1;
+    const values = new Float32Array(hit.length).fill(1);
+    for (const layer of FLI[axis].rcv) {
+      const members = [];
+      let positive = 0;
+      T.cells.forEach((c,i) => {
+        if (c.type === layer) { members.push(i); positive += hit[i]; }
+      });
+      // Jeffreys smoothing within each layer. Eight prior observations
+      // keep isolated cells and tiny neighbourhoods from dominating.
+      const prior = (positive + 0.5) / (members.length + 1);
+      for (const i of members) {
+        if (hit[i]) continue;
+        if (mode === 'rna') { values[i] = 0; continue; }
+        if (!neighbours) { values[i] = prior; continue; }
+        let count = 0, detected = 0;
+        for (const j of neighbours[i]) {
+          if (T.cells[j].type !== layer) continue;
+          count++;
+          detected += hit[j];
+        }
+        values[i] = (detected + 8 * prior) / (count + 8);
+      }
+    }
+    weights[axis] = values;
+  }
+  return weights;
+}
+
+function simulate(T,pert,cx,cy,R,lam,ref,availability={}){
+
  const C=T.cells,n=C.length,nx=Math.floor((T.width||1000)/GH)+1,ny=Math.floor((T.height||560)/GH)+1,N=nx*ny,ty=C.map(c=>c.type);
  const vox=C.map(c=>Math.min(ny-1,Math.max(0,Math.round(c.y/GH)))*nx+Math.min(nx-1,Math.max(0,Math.round(c.x/GH))));
  const alive=new Uint8Array(n).fill(1),w=new Float32Array(n),inR=new Uint8Array(n);
@@ -53,16 +94,16 @@ function simulate(T,pert,cx,cy,R,lam,ref){
  const wv=new Float32Array(N);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const d=Math.hypot(x*GH-cx,y*GH-cy);wv[y*nx+x]=d<=R?1:Math.exp(-(d-R)/15)}
  const cnt={};for(const f of FL){const m=new Float32Array(n);for(const g of f.genes)for(const [i,v] of (T.expr&&T.expr[g]||[]))if(i<n)m[i]+=v;cnt[f.id]=m}
  const X={},F={},SRC={},R0=ref||{},aT=new Float32Array(n),sK=new Float32Array(n),aN=new Float32Array(n);
- const field=f=>{const src=new Float32Array(N),upt=new Float32Array(N),s=new Float32Array(n),rb=pert.k==='rcpt'&&pert.t===f.id;
+ const field=f=>{const sensitivity=availability[f.id];const src=new Float32Array(N),upt=new Float32Array(N),s=new Float32Array(n),rb=pert.k==='rcpt'&&pert.t===f.id;
   for(let i=0;i<n;i++){if(!alive[i])continue;const wt=f.src[ty[i]];
    if(wt){let v=wt*((f.base??BASE)+cnt[f.id][i]);if(f.gate&&TGATE.includes(ty[i]))v*=.2+.8*aT[i];if(f.kc)v*=sK[i];s[i]=v;src[vox[i]]+=v}
-   if(f.rcv.includes(ty[i]))upt[vox[i]]+=UPT*(rb?1-w[i]:1)}
+   if(f.rcv.includes(ty[i]))upt[vox[i]]+=UPT*(sensitivity?.[i]??1)*(rb?1-w[i]:1)}
   if(pert.k==='ab'&&pert.t===f.id)for(let v=0;v<N;v++)upt[v]+=KAB*wv[v];
   let inj=null;if(pert.k==='inj'&&pert.t===f.id){inj=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(Math.hypot(x*GH-cx,y*GH-cy)<=12)inj.push(y*nx+x);inj.forEach(v=>src[v]+=INJ/inj.length)}
   const c=solve(nx,ny,src,upt,lam);let lv=R0[f.id];
   if(lv==null){const v=[];for(let i=0;i<n;i++)if(f.rcv.includes(ty[i]))v.push(c[vox[i]]);v.sort((a,b)=>a-b);lv=R0[f.id]=Math.max(1e-6,v.length?v[Math.floor(v.length*.9)]:1)}
   for(let v=0;v<N;v++)c[v]/=lv;
-  const x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=c[vox[i]]*(rb?1-w[i]:1);
+  const x=new Float32Array(n);for(let i=0;i<n;i++)x[i]=c[vox[i]]*(sensitivity?.[i]??1)*(rb?1-w[i]:1);
   F[f.id]=c;X[f.id]=x;SRC[f.id]={s,inj:inj&&inj.length?1:0}};
  field(FLI.IL23);for(let i=0;i<n;i++)if(TGATE.includes(ty[i])&&alive[i])aT[i]=sig(4*(occ(X.IL23[i])-.4));
  for(const id of ['IL17','IL22','TNF','IL13','IFNG'])field(FLI[id]);
@@ -79,7 +120,7 @@ function simulate(T,pert,cx,cy,R,lam,ref){
    if(S0.inj){const d=Math.hypot(cx-C[i].x,cy-C[i].y);if(d<=cut){const v=INJ*Math.exp(-d/lam)/Math.sqrt(d+4);sh.INJ=(sh.INJ||0)+v;tot+=v}}
    if(!tot)continue;for(const t in sh){const k=t+'>'+ty[i];acc[k]=(acc[k]||0)+sigv*sh[t]/tot}}
   for(const k in acc){const [s,t]=k.split('>');inter.push({lr:f.lr,source:s,target:t,score:acc[k]})}}
- return {state,alive,inter,F,nx,ny,ref:R0,prog:GNN?gnnPredict(T,X,alive):null};
+ return {state,alive,inter,F,received:X,nx,ny,ref:R0,prog:GNN?gnnPredict(T,X,alive):null};
 }
 
 let GNN=null;
@@ -87,11 +128,12 @@ function gnnInit(M){const f=(k,r,c)=>Float32Array.from(M.weights[k].flat());
  const d=M.types.length+M.fields.length,h=M.hidden||64,g=M.genes.length;
  M.W={s1:f('s1.weight'),b1:f('s1.bias'),n1:f('n1.weight'),s2:f('s2.weight'),b2:f('s2.bias'),n2:f('n2.weight'),o:f('out.weight'),bo:f('out.bias'),d,h,g};
  M.pidx=Object.fromEntries(Object.entries(M.programs).map(([p,gs])=>[p,gs.map(x=>M.genes.indexOf(x))]));GNN=M}
-function gnnAdj(T){if(T._adj)return T._adj;const C=T.cells,n=C.length,r=GNN.radius_um,cs=r,grid=new Map();
+function gnnAdj(T){return T._adj ||= spatialNeighbours(T.cells,GNN.radius_um)}
+function spatialNeighbours(C,r){const n=C.length,cs=r,grid=new Map();
  C.forEach((c,i)=>{const k=Math.floor(c.x/cs)+','+Math.floor(c.y/cs);(grid.get(k)||grid.set(k,[]).get(k)).push(i)});
  const nb=[];for(let i=0;i<n;i++){const gx=Math.floor(C[i].x/cs),gy=Math.floor(C[i].y/cs),l=[];
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of grid.get((gx+dx)+','+(gy+dy))||[])if(j!==i&&Math.hypot(C[j].x-C[i].x,C[j].y-C[i].y)<r)l.push(j);nb.push(l)}
- return T._adj=nb}
+ return nb}
 function gnnPredict(T,X,alive){const W=GNN.W,{d,h,g}=W,C=T.cells,n=C.length,nb=gnnAdj(T),ti=Object.fromEntries(GNN.types.map((t,i)=>[t,i])),nt=GNN.types.length;
  const x=new Float32Array(n*d);for(let i=0;i<n;i++){x[i*d+(ti[C[i].type]??ti.OTH)]=1;GNN.fields.forEach((f,k)=>{x[i*d+nt+k]=Math.min(occ(X[f][i]),GNN.occ_max?GNN.occ_max[f]:1)})}
  const layer=(inp,din,Ws,b,Wn)=>{const out=new Float32Array(n*h),agg=new Float32Array(din);

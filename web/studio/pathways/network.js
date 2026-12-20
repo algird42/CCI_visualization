@@ -25,11 +25,13 @@ function computeScenario(settings){
   const {cx,cy,R,lam,block}=cfg;
   $('radius').value=R;$('drug').value=block;
   if(scenario.model?.id!==tissue.id){
-    scenario.model={id:tissue.id,expr:tissue.expr,width:tissue.width,height:tissue.height,
+    scenario.model={id:tissue.id,expr:tissue.expr,receptors:tissue.receptors,width:tissue.width,height:tissue.height,
       cells:tissue.cells.map(([x,y,g])=>({x,y,type:G2T[tissue.groups[g]]||'OTH'}))};
   }
   const model=scenario.model,ref=fieldRef(lam);
-  const simulateWith=p=>simulate(model,p,cx,cy,R,lam,{...ref});
+  const reception=['hybrid','rna'].includes(cfg.reception)?cfg.reception:'type';
+  const availability=receptorWeights(model,reception);
+  const simulateWith=p=>simulate(model,p,cx,cy,R,lam,{...ref},availability);
   const b=simulateWith(PERTS[0]),a=simulateWith(PERTS[regionalBlockers.get(block)]);
   scenario.before=b;scenario.after=a;
   const links=new Map();
@@ -47,7 +49,7 @@ function computeScenario(settings){
       before+=b.prog.IL36G[i];after+=a.prog.IL36G[i];n++;
     }
   });
-  scenario.summary={section:tissue.id,cx,cy,R,lam,block,
+  scenario.summary={reception,section:tissue.id,cx,cy,R,lam,block,
     fields:FL.map(f=>({label:f.lab,b:mean(b.F[f.id]),a:mean(a.F[f.id])})),
     il36g:n?{n,before:before/n,after:after/n,delta:(after-before)/n}:null};
 }

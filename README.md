@@ -11,6 +11,8 @@ A portfolio demo of how cell-cell communication (cell-cell interaction, CCI) cha
 Runs as a static page (GitHub Pages), no install; to run it locally see [below](#running-the-page-locally). Source: `web/studio/index.html` + `web/studio/data/`.
 **Plan:** [docs/PLAN.md](docs/PLAN.md). **Reports:** [reports/STAGE2_CCI.md](reports/STAGE2_CCI.md), [docs/RESPONSE_MODEL.md](docs/RESPONSE_MODEL.md).
 
+[Try hybrid receptor availability](https://algird42.github.io/CCI_visualization/web/studio/?section=PSO-L-CE5&block=IL17&reception=hybrid) and compare **Availability** with **Received** for IL-17, IL-22 and TNF. The original mode remains the default. See the [34-window CellAgentChat comparison](reports/hybrid/README.md) for donor results and limitations.
+
 ## Guided tour: lesional vs non-lesional psoriasis (5 minutes)
 
 The page mixes two kinds of results. **Measured** = patient data (Xenium sections, scRNA-seq). **Model** = computed in the browser from those data. Panels carry a matching tag: a blue "Patient data, not the model" tag, or a yellow dashed "Inside the circle only" tag for model output.

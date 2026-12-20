@@ -189,6 +189,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <li><b>An intervention</b> changes one link: an antibody adds uptake in the circle, a receptor blocker switches off signal reception, an injection adds a source, removal deletes cells. Then the whole field is recomputed.</li>
  </ol>
  <p>The “who talks to whom in the circle” network is built from the same field: the signal a cell receives is shared among its sources by their distance.</p>
+ <p>Receptor availability affects uptake and received signal for IL-17A/F, IL-22 and TNF in basal and suprabasal keratinocytes. The original model gives every recipient weight 1. RNA only requires a detected transcript of IL17RA, IL22RA1 or TNFRSF1A. Hybrid gives detected cells weight 1 and estimates other weights from same-layer neighbours within 30 µm, with eight prior observations at the smoothed layer frequency. These weights are proxies, not measured protein or functional receptor complexes. The response network and treatment benchmarks were trained or evaluated with the original model. Alternative modes are exploratory.</p>
  <h4>Layer 3. Keratinocyte response: graph neural network</h4>
  <p>How a keratinocyte responds to the signals is predicted by a graph neural network, GraphSAGE (2 layers). In the graph, every cell is linked to its neighbours within 30 µm. For each cell the network sees its type, its neighbours’ types and the levels of five fields (IL-17, IL-22, TNF, IL-13, IFN-γ). The output is 27 target genes, grouped into four programs:</p>
  <table class="mc"><tr><th>Program</th><th>Genes</th></tr>
@@ -276,17 +277,24 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
    <label for="lam">Signal range <span id="lamv"></span></label>
    <input type="range" id="lam" min="20" max="150" step="10" value="50">
    <p class="hint" style="margin-top:0">How far a cytokine travels before it decays (diffusion length √(D/k)). Measured values in tissue are roughly 30–100 µm; larger means each source reaches more cells. Changes both halves.</p>
+   <label for="reception">Receptor availability</label>
+   <select id="reception" aria-describedby="receptionNote">
+    <option value="type">Cell type · original</option>
+    <option value="hybrid">Hybrid · RNA and neighbours</option>
+    <option value="rna">Detected RNA only</option>
+   </select>
+   <p class="hint" id="receptionNote" style="margin-top:6px" aria-live="polite"></p>
    <label>Colour cells by</label>
-   <div class="seg six" id="colby"><button data-v="fld" aria-pressed="true">Signal</button><button data-v="dfld" aria-pressed="false">Signal Δ</button><button data-v="delta" aria-pressed="false">Response Δ</button><button data-v="state" aria-pressed="false">Response</button><button data-v="type" aria-pressed="false">Cell type</button><button data-v="lig" aria-pressed="false">mRNA</button></div>
+   <div class="seg six" id="colby" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-v="fld" aria-pressed="true">Signal</button><button data-v="dfld" aria-pressed="false">Signal Δ</button><button data-v="delta" aria-pressed="false">Response Δ</button><button data-v="state" aria-pressed="false">Response</button><button data-v="type" aria-pressed="false">Cell type</button><button data-v="lig" aria-pressed="false">mRNA</button><button data-v="available" aria-pressed="false">Availability</button><button data-v="received" aria-pressed="false">Received</button></div>
    <div id="ligw" hidden><label for="lig">Ligand mRNA to show</label><select id="lig"></select></div>
-   <div id="fldw"><label for="fld">Cytokine field to show</label><select id="fld"></select></div>
+   <div id="fldw"><label for="fld">Cytokine to show</label><select id="fld"></select></div>
    <div id="progw"><label for="prog">Keratinocyte response</label><select id="prog"></select></div>
-   <p class="hint" style="margin-top:6px">Signal: modelled level of the chosen cytokine in the tissue, Before on the left half, After on the right; 1 = half the receptors occupied. Signal Δ: after minus before over the whole map, so you see where the signal fell (blue) or rose (red). Response: keratinocyte response program chosen below, measured on the section; Response Δ: the change the response network predicts. Cell type and mRNA are measured and the same on both halves.</p>
+   <p class="hint" style="margin-top:6px">Signal: modelled level of the chosen cytokine in the tissue, Before on the left half, After on the right; 1 = half occupancy at full availability. Received shows the signal weighted by receptor availability. Availability shows the baseline weight on both sides. Signal Δ: after minus before over the whole map, so you see where the signal fell (blue) or rose (red). Response: keratinocyte response program chosen below, measured on the section; Response Δ: the change the response network predicts. Cell type and mRNA are measured and the same on both halves.</p>
    <label>View</label>
    <div class="seg three" id="view"><button data-v="before" aria-pressed="false">Before</button><button data-v="split" aria-pressed="true">Split</button><button data-v="after" aria-pressed="false">After</button></div>
    <p class="hint" style="margin-top:6px">Which half of the section to show.</p>
    <button class="run" id="run">Run prediction</button>
-   <p class="hint">Click or tap the tissue to move the region. In split view, drag the white line to compare. Nothing is recomputed until you press Run.</p>
+   <p class="hint">Click or tap the tissue to move the region. In split view, drag the white line to compare. Press Run after moving the circle. Changing receptor mode runs the prediction immediately.</p>
   </aside>
   <div class="mid">
   <section class="pan stage" aria-label="Tissue map">
@@ -348,7 +356,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
  <details class="note" id="vbio"><summary>Virtual biologic vs real treatment (Haniffa week 8 / week 12 sections)</summary><div id="vbb">Loading…</div></details>
  <details class="note" id="mcard"><summary>How well does the keratinocyte response model predict? (held-out donors)</summary><div id="mcb">Loading…</div></details>
 </div>
-<script src="signal-model.js"></script>
+<script src="signal-model.js?v=hybrid1"></script>
 <script>
 {
 const NUM='en',UM=' µm';
@@ -425,7 +433,7 @@ const secLabel=m=>(DIS[m.disease]||String(m.disease))+(CONDL[m.condition]?' '+CO
 function realTissue(rec){
  const sc=rec.score||[],cells=rec.cells.map((q,i)=>{const g=String(rec.groups[q[2]]);return {id:'c'+i,x:+q[0],y:+q[1],type:G2T[g]||'OTH',g,m:sc[i]==null?null:+sc[i]}});
  const cond=rec.condition==='lesional'?'psoriasis':rec.condition==='nonlesional'?'nonlesional':'healthy';
- return {cond,id:rec.id,expr:rec.expr||null,prog:rec.prog||null,label:secLabel(rec),disease:rec.disease,sample:rec.sample_id,cells,...nbrs(cells)};
+ return {cond,id:rec.id,expr:rec.expr||null,receptors:rec.receptors,prog:rec.prog||null,label:secLabel(rec),disease:rec.disease,sample:rec.sample_id,cells,...nbrs(cells)};
 }
 // ---- Layer 2: keratinocyte response GNN (scripts/train_gnn.py) ----
 // 2-layer GraphSAGE (mean over neighbours within 30 µm). Input per cell: type one-hot + receptor occupancy of IL-17, IL-22, TNF, IL-13, IFN-γ
@@ -447,7 +455,10 @@ const zc=z=>Math.max(0,Math.min(1,(z+.5)/2.5));
 // Units: 1 = the level that a single cell secreting one transcript-equivalent produces 30 µm away, times kh
 // (kh = how many such sources half-occupy the receptor). The same scale for every section, so differences come from the data.
 function buildResult(T,pi,cx,cy,R,href){
- const pert=PERTS[pi],ref=fieldRef(S.lam),b=simulate(T,PERTS[0],cx,cy,R,S.lam,{...ref}),a=simulate(T,pert,cx,cy,R,S.lam,{...ref}),key=x=>x.lr+'|'+x.source+'|'+x.target,m=new Map();
+ const reception=T.receptors?S.reception:'type';
+ const availability=receptorWeights(T,reception);
+ const predict=p=>simulate(T,p,cx,cy,R,S.lam,fieldRef(S.lam),availability);
+ const pert=PERTS[pi],b=predict(PERTS[0]),a=predict(pert),key=x=>x.lr+'|'+x.source+'|'+x.target,m=new Map();
  b.inter.forEach(x=>m.set(key(x),{lr:x.lr,source:x.source,target:x.target,before:x.score,after:0}));
  a.inter.forEach(x=>{const o=m.get(key(x))||{lr:x.lr,source:x.source,target:x.target,before:0};o.after=x.score;m.set(key(x),o)});
  const r3=v=>v==null?null:Math.round(v*1000)/1000;
@@ -472,7 +483,7 @@ function buildResult(T,pi,cx,cy,R,href){
   });
   if(n)il36g={n,before:before/n,after:after/n,delta:(after-before)/n};
  }
- return {il36g,schema:'skinsignal.perturbation/v1',source:(T.sample?'ligand-field model on real Xenium cells':'ligand-field model on a synthetic section')+', signal range '+S.lam+UM,
+ return {reception,availability,received:{b:b.received,a:a.received},il36g,schema:'skinsignal.perturbation/v1',source:(T.sample?'ligand-field model on real Xenium cells':'ligand-field model on a synthetic section')+', signal range '+S.lam+UM+' · receptors: '+reception,
   sample:{id:T.id,label:T.label,sample_id:T.sample||null,condition:T.cond,units:'um',width:W,height:H},
   cell_types:TYPES.map(t=>({id:t.id,label:t.label})),
   cells:T.cells.map((c,i)=>({id:c.id,x:c.x,y:c.y,type:c.type,group:c.g||null,state:r3(bs(i))})),
@@ -486,7 +497,7 @@ function buildResult(T,pi,cx,cy,R,href){
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 const TCOL=Object.fromEntries(TYPES.map(t=>[t.id,t.c])),TLAB=Object.fromEntries(TYPES.map(t=>[t.id,t.label]));
-const S={prog:'IL17',lam:50,fld:'IL17',lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:700,cy:252,colby:'fld',view:'split',split:.5,anim:1,res:null};
+const S={reception:'type',prog:'IL17',lam:50,fld:'IL17',lig:'IL17A',stale:false,ds:'demo',sl:1,pert:2,R:150,cx:700,cy:252,colby:'fld',view:'split',split:.5,anim:1,res:null};
 const DS={
  xenium:{label:'Xenium skin atlas (Haniffa lab)',d:'Real Xenium 5k sections, single-cell resolution. One 1000 × 560 µm window per section, chosen where immune cells meet the epidermis.',sl:[]},
  demo:{label:'Synthetic demo',d:'Two generated sections for trying the studio.',sl:[['demo-healthy','healthy',0,'Healthy skin (synthetic)'],['demo-psoriasis','psoriasis',0,'Psoriasis lesion (synthetic)']]}};
@@ -537,11 +548,15 @@ function draw(){
  const reveal=S.anim>=1?Infinity:S.anim*(D.R+420);
  const pass=(side)=>{g.save();g.beginPath();side==='b'?g.rect(0,0,sx,h):g.rect(sx,0,w-sx,h);g.clip();
   if(S.colby==='fld'||S.colby==='dfld'){const im=S.colby==='dfld'?fImgD():fImg(side);if(im){const F=D.r.field;g.imageSmoothingEnabled=true;g.drawImage(im,ox-F.h/2*s,oy-F.h/2*s,F.nx*F.h*s,F.ny*F.h*s)}}
-  for(const c of D.cells){const X=ox+c.x*s,Y=oy+c.y*s;
+  for(const [i,c] of D.cells.entries()){const X=ox+c.x*s,Y=oy+c.y*s;
    const after=side==='a'&&c.d<=reveal;let col,st=after?c.after:c.state;
    if(after&&c.removed){g.strokeStyle='#ffffff55';g.lineWidth=1;g.beginPath();g.arc(X,Y,rad,0,7);g.stroke();continue}
    if(S.colby==='fld'||S.colby==='dfld'){g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.arc(X,Y,rad*.45,0,7);g.fill();continue}
-   if(S.colby==='lig')col='#2a2a36';else if(S.colby==='type')col=TCOL[c.type]||'#888';
+   if(S.colby==='received'||S.colby==='available'){
+    const receiver=FLI[S.fld].rcv.includes(c.type);
+    const value=S.colby==='available'?(D.r.availability[S.fld]?.[i]??1):occ(D.r.received[after?'a':'b'][S.fld][i]);
+    col=receiver?seq(value):GHOST;
+   }else if(S.colby==='lig')col='#2a2a36';else if(S.colby==='type')col=TCOL[c.type]||'#888';
    else if(S.colby==='delta'&&side==='a')col=c.state==null||c.after==null?GHOST:div(after?c.after-c.state:0);
    else col=st==null?GHOST:seq(st);
    g.fillStyle=col;g.beginPath();g.arc(X,Y,rad,0,7);g.fill();
@@ -569,12 +584,33 @@ fig.addEventListener('pointermove',e=>{if(!geo||!D)return;const p=toUm(e);
  let best=null,bd=(9/geo.s)**2;for(const c of D.cells){const d=(c.x-p.ux)**2+(c.y-p.uy)**2;if(d<bd){bd=d;best=c}}
  if(!best){tip.style.display='none';return}
  const lab=best.group?glab(best.group):TLAB[best.type]||best.type,f=v=>v==null?'n/a':v.toFixed(2);
- tip.textContent=`${lab} · ${'activity'} ${f(best.state)} → ${best.removed?'removed':f(best.after)}`;
+ if(S.colby==='available'||S.colby==='received'){
+  const i=D.cells.indexOf(best), axis=S.fld;
+  const weight=D.r.availability[axis]?.[i]??1;
+  const signal=side=>f(occ(Math.max(0,D.r.received[side][axis][i])));
+  const value=S.colby==='available'?'availability '+f(weight):'received '+signal('b')+' → '+(best.removed?'removed':signal('a'));
+  tip.textContent=lab+' · '+(FLI[axis].rcv.includes(best.type)?value:'not a recipient');
+ }else tip.textContent=`${lab} · ${'activity'} ${f(best.state)} → ${best.removed?'removed':f(best.after)}`;
  tip.style.display='block';tip.style.left=Math.min(p.x+12,geo.w-tip.offsetWidth-4)+'px';tip.style.top=Math.max(4,p.y-34)+'px'});
 fig.addEventListener('pointerup',()=>drag=false);fig.addEventListener('pointerleave',()=>{tip.style.display='none'});
 fig.addEventListener('keydown',e=>{const k={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(k){e.preventDefault();S.cx+=k[0];S.cy+=k[1];pending()}});
 // ---- legend, figures, LR rows ----
 function legend(){const L=$('#legend');
+ const gene=receptorGenes[S.fld], mode=D.r.reception;
+ const available=!!tis().receptors;
+ $('#reception').disabled=!available;
+ $('#reception').value=mode;
+ const note=!available?'Receptor RNA is available on Xenium sections only.':
+  mode==='type'?'All recipient cells have weight 1. Choose Hybrid to use receptor RNA.':
+  'IL-17, IL-22 and TNF use receptor RNA in keratinocytes. '+(mode==='hybrid'?'Undetected cells use same-layer neighbours within 30 µm.':'Undetected cells have zero weight.')+
+  ' Other pathways use cell type. Response predictions are exploratory.';
+ $('#receptionNote').textContent=note;
+ if(S.colby==='received'||S.colby==='available'){
+  const label=S.colby==='available'?'Baseline availability':'Received signal (occupancy)';
+  const model=D.r.availability[S.fld]?gene+' · '+mode:'cell type';
+  L.innerHTML='<span>'+FLI[S.fld].lab+' · '+label+' · '+model+' · 0 <span class="ramp" style="background:linear-gradient(90deg,'+[0,.25,.5,.75,1].map(seq).join(',')+')"></span> 1</span>';
+  return;
+ }
  if(S.colby==='dfld'){const f=FLI[S.fld];fImgD();L.innerHTML=`<span>${esc(f.lab)+' level, after minus before (whole map)'}:<span class="ramp" style="background:linear-gradient(90deg,${div(-.4)},${div(0)},${div(.4)})"></span>${'up to'} ${(D.dmx&&D.dmx[S.fld]||0).toFixed(2)}× ${'half-occupancy; blue fell, red rose'}</span><span>${'Both halves show the same difference map, so the change is visible in place.'}</span>`}
  else if(S.colby==='fld'){const f=FLI[S.fld];L.innerHTML=`<span>${esc(f.lab)+' level, modelled'}:<span class="ramp" style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(seq).join(',')})"></span>${fMax().toFixed(1)}× ${'half-occupancy (top 2% of this section, Before)'}</span><span>${'Sources'}: ${esc(Object.keys(f.src).map(t=>TLAB[t]).join(', '))}${f.genes.length?esc(' (more where '+f.genes.join('/')+' mRNA was measured)'):', in proportion to their activity'}</span><span>${'Taken up by'}: ${esc(f.rcv.map(t=>TLAB[t]).join(', '))}</span>`}
  else if(S.colby==='lig'){const T=tis(),n=(T&&T.expr&&T.expr[S.lig]||[]).length,N=T?T.cells.length.toLocaleString(NUM):0;L.innerHTML=T&&T.expr?`<span><i style="background:radial-gradient(#ffd166,#ff5a6e)"></i>${`${esc(S.lig)} mRNA detected in ${n} of ${N} cells (brighter = more transcripts), measured`}</span>`:`<span>${'Ligand expression exists only for the Xenium sections, not the synthetic demo.'}</span>`}
@@ -730,8 +766,8 @@ $('#vtype').addEventListener('change',e=>{VS.type=e.target.value;vAll()});$('#vl
 const rv=new ResizeObserver(()=>vAll&&VIS&&vAll());rv.observe($('#vcl'));
 // ---- gallery ----
 const setSeg=(id,v)=>$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
-function studio(sec,o){const i=DS.xenium.sl.findIndex(x=>x[0]===sec);if(i<0)return;S.ds='xenium';S.sl=i;fillDs();fillSl();fillLig();adWarn();syncMeasured();
- S.pert=o.pert??0;$('#pert').value=S.pert;S.colby=o.colby||'fld';S.fld=o.fld||fldFor(S.pert);$('#fld').value=S.fld;setSeg('#colby',S.colby);$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld'&&S.colby!=='dfld';if(o.fld){S.fld=o.fld;$('#fld').value=o.fld}if(o.lig){S.lig=o.lig;$('#lig').value=o.lig}
+function studio(sec,o){S.reception='type';const i=DS.xenium.sl.findIndex(x=>x[0]===sec);if(i<0)return;S.ds='xenium';S.sl=i;fillDs();fillSl();fillLig();adWarn();syncMeasured();
+ S.pert=o.pert??0;$('#pert').value=S.pert;S.colby=o.colby||'fld';S.fld=o.fld||fldFor(S.pert);$('#fld').value=S.fld;setSeg('#colby',S.colby);$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=!['fld','dfld','available','received'].includes(S.colby);if(o.fld){S.fld=o.fld;$('#fld').value=o.fld}if(o.lig){S.lig=o.lig;$('#lig').value=o.lig}
  if(o.cx!=null){S.cx=o.cx;S.cy=o.cy}S.prog=o.prog||'IL17';$('#prog').value=S.prog;run(true);$('.studio').scrollIntoView({behavior:'smooth',block:'start'})}
 function compare(dis,pw,mode){CC.dis=dis;CC.ref='nonlesional';CC.mode=mode||'diff';CC.pw=pw;CC.hl=null;setSeg('#cdis',dis);setSeg('#cref2','nonlesional');setSeg('#cmode',CC.mode);
  (async()=>{if(!CDATA[dis])CDATA[dis]=await getJ('data/cci_'+dis+'.json');cFillPw();CC.pw=pw;$('#cpw').value=pw;cDraw()})();$('.cmp').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -770,11 +806,11 @@ function publishRegion(res){
  for(let y=0;y<field.ny;y++)for(let x=0;x<field.nx;x++)
   if(Math.hypot(x*field.h-S.cx,y*field.h-S.cy)<=S.R)grid.push(y*field.nx+x);
  const mean=arr=>grid.length?grid.reduce((sum,i)=>sum+arr[i],0)/grid.length:null;
- const snapshot={il36g:res.il36g,section:res.sample.id,block:cp.target,...circle,n:grid.length,
+ const snapshot={reception:res.reception,il36g:res.il36g,section:res.sample.id,block:cp.target,...circle,n:grid.length,
   fields:FL.map(f=>({label:f.lab,b:mean(field.b[f.id]),a:mean(field.a[f.id])})),
   edges:res.prediction.interactions.filter(e=>e.lr===FLI[cp.target].lr)
    .map(e=>({...e,source:TLAB[e.source]||e.source,target:TLAB[e.target]||e.target}))};
- const params=new URLSearchParams({section:snapshot.section,block:snapshot.block,...circle});
+ const params=new URLSearchParams({section:snapshot.section,block:snapshot.block,reception:res.reception,...circle});
  link.href='pathways/?'+params;
  try{localStorage.setItem('skinsignal.region.v1',JSON.stringify(snapshot))}catch{}
 }
@@ -789,9 +825,14 @@ const adWarn=()=>{$('#adw').hidden=tis()?.disease!=='AD'};
 const LIGS=['IL17A','IL17F','IL22','IL23A','TNF','IFNG','IL13','IL4','IL31','TSLP','CCL17','CCL20'];
 const fillLig=()=>{const T=tis();$('#lig').innerHTML=LIGS.map(k=>`<option value="${k}">${k}${T&&T.expr&&T.expr[k]?' ('+T.expr[k].length+' cells)':''}</option>`).join('');S.lig=T&&T.disease==='AD'?'IL13':'IL17A';$('#lig').value=S.lig};
 const newSection=()=>{fillSl();fillLig();run(false);syncMeasured();adWarn()};
+$('#reception').addEventListener('change',e=>{
+ S.reception=e.target.value;
+ if(receptorGenes[S.fld]){S.colby='received';setSeg('#colby',S.colby);$('#ligw').hidden=true;$('#fldw').hidden=false}
+ run(false);
+});
 $('#ds').addEventListener('change',e=>{S.ds=e.target.value;S.sl=0;fillSl();newSection()});
 $('#sl').addEventListener('change',e=>{S.sl=+e.target.value;newSection()});
-seg('#colby','colby',()=>{$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=S.colby!=='fld'&&S.colby!=='dfld';legend();draw()});
+seg('#colby','colby',()=>{$('#ligw').hidden=S.colby!=='lig';$('#fldw').hidden=!['fld','dfld','available','received'].includes(S.colby);legend();draw()});
 $('#prog').innerHTML=Object.entries(PROGL).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('#prog').value=S.prog;
 $('#prog').addEventListener('change',e=>{S.prog=e.target.value;if(S.res)run(false)});
 $('#fld').innerHTML=FL.map(f=>`<option value="${f.id}">${esc(f.lab)}</option>`).join('');$('#fld').value=S.fld;
@@ -808,11 +849,12 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return
  try{const weights=await getJ('data/gnn_model.json');gnnInit(weights);mcard(weights)}catch(e){console.warn('GNN not loaded',e)}
  try{vbio(await getJ('data/virtual_biologic.json'))}catch(e){$('#vbb').textContent='Could not load ('+e.message+').'}
  try{const meta=(await getJ('data/sections.json')).filter(m=>/^[\w-]+$/.test(m.id));
-  const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json')));
+  const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json?v=hybrid1')));
   recs.forEach(r=>{REAL[r.id]=realTissue(r)});HREF=null;
   DS.xenium.sl=meta.map(m=>[m.id,m.condition,0,secLabel(m)+' · '+(m.n_cells.toLocaleString(NUM)+' cells')]);
   S.ds='xenium';S.sl=0;
   const query=new URLSearchParams(location.search), section=meta.findIndex(m=>m.id===query.get('section'));
+  if(['hybrid','rna'].includes(query.get('reception')))S.reception=query.get('reception');
   if(section>=0 && regionalBlockers.has(query.get('block'))){
    S.sl=section;S.fld=query.get('block');S.pert=regionalBlockers.get(S.fld);S.prog=S.fld==='IL13'?'T2':S.fld==='TNF'?'TNF':'IL17';
    for(const [key,min,max] of [['cx',0,W],['cy',0,H],['R',40,320],['lam',20,150]]){
