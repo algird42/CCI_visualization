@@ -77,7 +77,7 @@ async function init(){
   wholeBK22=await json('BK22-full.json').catch(()=>null);
   $('scope').onchange=$('layer').onchange=displayPrediction;
   dupilumab=await json('dupilumab.json').catch(()=>null);
-  const [sections,weights]=await Promise.all([json('../data/sections.json'),json('../data/gnn_model.json')]);gnnInit(weights);setupNetwork();
+  const [sections,weights,hybrid]=await Promise.all([json('../data/sections.json'),json('../data/gnn_model.json'),json('../data/gnn_hybrid.json')]);gnnInit(weights,hybrid);setupNetwork();
   for(const s of sections)$('section').add(new Option(s.id,s.id));
   const id=new URLSearchParams(location.search).get('section');
   if(sections.some(s=>s.id===id))$('section').value=id;

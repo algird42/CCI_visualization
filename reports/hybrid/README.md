@@ -20,7 +20,7 @@ The same-layer frequency alone, without neighbours, gave median all-cell correla
 
 Across 34 windows and three axes, 49 of 102 comparisons were estimable. All 49 improved across all keratinocytes, including with negative numerical residuals clipped to zero. Among RNA-positive cells 30 of 49 improved. These counts include correlated sections. TNF was estimable in all 34 windows. Outside plaques, IL-17 was never estimable and IL-22 was estimable in one treated window. A constant ligand field is uninformative for rank correlation.
 
-The change in agreement does not imply better perturbation estimates. For example, the median absolute difference in predicted IL-17 reduction after silencing the TRM ligand transcripts was 15.47 percentage points with the original model and 16.22 with hybrid on the primary plaques. GraphSAGE was trained on the original fields. Its hybrid response estimates are exploratory. On CE5, local anti-IL-17 lowered the estimated excess program by approximately 45% in the original mode and 10% in hybrid.
+The change in agreement does not imply better perturbation estimates. For example, the median absolute difference in predicted IL-17 reduction after silencing the TRM ligand transcripts was 15.47 percentage points with the original model and 16.22 with hybrid on the primary plaques. This historical comparison kept the original GraphSAGE weights for both inputs. Studio now uses a [separately retrained hybrid network](../therapy_cv/README.md). On CE5, local anti-IL-17 lowered the estimated excess program by approximately 45% in the original mode and 10% in hybrid.
 
 ## Model
 

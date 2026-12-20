@@ -84,7 +84,7 @@ function receptorWeights(T, mode) {
   return weights;
 }
 
-function simulate(T,pert,cx,cy,R,lam,ref,availability={}){
+function simulate(T,pert,cx,cy,R,lam,ref,availability={},responseNet=GNN){
 
  const C=T.cells,n=C.length,nx=Math.floor((T.width||1000)/GH)+1,ny=Math.floor((T.height||560)/GH)+1,N=nx*ny,ty=C.map(c=>c.type);
  const vox=C.map(c=>Math.min(ny-1,Math.max(0,Math.round(c.y/GH)))*nx+Math.min(nx-1,Math.max(0,Math.round(c.x/GH))));
@@ -120,34 +120,48 @@ function simulate(T,pert,cx,cy,R,lam,ref,availability={}){
    if(S0.inj){const d=Math.hypot(cx-C[i].x,cy-C[i].y);if(d<=cut){const v=INJ*Math.exp(-d/lam)/Math.sqrt(d+4);sh.INJ=(sh.INJ||0)+v;tot+=v}}
    if(!tot)continue;for(const t in sh){const k=t+'>'+ty[i];acc[k]=(acc[k]||0)+sigv*sh[t]/tot}}
   for(const k in acc){const [s,t]=k.split('>');inter.push({lr:f.lr,source:s,target:t,score:acc[k]})}}
- return {state,alive,inter,F,received:X,nx,ny,ref:R0,prog:GNN?gnnPredict(T,X,alive):null};
+ return {state,alive,inter,F,received:X,nx,ny,ref:R0,prog:responseNet?gnnPredict(T,X,alive,responseNet):null};
 }
 
-let GNN=null;
-function gnnInit(M){const f=(k,r,c)=>Float32Array.from(M.weights[k].flat());
+let GNN=null, hybridGNN=null;
+function gnnInit(original, hybrid=null){
+ GNN=prepareNetwork(original);
+ hybridGNN=null;
+ if(!hybrid)return;
+ for(const key of ['types','fields','genes','programs','radius_um']){
+  if(JSON.stringify(original[key])!==JSON.stringify(hybrid[key]))throw Error('Hybrid network mismatch: '+key);
+ }
+ if(GNN.W.h!==(hybrid.hidden||64))throw Error('Hybrid network width mismatch');
+ hybridGNN=prepareNetwork(hybrid);
+}
+function responseNetwork(mode){
+ if(mode==='hybrid' && !hybridGNN)throw Error('Hybrid GraphSAGE is unavailable');
+ return mode==='hybrid'?hybridGNN:GNN;
+}
+function prepareNetwork(M){const f=(k,r,c)=>Float32Array.from(M.weights[k].flat());
  const d=M.types.length+M.fields.length,h=M.hidden||64,g=M.genes.length;
  M.W={s1:f('s1.weight'),b1:f('s1.bias'),n1:f('n1.weight'),s2:f('s2.weight'),b2:f('s2.bias'),n2:f('n2.weight'),o:f('out.weight'),bo:f('out.bias'),d,h,g};
- M.pidx=Object.fromEntries(Object.entries(M.programs).map(([p,gs])=>[p,gs.map(x=>M.genes.indexOf(x))]));GNN=M}
-function gnnAdj(T){return T._adj ||= spatialNeighbours(T.cells,GNN.radius_um)}
+ M.pidx=Object.fromEntries(Object.entries(M.programs).map(([p,gs])=>[p,gs.map(x=>M.genes.indexOf(x))]));return M}
+function gnnAdj(T,radius){return T._adj ||= spatialNeighbours(T.cells,radius)}
 function spatialNeighbours(C,r){const n=C.length,cs=r,grid=new Map();
  C.forEach((c,i)=>{const k=Math.floor(c.x/cs)+','+Math.floor(c.y/cs);(grid.get(k)||grid.set(k,[]).get(k)).push(i)});
  const nb=[];for(let i=0;i<n;i++){const gx=Math.floor(C[i].x/cs),gy=Math.floor(C[i].y/cs),l=[];
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of grid.get((gx+dx)+','+(gy+dy))||[])if(j!==i&&Math.hypot(C[j].x-C[i].x,C[j].y-C[i].y)<r)l.push(j);nb.push(l)}
  return nb}
-function gnnPredict(T,X,alive){const W=GNN.W,{d,h,g}=W,C=T.cells,n=C.length,nb=gnnAdj(T),ti=Object.fromEntries(GNN.types.map((t,i)=>[t,i])),nt=GNN.types.length;
- const x=new Float32Array(n*d);for(let i=0;i<n;i++){x[i*d+(ti[C[i].type]??ti.OTH)]=1;GNN.fields.forEach((f,k)=>{x[i*d+nt+k]=Math.min(occ(X[f][i]),GNN.occ_max?GNN.occ_max[f]:1)})}
+function gnnPredict(T,X,alive,net=GNN){const W=net.W,{d,h,g}=W,C=T.cells,n=C.length,nb=gnnAdj(T,net.radius_um),ti=Object.fromEntries(net.types.map((t,i)=>[t,i])),nt=net.types.length;
+ const x=new Float32Array(n*d);for(let i=0;i<n;i++){x[i*d+(ti[C[i].type]??ti.OTH)]=1;net.fields.forEach((f,k)=>{x[i*d+nt+k]=Math.min(occ(X[f][i]),net.occ_max?net.occ_max[f]:1)})}
  const layer=(inp,din,Ws,b,Wn)=>{const out=new Float32Array(n*h),agg=new Float32Array(din);
   for(let i=0;i<n;i++){if(!alive[i])continue;agg.fill(0);let q=0;for(const j of nb[i])if(alive[j]){q++;for(let k=0;k<din;k++)agg[k]+=inp[j*din+k]}
    if(q)for(let k=0;k<din;k++)agg[k]/=q;
    for(let o=0;o<h;o++){let v=b[o];const r=o*din;for(let k=0;k<din;k++)v+=Ws[r+k]*inp[i*din+k]+Wn[r+k]*agg[k];out[i*h+o]=v>0?v:0}}
   return out};
  const h1=layer(x,d,W.s1,W.b1,W.n1),h2=layer(h1,h,W.s2,W.b2,W.n2);
- const P=Object.fromEntries(Object.keys(GNN.programs).map(p=>[p,new Float32Array(n).fill(NaN)])),z=new Float32Array(g);
- const targets=['IL36G',...GNN.programs.T2].map(name=>({name,index:GNN.genes.indexOf(name),values:new Float32Array(n).fill(NaN)}));
+ const P=Object.fromEntries(Object.keys(net.programs).map(p=>[p,new Float32Array(n).fill(NaN)])),z=new Float32Array(g);
+ const targets=['IL36G',...net.programs.T2].map(name=>({name,index:net.genes.indexOf(name),values:new Float32Array(n).fill(NaN)}));
  for(let i=0;i<n;i++){if(!alive[i]||(C[i].type!=='KCb'&&C[i].type!=='KCs'))continue;
   for(let o=0;o<g;o++){let v=W.bo[o];for(let k=0;k<h;k++)v+=W.o[o*h+k]*h2[i*h+k];z[o]=v}
   for(const target of targets)target.values[i]=z[target.index];
-  for(const p in P){const ix=GNN.pidx[p];let v=0;for(const j of ix)v+=z[j];P[p][i]=v/ix.length}}
+  for(const p in P){const ix=net.pidx[p];let v=0;for(const j of ix)v+=z[j];P[p][i]=v/ix.length}}
  for(const target of targets)P[target.name]=target.values;return P}
 
 const FREF={};

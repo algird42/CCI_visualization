@@ -1,6 +1,10 @@
 # Stage 4, layer 2: keratinocyte response model
 
-## v2 (current): four response programs and a graph neural network
+## Hybrid receptor availability
+
+Studio selects a separate [hybrid GraphSAGE](../web/studio/data/gnn_hybrid.json) for hybrid receptor availability. The cell-type default and RNA-only sensitivity check use the original weights. Both interactive networks use all sections. The [paired therapy evaluation](../reports/therapy_cv/README.md) refits both models from scratch, keeps every donor out of their own training set and compares predicted changes with real follow-up biopsies. The historical metrics below refer to the original network.
+
+## v2 (original): four response programs and a graph neural network
 
 Data: all 1.67 M cells of 109 Haniffa Xenium 5k sections (25 donors); 556,101 keratinocytes are scored
 (`scripts/build_graph_data.py`). Per cell: Studio cell type and the receptor occupancy of five cytokine fields

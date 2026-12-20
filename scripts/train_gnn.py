@@ -18,6 +18,8 @@ predicted change of each program as a fraction of the lesional - non-lesional ga
 Writes data/processed/graphs/gnn_cv.json and web/studio/data/gnn_model.json (weights for the browser).
 """
 import json
+import os
+from pathlib import Path
 import sys
 
 import numpy as np
@@ -31,7 +33,7 @@ from cci import ROOT  # noqa: E402
 
 torch.manual_seed(0)
 torch.set_num_threads(8)
-D = ROOT / "data" / "processed" / "graphs"
+D = Path(os.environ.get("CCI_PROCESSED", ROOT / "data" / "processed")) / "graphs"
 RADIUS = 30.0
 HID = 64
 EPOCHS = 25

@@ -13,6 +13,8 @@ Runs as a static page (GitHub Pages), no install; to run it locally see [below](
 
 [Try hybrid receptor availability](https://algird42.github.io/CCI_visualization/web/studio/?section=PSO-L-CE5&block=IL17&reception=hybrid) and compare **Availability** with **Received** for IL-17, IL-22 and TNF. The original mode remains the default. See the [34-window CellAgentChat comparison](reports/hybrid/README.md) for donor results and limitations.
 
+Hybrid mode uses its own retrained GraphSAGE. See the [paired biopsy check](reports/therapy_cv/README.md) for predictions on donors excluded from training and the no-change control.
+
 ## Guided tour: lesional vs non-lesional psoriasis (5 minutes)
 
 The page mixes two kinds of results. **Measured** = patient data (Xenium sections, scRNA-seq). **Model** = computed in the browser from those data. Panels carry a matching tag: a blue "Patient data, not the model" tag, or a yellow dashed "Inside the circle only" tag for model output.

@@ -31,7 +31,7 @@ function computeScenario(settings){
   const model=scenario.model,ref=fieldRef(lam);
   const reception=['hybrid','rna'].includes(cfg.reception)?cfg.reception:'type';
   const availability=receptorWeights(model,reception);
-  const simulateWith=p=>simulate(model,p,cx,cy,R,lam,{...ref},availability);
+  const simulateWith=p=>simulate(model,p,cx,cy,R,lam,{...ref},availability,responseNetwork(reception));
   const b=simulateWith(PERTS[0]),a=simulateWith(PERTS[regionalBlockers.get(block)]);
   scenario.before=b;scenario.after=a;
   const links=new Map();

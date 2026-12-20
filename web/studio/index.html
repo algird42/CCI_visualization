@@ -189,7 +189,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <li><b>An intervention</b> changes one link: an antibody adds uptake in the circle, a receptor blocker switches off signal reception, an injection adds a source, removal deletes cells. Then the whole field is recomputed.</li>
  </ol>
  <p>The “who talks to whom in the circle” network is built from the same field: the signal a cell receives is shared among its sources by their distance.</p>
- <p>Receptor availability affects uptake and received signal for IL-17A/F, IL-22 and TNF in basal and suprabasal keratinocytes. The original model gives every recipient weight 1. RNA only requires a detected transcript of IL17RA, IL22RA1 or TNFRSF1A. Hybrid gives detected cells weight 1 and estimates other weights from same-layer neighbours within 30 µm, with eight prior observations at the smoothed layer frequency. These weights are proxies, not measured protein or functional receptor complexes. The response network and treatment benchmarks were trained or evaluated with the original model. Alternative modes are exploratory.</p>
+ <p>Receptor availability affects uptake and received signal for IL-17A/F, IL-22 and TNF in basal and suprabasal keratinocytes. The original model gives every recipient weight 1. RNA only requires a detected transcript of IL17RA, IL22RA1 or TNFRSF1A. Hybrid gives detected cells weight 1 and estimates other weights from same-layer neighbours within 30 µm, with eight prior observations at the smoothed layer frequency. These weights are proxies, not measured protein or functional receptor complexes. Hybrid uses GraphSAGE trained on hybrid fields. Cell type and RNA only use the original weights. RNA only is a sensitivity check. All intervention estimates are exploratory.</p>
  <h4>Layer 3. Keratinocyte response: graph neural network</h4>
  <p>How a keratinocyte responds to the signals is predicted by a graph neural network, GraphSAGE (2 layers). In the graph, every cell is linked to its neighbours within 30 µm. For each cell the network sees its type, its neighbours’ types and the levels of five fields (IL-17, IL-22, TNF, IL-13, IFN-γ). The output is 27 target genes, grouped into four programs:</p>
  <table class="mc"><tr><th>Program</th><th>Genes</th></tr>
@@ -199,12 +199,12 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
  <tr><td>Type 2 (IL-13)</td><td>SERPINB4, ALOX15, TNC, DPP4, SOCS1</td></tr></table>
  <p>The network was trained on 556,101 keratinocytes from 109 Xenium sections of 25 donors. How a program is scored: for each gene, log1p(the cell’s share of transcripts × 100), then the gene is standardised over all 556,101 keratinocytes (z-score). Program = mean of its standardised genes. 0 = the average keratinocyte of the atlas, the scale is in standard deviations (SD). The “before” map uses the measured program; “after” = measured + the difference between the network’s predictions after and before the intervention. The network’s inputs are capped at the highest field levels seen in the sections, so it does not extrapolate.</p>
  <p>Release of the chemokines CXCL8 and CCL20 by keratinocytes (and, through CXCL8, neutrophil activation) still follows a simpler rule: a logistic regression on one score of 8 genes, trained on 383,000 keratinocytes. The four response programs on the page come from the neural network.</p>
- <h4>Layer 4. Virtual drug vs real treatment</h4>
+ <h4>Layer 4. Virtual drug vs real treatment · original full-data fit</h4>
  <p>For some donors the atlas has a lesional section before treatment and one after: 8 weeks for psoriasis (4 donors), 12 weeks for AD (9 donors). Each virtual drug is run on the whole before-treatment section (its cytokine cut by 90%), and the predicted change of the programs is compared with the measured change in the same donor. Which drug each donor actually received is not stated in the data.</p>
 
  <h3>How far to trust it</h3>
  <p>The response model separates inflamed from quiet tissue well in new donors, but tells neighbouring cells within one section apart poorly, and the virtual anti-IL-17A gets the direction right at about one fifth of the real effect.</p>
- <h4>Accuracy of the response model on new donors</h4>
+ <h4>Accuracy of the original response model on new donors</h4>
  <p>Check: five-fold cross-validation, each fold holding out whole donors the model has not seen. Number = correlation (r) of predicted and measured program over all held-out keratinocytes; 0 = no prediction, 1 = perfect.</p>
  <table class="mc"><tr><th>Model</th><th>IL-17</th><th>TNF</th><th>Interferon</th><th>Type 2</th></tr>
  <tr><td><b>GNN: cell types + fields (used on the page)</b></td><td><b>0.51</b></td><td><b>0.16</b></td><td><b>0.18</b></td><td><b>0.26</b></td></tr>
@@ -214,7 +214,7 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
  <tr><td>Mean level of the epidermal layer only</td><td>0.14</td><td>0.00</td><td>0.03</td><td>−0.03</td></tr>
  <tr><td>Celcomen (official package, 5 epochs)</td><td>0.00</td><td>−0.06</td><td>−0.15</td><td>−0.03</td></tr></table>
  <p>For comparison: the neighbouring cells’ expression of the same genes predicts the program even better (IL-17 r 0.81). But it is not a competitor: it does not say which cytokine to block, and it cannot be perturbed. Within one section every model, this one included, gives r 0.1–0.2.</p>
- <h4>Virtual drug vs real treatment</h4>
+ <h4>Virtual drug vs real treatment · original full-data fit</h4>
  <p>Psoriasis, 4 donors, change of the programs in SD (negative = inflammation went down):</p>
  <table class="mc"><tr><th></th><th>IL-17</th><th>TNF</th><th>Interferon</th><th>Type 2</th></tr>
  <tr><td>Measured (after − before treatment)</td><td>−1.16</td><td>−0.06</td><td>−0.37</td><td>−0.46</td></tr>
@@ -353,10 +353,16 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <div class="legend" id="vlg" style="border-top:0;padding:10px 0 0"></div>
  </section>
  <p class="note" id="note">Xenium sections: real 1000 × 560 µm windows from the Haniffa lab Xenium 5k skin atlas (cell positions and annotated cell types; the two healthy sections were labelled by transfer from the atlas scRNA). Keratinocyte activity on the Before half is measured (inflammation genes). What an intervention changes comes from a ligand-field model run on those real cells: each of 8 cytokines (IL-23, IL-17A/F, IL-22, TNF, IL-13/IL-4, IFN-γ, CXCL8, CCL20) is secreted by its source cell types, more where its mRNA was measured (for the T-cell cytokines IL-17, IL-22 and IL-13 only there, so which axis dominates comes from the data), diffuses, decays and is taken up by cells with the receptor (steady state of D∇²c − kc − u(x)c + s(x) = 0, solved in the browser on an 8 µm grid). Each cell responds to receptor occupancy x/(1+x), half-occupied at about the level that three transcripts' worth of secretion gives 30 µm away (twenty for the keratinocyte chemokines, made by many weak sources). IL-23 switches on T cells, their cytokines switch on keratinocytes, and keratinocytes send CXCL8 to neutrophils. Keratinocyte response comes from a graph neural network (2-layer GraphSAGE over cells within 30 µm) trained on 556,000 keratinocytes of 109 Xenium sections from 25 donors: from each cell's type, its neighbours and the five cytokine fields (IL-17, IL-22, TNF, IL-13, IFN-γ) it predicts 27 response genes, read as four programs. An intervention changes the fields, the network gives the new programs; its inputs are capped at the highest field levels seen in the sections. The keratinocyte chemokines CXCL8 and CCL20 still follow a simpler fitted rule. TRM cells stand in for the main IL-17 and IL-13 producers.</p>
- <details class="note" id="vbio"><summary>Virtual biologic vs real treatment (Haniffa week 8 / week 12 sections)</summary><div id="vbb">Loading…</div></details>
- <details class="note" id="mcard"><summary>How well does the keratinocyte response model predict? (held-out donors)</summary><div id="mcb">Loading…</div></details>
+ <details class="note" id="therapyCheck"><summary>Original vs hybrid GraphSAGE · 13 held-out donors</summary>
+  <p>How close was the predicted change to the change measured in paired biopsies? Each donor was excluded from training, including repeats. The comparison uses full baseline sections and a 90% field reduction. The scenarios assume IL-17A/F blockade in psoriasis and IL-4/13 blockade in atopic dermatitis. Individual treatment assignments are unavailable in these data.</p>
+  <div id="cvResults" style="overflow-x:auto">Loading…</div>
+  <p>Lower mean absolute error is better. Each donor and each of the four response programs contributes equally. Transfer uses hybrid fields with original-model weights. No change predicts zero for every program. The interactive models use all sections and are separate from these held-out fits.</p>
+  <a href="https://github.com/algird42/CCI_visualization/tree/main/reports/therapy_cv">Methods and donor results</a>
+ </details>
+ <details class="note" id="vbio"><summary>Original model · virtual biologics vs real treatment (full-data fit)</summary><div id="vbb">Loading…</div></details>
+ <details class="note" id="mcard"><summary>Original GraphSAGE · expression accuracy on held-out donors</summary><div id="mcb">Loading…</div></details>
 </div>
-<script src="signal-model.js?v=hybrid1"></script>
+<script src="signal-model.js?v=gnn2"></script>
 <script>
 {
 const NUM='en',UM=' µm';
@@ -442,9 +448,18 @@ function realTissue(rec){
 const PROGL={IL17:'IL-17 program',TNF:'TNF / NF-κB program',IFN:'Interferon program',T2:'Type 2 (IL-13) program'};
 const PROGS={IL17:'IL-17',TNF:'TNF / NF-κB',IFN:'Interferon',T2:'Type 2 (IL-13)'};
 
-function mcard(M){const N={baseline:'Layer mean only',field_lin:'Own field, linear',mlp_own:'Own field, MLP (no neighbours)',gnn_struct:'GNN, neighbour cell types only',gnn_field:'GNN, cell types + fields (used here)',celcomen:'Celcomen (official package, 5 epochs)',nbr_expr:'Reference: neighbours’ expression of the same genes (ridge)'},cv={...M.cv,...(M.cv_extra||{})},ps=Object.keys(PROGL);
+function mcard(M){const N={baseline:'Layer mean only',field_lin:'Own field, linear',mlp_own:'Own field, MLP (no neighbours)',gnn_struct:'GNN, neighbour cell types only',gnn_field:'GNN, original cell-type fields',celcomen:'Celcomen (official package, 5 epochs)',nbr_expr:'Reference: neighbours’ expression of the same genes (ridge)'},cv={...M.cv,...(M.cv_extra||{})},ps=Object.keys(PROGL);
  const f=v=>v==null||isNaN(v)?'–':v.toFixed(2);
  $('#mcb').innerHTML=`<p>${`Each model predicts ${M.genes.length} response genes in every keratinocyte; five-fold cross-validation with whole donors held out (${M.n_kc.toLocaleString(NUM)} keratinocytes, ${M.n_sections} sections, ${M.n_donors} donors). Numbers: correlation of the program score (mean of its standardised genes) with the measured one over all held-out keratinocytes; in brackets, the median correlation inside one section.`}</p><table class="mc"><tr><th>${'Model'}</th><th>${'genes, mean r'}</th>${ps.map(p=>`<th>${esc(PROGS[p])}</th>`).join('')}</tr>${Object.entries(cv).map(([k,v])=>`<tr><td>${esc(N[k]||k)}</td><td>${f(v.gene_r_mean)}</td>${ps.map(p=>`<td>${f(v.programs[p]?.r)} (${f(v.programs[p]?.within_r)})</td>`).join('')}</tr>`).join('')}</table><p>${esc(false?CARD_RU:M.card_note||'')}</p>`}
+function therapyCheck(results){
+ const rows=results.map(r=>{
+  const label=r.disease==='AD'?'Atopic dermatitis · week 12':'Psoriasis · week 8';
+  const values=[r.no_change_mae,r.type_mae,r.transfer_mae,r.hybrid_mae];
+  return '<tr><td>'+label+'</td>'+values.map(v=>'<td>'+v.toFixed(4)+'</td>').join('')+
+    '<td>'+Number(r.wins)+' / '+Number(r.n)+'</td></tr>';
+ });
+ $('#cvResults').innerHTML='<table class="mc"><caption>Mean absolute error in program change (standardised units)</caption><tr><th>Paired biopsies</th><th>No change</th><th>Original</th><th>Transfer</th><th>Hybrid</th><th>Hybrid better than original</th></tr>'+rows.join('')+'</table>';
+}
 function vbio(V){const ps=Object.keys(PROGL),f=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);
  const bar=(v,mx,cl)=>`<span style="display:inline-block;width:70px;height:8px;background:var(--pan2);position:relative;vertical-align:middle"><span style="position:absolute;right:${v<0?50:50-Math.min(50,v/mx*50)}%;width:${Math.min(50,Math.abs(v)/mx*50)}%;height:8px;background:${cl}"></span></span>`;
  const tab=dis=>{const S0=V.summary[dis],mx=Math.max(.05,...ps.map(p=>Math.abs(S0.mean_observed[p])));
@@ -457,7 +472,7 @@ const zc=z=>Math.max(0,Math.min(1,(z+.5)/2.5));
 function buildResult(T,pi,cx,cy,R,href){
  const reception=T.receptors?S.reception:'type';
  const availability=receptorWeights(T,reception);
- const predict=p=>simulate(T,p,cx,cy,R,S.lam,fieldRef(S.lam),availability);
+ const predict=p=>simulate(T,p,cx,cy,R,S.lam,fieldRef(S.lam),availability,responseNetwork(reception));
  const pert=PERTS[pi],b=predict(PERTS[0]),a=predict(pert),key=x=>x.lr+'|'+x.source+'|'+x.target,m=new Map();
  b.inter.forEach(x=>m.set(key(x),{lr:x.lr,source:x.source,target:x.target,before:x.score,after:0}));
  a.inter.forEach(x=>{const o=m.get(key(x))||{lr:x.lr,source:x.source,target:x.target,before:0};o.after=x.score;m.set(key(x),o)});
@@ -602,7 +617,7 @@ function legend(){const L=$('#legend');
  $('#reception').value=mode;
  const note=!available?'Receptor RNA is available on Xenium sections only.':
   mode==='type'?'All recipient cells have weight 1. Choose Hybrid to use receptor RNA.':
-  'IL-17, IL-22 and TNF use receptor RNA in keratinocytes. '+(mode==='hybrid'?'Undetected cells use same-layer neighbours within 30 µm.':'Undetected cells have zero weight.')+
+  'IL-17, IL-22 and TNF use receptor RNA in keratinocytes. '+(mode==='hybrid'?'Undetected cells use same-layer neighbours within 30 µm. GraphSAGE was retrained on hybrid fields.':'Undetected cells have zero weight. This check uses the original GraphSAGE weights.')+
   ' Other pathways use cell type. Response predictions are exploratory.';
  $('#receptionNote').textContent=note;
  if(S.colby==='received'||S.colby==='available'){
@@ -780,7 +795,7 @@ const GAL=[
  ['Where IL-17 reaches (modelled field)','IL-17 spreading from TRM cells into the epidermis, before and after an anti-IL-17A antibody.','Studio · field model',()=>studio('PSO-L-CE5',{pert:2,colby:'fld',fld:'IL17',cx:700,cy:252})],
  ['IL-13 injected into non-lesional AD skin','A point source of IL-13: how far it reaches and what the response network predicts for each keratinocyte program (it only knows the IL-13 levels seen in the sections).','Studio · field model',()=>studio('AD-NL-BK22',{pert:7,colby:'fld',fld:'IL13',cx:800,cy:196})],
  ['Anti-TNF vs anti-IL-17A','Same plaque, anti-TNF: keratinocytes barely change here (TNF program −6%), because in this plaque the IL-17 field drives the response. Switch the intervention to compare.','Studio · response network',()=>studio('PSO-L-CE5',{pert:3,colby:'delta',prog:'TNF',cx:700,cy:252})],
- ['Virtual drug vs real treatment','The model’s anti-IL-17A, anti-TNF and dupilumab-like scenarios against donors’ own sections after 8–12 weeks of treatment.','Check · patient data',()=>{const d=$('#vbio');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}],
+ ['Virtual drug vs real treatment','Compare original and retrained GraphSAGE with paired biopsies after 8–12 weeks of treatment.','Check · patient data',()=>{const d=$('#therapyCheck');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}],
  ['CCL17 in an AD lesion','Dendritic cells making CCL17, a type 2 chemokine, across the dermis.','Tissue · measured',()=>studio('AD-L-BK22',{colby:'lig',lig:'CCL17'})],
  ['Thicker epidermis in a plaque (Visium)','Patient 5, non-lesional vs lesional: suprabasal keratinocytes go from 10% to 35% of an average spot. Patient 4 (also in the list) shows no such change.','Visium · patient data',()=>{VS.type='KC_suprabasal';VS.l='PSO_NON_LES_P5';VS.r='PSO_LES_P5';if(VIS){$('#vtype').value=VS.type;$('#vl').value=VS.l;$('#vr').value=VS.r;vAll()}$('#visp').scrollIntoView({behavior:'smooth',block:'start'})}],
  ['Everything that changes in psoriasis','All pathways, strongest changes first, coloured by pathway.','Compare · patient data',()=>compare('psoriasis','all','path')]];
@@ -846,7 +861,13 @@ $('#run').addEventListener('click',()=>run(true));
 run(false);
 const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return r.json()});
 (async()=>{
- try{const weights=await getJ('data/gnn_model.json');gnnInit(weights);mcard(weights)}catch(e){console.warn('GNN not loaded',e)}
+ try{const [weights,hybrid]=await Promise.all([getJ('data/gnn_model.json'),getJ('data/gnn_hybrid.json').catch(()=>null)]);
+  gnnInit(weights,hybrid);mcard(weights)}catch(e){console.warn('GNN not loaded',e)}
+ if(!hybridGNN){
+  const option=$('#reception').querySelector('[value="hybrid"]');
+  option.disabled=true;option.textContent='Hybrid · weights unavailable';
+ }
+ getJ('data/therapy_cv.json').then(therapyCheck).catch(()=>{$('#cvResults').textContent='Comparison unavailable.'});
  try{vbio(await getJ('data/virtual_biologic.json'))}catch(e){$('#vbb').textContent='Could not load ('+e.message+').'}
  try{const meta=(await getJ('data/sections.json')).filter(m=>/^[\w-]+$/.test(m.id));
   const recs=await Promise.all(meta.map(m=>getJ('data/'+m.id+'.json?v=hybrid1')));
@@ -854,7 +875,7 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return
   DS.xenium.sl=meta.map(m=>[m.id,m.condition,0,secLabel(m)+' · '+(m.n_cells.toLocaleString(NUM)+' cells')]);
   S.ds='xenium';S.sl=0;
   const query=new URLSearchParams(location.search), section=meta.findIndex(m=>m.id===query.get('section'));
-  if(['hybrid','rna'].includes(query.get('reception')))S.reception=query.get('reception');
+  if(query.get('reception')==='rna'||(hybridGNN&&query.get('reception')==='hybrid'))S.reception=query.get('reception');
   if(section>=0 && regionalBlockers.has(query.get('block'))){
    S.sl=section;S.fld=query.get('block');S.pert=regionalBlockers.get(S.fld);S.prog=S.fld==='IL13'?'T2':S.fld==='TNF'?'TNF':'IL17';
    for(const [key,min,max] of [['cx',0,W],['cy',0,H],['R',40,320],['lam',20,150]]){
