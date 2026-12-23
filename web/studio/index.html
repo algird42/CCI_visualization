@@ -97,6 +97,36 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
 #pathmap{flex:none;display:flex;align-items:center;justify-content:center;min-height:44px;margin:12px 0;padding:0 16px;border-radius:8px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
 #pathmap:hover{text-decoration:underline}
 #pathmap:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#therapyCheck{max-width:none;margin:20px 0}
+#therapyCheck summary{color:var(--ink);cursor:pointer;font:600 17px Sora,Inter,sans-serif}
+#therapyCheck p{max-width:110ch;margin:8px 0}
+#therapyCheck h2{margin-top:24px;color:var(--ink)}
+#cvCharts h3{margin:22px 0 0;color:var(--ink);font:600 16px Sora,Inter,sans-serif}
+#cvCharts h3+p{margin:2px 0 10px}
+.cv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,490px),1fr));gap:14px;margin-bottom:16px}
+.cv-card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px;container-type:inline-size}
+.cv-card table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
+.cv-card caption{text-align:left;color:var(--ink);font:600 15px Sora,Inter,sans-serif;padding-bottom:8px}
+.cv-card th:first-child{text-align:left;width:48px}
+.cv-card tbody th{color:var(--ink)}
+.cv-card td,.cv-card th{padding:6px 0}
+.cv-card tbody tr{border-top:1px solid var(--line)}
+.cv-card tbody tr:hover{background:var(--pan2)}
+.cv-observed,.cv-type,.cv-hybrid{width:72px}
+.cv-observed{color:#f2effc}.cv-type{color:#69bcff}.cv-hybrid{color:#ffd166}
+.cv-bars div{display:flex;justify-content:space-between;position:relative;margin:0 8px;font-size:11px;font-weight:400}
+td.cv-bars div{flex-direction:column;gap:3px}
+td.cv-bars div:before{content:"";position:absolute;left:var(--zero);top:-6px;bottom:-6px;width:1px;background:#85819a}
+.cv-bars i{position:relative;height:5px;background:#f2effc}
+.cv-bars i:nth-child(2){background:#69bcff}
+.cv-bars i:nth-child(3){background:#ffd166}
+@container (max-width:410px){
+ .cv-card table,.cv-card thead,.cv-card tbody{display:block}
+ .cv-card tr{display:grid;grid-template-columns:1fr repeat(3,1.25fr)}
+ .cv-card .cv-bars{grid-row:2;grid-column:1/-1;padding:3px 0 7px}
+ .cv-card .cv-bars div{margin:0}
+ .cv-card tr>*{width:auto}
+}
 </style></head><body>
 <div class="wrap">
  <header class="top"><div>
@@ -357,11 +387,15 @@ svg text{paint-order:stroke;stroke:var(--pan);stroke-width:4px;fill:var(--ink);f
   <p>How close was the predicted change to the change measured in paired biopsies? Each donor was excluded from training, including repeats. The comparison uses full baseline sections and a 90% field reduction. The scenarios assume IL-17A/F blockade in psoriasis and IL-4/13 blockade in atopic dermatitis. Individual treatment assignments are unavailable in these data.</p>
   <div id="cvResults" style="overflow-x:auto">Loading…</div>
   <p>Lower mean absolute error is better. Each donor and each of the four response programs contributes equally. Transfer uses hybrid fields with original-model weights. No change predicts zero for every program. The interactive models use all sections and are separate from these held-out fits.</p>
+  <h2>Measured and predicted changes by donor</h2>
+  <p>Change = follow-up minus baseline, in standardised program units. Bars start at zero. Left means a decrease and right means an increase. Each chart has its own scale. Read the three bars from top to bottom in the same order as the columns.</p>
+  <div id="cvCharts">Loading donor charts…</div>
   <a href="https://github.com/algird42/CCI_visualization/tree/main/reports/therapy_cv">Methods and donor results</a>
  </details>
  <details class="note" id="vbio"><summary>Original model · virtual biologics vs real treatment (full-data fit)</summary><div id="vbb">Loading…</div></details>
  <details class="note" id="mcard"><summary>Original GraphSAGE · expression accuracy on held-out donors</summary><div id="mcb">Loading…</div></details>
 </div>
+<script src="therapy-charts.js"></script>
 <script src="signal-model.js?v=gnn2"></script>
 <script>
 {
@@ -867,6 +901,11 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return
   const option=$('#reception').querySelector('[value="hybrid"]');
   option.disabled=true;option.textContent='Hybrid · weights unavailable';
  }
+ if(location.hash==='#therapyCheck')$('#therapyCheck').open=true;
+ getJ('data/therapy_changes.json').then(data=>{
+  $('#cvCharts').innerHTML=therapyCharts(data);
+  if(location.hash==='#therapyCheck')$('#therapyCheck').scrollIntoView();
+ }).catch(()=>{$('#cvCharts').textContent='Donor charts unavailable.'});
  getJ('data/therapy_cv.json').then(therapyCheck).catch(()=>{$('#cvResults').textContent='Comparison unavailable.'});
  try{vbio(await getJ('data/virtual_biologic.json'))}catch(e){$('#vbb').textContent='Could not load ('+e.message+').'}
  try{const meta=(await getJ('data/sections.json')).filter(m=>/^[\w-]+$/.test(m.id));

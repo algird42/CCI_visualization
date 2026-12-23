@@ -144,6 +144,11 @@ def summarize(table):
     summary = pd.DataFrame(rows)
     summary.to_csv(OUT/'summary.tsv',sep='\t',index=False,float_format='%.9g')
     primary = table[table.primary].copy()
+    columns = ['disease','donor','program','observed','type','hybrid']
+    changes = primary[columns].sort_values(columns[:3])
+    assert not changes.duplicated(columns[:3]).any()
+    assert changes.groupby(['disease','donor']).size().eq(len(PROGRAMS)).all()
+    changes.to_json(WEB/'therapy_changes.json', orient='records', double_precision=15)
     for model in ('type','transfer','hybrid'):
         primary[model+'_mae'] = abs(primary[model] - primary.observed)
     primary['no_change_mae'] = abs(primary.observed)

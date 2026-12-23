@@ -7,6 +7,8 @@
 | Psoriasis, week 8 | 4 | 0.5450 | 0.4558 | 0.4834 | 0.4853 | 0/4 | 0.6042 → 0.6439 |
 | AD, week 12 | 9 | 0.1359 | 0.1343 | 0.1338 | 0.1354 | 2/9 | 0.1801 → 0.1815 |
 
+[Open the donor charts in SkinSignal](https://algird42.github.io/CCI_visualization/web/studio/#therapyCheck) to compare the signed change in each program with the original and retrained predictions. Each chart uses its own scale. The charts use only the primary scenarios in [predictions.tsv](predictions.tsv).
+
 ![Mean absolute error by donor](paired.png)
 
 In psoriasis MAE rose 6.5%. Both models got all 16 directions right but underestimated the magnitude. The [IL-17 program](programs.tsv) fell 1.233 units on average, versus predicted drops of 0.217 for original and 0.141 for hybrid. Most of the loss already appeared when substituting hybrid inputs alone. In AD MAE rose 0.8%. Directional agreement fell from 26/36 to 22/36. Two improvements were below 0.000003 units and one donor tied. Predictions barely differed from no change.
@@ -51,6 +53,7 @@ python scripts/hybrid/therapy_report.py
 python scripts/hybrid/check_training.py
 node scripts/hybrid/test.cjs
 node scripts/hybrid/test_response.cjs
+node scripts/hybrid/test_charts.cjs
 ```
 
 The hybrid command also trains a separate all-section network for Studio. Evaluation exports that network to gnn_hybrid.json and the held-out comparison to therapy_cv.json. The original gnn_model.json remains unchanged.
