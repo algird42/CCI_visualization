@@ -15,6 +15,12 @@ Runs as a static page (GitHub Pages), no install; to run it locally see [below](
 
 Hybrid mode uses its own retrained GraphSAGE. See the [paired biopsy check](reports/therapy_cv/README.md) for predictions on donors excluded from training and the no-change control.
 
+## December 2026 updates
+
+- [Pathway maps](https://algird42.github.io/CCI_visualization/web/studio/pathways/) now open from Studio and carry the active scenario back. Compare regional predictions with whole-biopsy RNA changes after [secukinumab](reports/IL36G_GSE137218.tsv) and [dupilumab](audit/BK22_dupilumab.tsv). The direction matched for IL36G at week 12 and for two of five genes in the AD comparison at week 16.
+- The [CE5 comparison](comparison/README.md) and [34-window analysis](comparison/cohort/README.md) show how receptor detection affects agreement with CellAgentChat. [Hybrid weighting](reports/hybrid/README.md) improved rank agreement in all 49 evaluable window–axis pairs across all keratinocytes and in 30 of 49 among receptor-positive cells. Repeat sections share donors.
+- [Donor charts](https://algird42.github.io/CCI_visualization/web/studio/#therapyCheck) show why the original model remains the default. After retraining, hybrid mean absolute error rose from 0.4558 to 0.4853 in psoriasis (4 donors) and from 0.1343 to 0.1354 in AD (9 donors). These are [held-out predictions](reports/therapy_cv/README.md) under assumed interventions.
+
 ## Guided tour: lesional vs non-lesional psoriasis (5 minutes)
 
 The page mixes two kinds of results. **Measured** = patient data (Xenium sections, scRNA-seq). **Model** = computed in the browser from those data. Panels carry a matching tag: a blue "Patient data, not the model" tag, or a yellow dashed "Inside the circle only" tag for model output.

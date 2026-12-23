@@ -30,3 +30,15 @@ reports/qc_xenium/figs/
 
 # private API access file, never commit
 research-access-olga.json
+
+# Local CellAgentChat runs and per-cell exports
+/comparison/**/*.log
+/comparison/*.npz
+/comparison/fit.pt
+/comparison/ids.json
+/comparison/skin.json
+/comparison/cells.tsv
+/comparison/cohort/cells.tsv.gz
+/comparison/cohort/s[0-9]*/
+# Local duplicate of reports/IL36G_GSE137218.tsv
+/audit/IL36G_GSE137218.tsv

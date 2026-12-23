@@ -1,0 +1,15 @@
+def relaxed(xy,g):
+ kc=np.isin(g,list(est.KC));imm=np.isin(g,list(est.IMM));lo=xy.min(0);hi=xy.max(0)
+ valid=[]
+ for w,h in [(1000,560),(560,1000)]:
+  for x0 in np.arange(lo[0],max(lo[0]+1,hi[0]-w),100):
+   mx=(xy[:,0]>=x0)&(xy[:,0]<x0+w)
+   for y0 in np.arange(lo[1],max(lo[1]+1,hi[1]-h),100):
+    mask=mx&(xy[:,1]>=y0)&(xy[:,1]<y0+h)
+    if mask.sum()==0:continue
+    f=kc[mask].mean()
+    if .2<=f<=.6:valid.append((mask.sum(),imm[mask].sum()*(1-abs(f-.4)),x0,y0,w,h))
+ for cutoff in [1000,500,1]:
+  sub=[v[1:] for v in valid if v[0]>=cutoff]
+  if sub:return max(sub,key=lambda v:v[0]),cutoff
+ raise ValueError('no eligible composition')

@@ -1,0 +1,35 @@
+min_cells	sid	sample	donor	state	primary	studio	replicate	n	kc	x0	y0	w	h
+1500	s080	Lesional_CE3-SKI-24-FO-1-S22-A1	CE3	lesional	True		False	3787	1625	854.0	1994.0	1000	560
+1500	s081	Lesional_CE4-SKI-27-FO-4-S22-A2	CE4	lesional	True	PSO-L-CE4	False	4232	1309	3535.0	2678.0	560	1000
+1500	s083	Lesional_CE5-SKI-28-FO-1-S22-A1	CE5	lesional	True	PSO-L-CE5	False	3421	1559	679.0	2160.0	560	1000
+1500	s085	Lesional_CE6-SKI-28-FO-4-S22-A1	CE6	lesional	True		False	2429	811	467.0	1900.0	1000	560
+1500	s079	Lesional_Baseline_resolved_CE3-SKI-24-FO-1-S22_replicate	CE3	lesional	False		True	3590	1560	844.0	1993.0	1000	560
+1500	s082	Lesional_CE4-SKI-27-FO-4-S22_replicate	CE4	lesional	False		True	4105	1297	3512.0	2665.0	560	1000
+1500	s084	Lesional_CE5-SKI-28-FO-1-S22_replicate	CE5	lesional	False		True	3325	1526	726.0	2163.0	560	1000
+1500	s086	Lesional_CE6-SKI-28-FO-4-S22_replicate	CE6	lesional	False		True	2338	779	480.0	2629.0	1000	560
+1500	s061	Baseline_never_CE3-SKI-28-FO-2-S22-C1	CE3	nonlesional	True		False	1745	538	623.0	975.0	1000	560
+1500	s063	Baseline_never_CE4-SKI-21-FO-1-S22-C2	CE4	nonlesional	True		False	2132	692	2592.0	1222.0	1000	560
+1500	s071	Baseline_resolved_CE5-SKI-27-FO-1-S22-B1	CE5	nonlesional	True		False	1660	584	797.0	672.0	560	1000
+1000	s075	Baseline_resolved_CE6-SKI-28-FO-1-S22-B2	CE6	nonlesional	True		False	1057	466	4288.0	2127.0	1000	560
+1500	s062	Baseline_never_CE3-SKI-28-FO-2-S22_replicate	CE3	nonlesional	False		True	1648	528	599.0	981.0	1000	560
+1500	s067	Baseline_resolved_CE3-SKI-28-FO-1-S22-B1	CE3	nonlesional	False		False	1591	757	504.0	1496.0	560	1000
+1500	s068	Baseline_resolved_CE3-SKI-28-FO-1-S22_replicate	CE3	nonlesional	False		True	1570	761	488.0	1504.0	560	1000
+1500	s064	Baseline_never_CE4-SKI-21-FO-1-S22_replicate	CE4	nonlesional	False		True	2110	687	2585.0	1225.0	1000	560
+1500	s069	Baseline_resolved_CE4-SKI-27-FO-1-S22-B2	CE4	nonlesional	False		False	2350	940	2774.0	389.0	560	1000
+1500	s070	Baseline_resolved_CE4-SKI-27-FO-1-S22_replicate	CE4	nonlesional	False		True	2331	939	2768.0	393.0	560	1000
+1500	s065	Baseline_never_CE5-SKI-27-FO-2-S22-C1	CE5	nonlesional	False	PSO-NL-CE5	False	1857	542	414.0	1430.0	1000	560
+1500	s066	Baseline_never_CE5-SKI-27-FO-2-S22_replicate	CE5	nonlesional	False		True	1791	539	416.0	1431.0	1000	560
+1500	s072	Baseline_resolved_CE5-SKI-27-FO-1-S22_replicate	CE5	nonlesional	False		True	1581	567	805.0	671.0	560	1000
+1000	s073	Baseline_resolved_CE6-SKI-20-FO-1-S22-C2	CE6	nonlesional	False		False	1329	530	3388.0	2364.0	560	1000
+1000	s074	Baseline_resolved_CE6-SKI-20-FO-1-S22_replicate	CE6	nonlesional	False		True	1370	557	3401.0	2168.0	560	1000
+1000	s076	Baseline_resolved_CE6-SKI-28-FO-4-S22_replicate	CE6	nonlesional	False		True	1024	389	4397.0	2123.0	560	1000
+1500	s087	Week 8 (resolved)_CE3-SKI-28-FO-4-S22-E1_a	CE3	treated	True		False	2480	1026	5493.0	1096.0	560	1000
+1500	s091	Week 8 (resolved)_CE4-SKI-27-FO-3-S22-E2_b	CE4	treated	True		False	1822	654	3408.0	1057.0	560	1000
+1500	s093	Week 8 (resolved)_CE5-SKI-27-FO-4-S22-E1	CE5	treated	True		False	2238	797	9760.0	2610.0	560	1000
+1500	s095	Week 8 (resolved)_CE6-SKI-28-FO-3-S22-E2	CE6	treated	True		False	2167	905	1061.0	4198.0	560	1000
+1500	s088	Week 8 (resolved)_CE3-SKI-28-FO-4-S22-E1_b	CE3	treated	False		False	2300	841	7376.0	139.0	1000	560
+1500	s089	Week 8 (resolved)_CE3-SKI-28-FO-4-S22_replicate	CE3	treated	False		True	2490	1044	1318.0	1111.0	560	1000
+1500	s090	Week 8 (resolved)_CE4-SKI-27-FO-3-S22-E2_a	CE4	treated	False		False	2514	795	3089.0	1659.0	560	1000
+1500	s092	Week 8 (resolved)_CE4-SKI-27-FO-3-S22_replicate	CE4	treated	False		True	2426	822	4976.0	937.0	560	1000
+1500	s094	Week 8 (resolved)_CE5-SKI-27-FO-4-S22_replicate	CE5	treated	False		True	2209	808	3738.0	2620.0	560	1000
+1500	s096	Week 8 (resolved)_CE6-SKI-28-FO-3-S22_replicate	CE6	treated	False		True	2164	915	1061.0	2766.0	560	1000
