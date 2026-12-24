@@ -1,11 +1,14 @@
 // Paired, out-of-fold changes. The interactive full-data network is never used here.
-function therapyCharts(changes) {
+function therapyCharts(changes, comparison='hybrid') {
+  const labels={hybrid:'Hybrid',recovery:'GNN + recovery',partial:'Partial',reference:'Reference',
+                ridge:'Ridge',tree:'Tree',no_change:'No change'};
+  if(!Object.hasOwn(labels,comparison))throw Error('Unknown comparison');
   const cohorts = [
     ['psoriasis','Psoriasis · week 8','IL-17A/F',4],
     ['AD','Atopic dermatitis · week 12','IL-4/13',9]
   ];
   const programs = {IL17:'IL-17',TNF:'TNF / NF-κB',IFN:'Interferon',T2:'Type 2'};
-  const series = {observed:'Measured',type:'Original',hybrid:'Hybrid'};
+  const series = {observed:'Measured',type:'Original',hybrid:labels[comparison]};
   const keys = Object.keys(series);
   function format(v) {
     if (!v) return '0';
@@ -38,7 +41,7 @@ function therapyCharts(changes) {
       '</tr></thead><tbody>'+body+'</tbody></table></div>';
   }
   return cohorts.map(([id,title,axis,n])=>{
-    const cohort = changes.filter(r=>r.disease===id).sort((a,b)=>a.donor.localeCompare(b.donor,'en',{numeric:true}));
+    const cohort = changes.filter(r=>r.disease===id).map(r=>({...r,hybrid:r[comparison]})).sort((a,b)=>a.donor.localeCompare(b.donor,'en',{numeric:true}));
     const cards = Object.entries(programs).map(([key,label])=>chart(label,cohort.filter(r=>r.program===key),n));
     return '<section><h3>'+title+'</h3><p>'+n+' donors · simulated 90% reduction in the '+axis+
       ' field</p><div class="cv-grid">'+cards.join('')+'</div></section>';

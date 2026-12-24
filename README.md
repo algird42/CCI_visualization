@@ -13,7 +13,9 @@ Runs as a static page (GitHub Pages), no install; to run it locally see [below](
 
 [Try hybrid receptor availability](https://algird42.github.io/CCI_visualization/web/studio/?section=PSO-L-CE5&block=IL17&reception=hybrid) and compare **Availability** with **Received** for IL-17, IL-22 and TNF. The original mode remains the default. See the [34-window CellAgentChat comparison](reports/hybrid/README.md) for donor results and limitations.
 
-Hybrid mode uses its own retrained GraphSAGE. See the [paired biopsy check](reports/therapy_cv/README.md) for predictions on donors excluded from training and the no-change control.
+Choose **Keratinocyte model** to switch between GraphSAGE, [GraphSAGE with recovery](https://algird42.github.io/CCI_visualization/web/studio/?section=PSO-L-CE5&model=recovery), [partial recovery](https://algird42.github.io/CCI_visualization/web/studio/?section=PSO-L-CE5&model=partial), the non-lesional reference, ridge regression, a decision tree, [diffusion and activation](https://algird42.github.io/CCI_visualization/web/studio/?section=PSO-L-CE5&model=diffusion) and a no-change control. The [validation panel](https://algird42.github.io/CCI_visualization/web/studio/#therapyCheck) compares held-out changes. Recovery is a cohort-level scenario for lesional biopsies. Its use inside a circle is exploratory.
+
+Hybrid receptor mode uses its own retrained GraphSAGE. See the [paired biopsy check](reports/therapy_cv/README.md) for predictions on donors excluded from training and the no-change control.
 
 ## December 2026 updates
 

@@ -17,11 +17,34 @@ Dropping any single donor from the comparison left the hybrid MAE higher by 0.02
 
 When given the actual post-treatment tissue, the hybrid estimated average program levels slightly better in psoriasis (MAE 0.0371 → 0.0355) and worse in AD (0.0678 → 0.0750). The psoriasis gain did not extend to cell-level RMSE (0.30225 → 0.30229) or to predicting change from baseline.
 
+## Comparing recovery and simple models
+
+[Held-out predictions](response_predictions.tsv) and [error metrics](response_scores.tsv) use the same splits, paired sections and primary scenarios. This exploratory comparison was designed after inspecting the previous validation results, so independent replication is needed.
+
+| Model | Psoriasis MAE | AD MAE |
+|---|---:|---:|
+| No change | 0.5450 | 0.1359 |
+| Original GraphSAGE | 0.4558 | 0.1343 |
+| Hybrid GraphSAGE | 0.4853 | 0.1354 |
+| Ridge | 0.4670 | 0.1344 |
+| Decision tree | 0.4292 | 0.1339 |
+| Non-lesional reference | 0.0151 | 0.0774 |
+| Partial recovery | **0.0142** | 0.0744 |
+| Original GraphSAGE + recovery | 0.0597 | **0.0740** |
+
+Ridge (L2 penalty 1) and a depth-5 regression tree (minimum 500 cells per leaf) learn the four program scores directly from layer and five occupancy values. Training uses the original type-based fields. Changing receptor availability in Studio for these two models is an input sensitivity check.
+
+For each disease and training fold, average non-lesional section scores within donor and then across donors. Call the difference between this reference and a donor's lesional baseline **g**. The reference predicts **g**, partial recovery predicts **b g**, and the combined model predicts **d + a g**, where **d** is the original GraphSAGE intervention effect. Fit a single fraction per disease across the four programs by least squares, constrained to [0, 1]. Fit **b** to measured change and **a** to measured change minus **d**. Both use only paired training donors. For calibration, recompute **d** on those donors with the same fold network. The reference and calibration exclude all sections of the evaluated donor. The original and hybrid networks were trained on expression alone.
+
+Adding recovery reduced MAE versus original GraphSAGE for all four psoriasis donors and seven of nine AD donors. The network added little to partial recovery in AD and made it worse in psoriasis. The psoriasis follow-ups were labelled resolved. These scores measure agreement among the available biopsies and do not demonstrate prediction of non-response or treatment selection.
+
+Studio uses separate all-data fits. It translates the regional mean by a common shift inside the circle and preserves cell differences. This extrapolation from whole sections can overshoot the reference when combined with a strong local GraphSAGE effect. The shift depends on the baseline gap and disease, with no fitted local dose, time or drug dependence. The preset fixes the matching blockade and cell-type receptors. The pathway map retains its own GraphSAGE gene readout. The original diffusion solver with sigmoid activation has a single activation scale, so program MAE is undefined for this mode.
+
 ## Study design
 
 We refit both versions on the same five GroupKFold splits of 109 whole Xenium sections with 556,101 basal and suprabasal keratinocytes. All sections from a person stay together across visits, 3D series and replicates. The 25 donor labels form 23 groups because library names link BK70 with BK72 and BK73 with BK74. See [fold assignments](folds.tsv). This is internal validation in one atlas. The gene panel and program definitions were fixed by the existing project.
 
-The [original architecture](../../scripts/train_gnn.py) uses two 64-unit GraphSAGE layers, a 30 µm graph, cell type and five occupancy features. The two fits share initialisation, section order, 25 epochs and Adam settings (seed 0). Each fold estimates gene means, standard deviations and inference caps (99.9th percentiles) on training sections only. We train on section-level batches to predict 27 standardised log-expression values per keratinocyte. No weights are fitted to treatment changes. We use a single seed, so small differences can reflect optimisation noise.
+The [original architecture](../../scripts/train_gnn.py) uses two 64-unit GraphSAGE layers, a 30 µm graph, cell type and five occupancy features. The two fits share initialisation, section order, 25 epochs and Adam settings (seed 0). Each fold estimates gene means, standard deviations and inference caps (99.9th percentiles) on training sections only. We train on section-level batches to predict 27 standardised log-expression values per keratinocyte. The GraphSAGE weights are fitted only to expression. We use a single seed, so small differences can reflect optimisation noise.
 
 * **Original** uses cell type for receptor availability. The published full-data weights would have seen the evaluation donors, so the comparator is a fresh fit of the original model.
 * **Transfer** runs the original fold network and its caps on hybrid fields.
@@ -49,11 +72,13 @@ python scripts/hybrid/check_training.py
 python scripts/hybrid/retrain.py type
 python scripts/hybrid/retrain.py hybrid
 python scripts/hybrid/evaluate.py
+python scripts/hybrid/response_models.py
 python scripts/hybrid/therapy_report.py
 python scripts/hybrid/check_training.py
 node scripts/hybrid/test.cjs
 node scripts/hybrid/test_response.cjs
 node scripts/hybrid/test_charts.cjs
+node scripts/hybrid/test_models.cjs
 ```
 
 The hybrid command also trains a separate all-section network for Studio. Evaluation exports that network to gnn_hybrid.json and the held-out comparison to therapy_cv.json. The original gnn_model.json remains unchanged.
