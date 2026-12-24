@@ -5,6 +5,9 @@ const fit=JSON.parse(read('data/response_models.json'));
 const code=['signal-model.js','response-models.js','therapy-charts.js'].map(read).join('\n');
 const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-6, x+' != '+y);
 vm.runInNewContext(code+`
+const simple=['ridge','tree','layer','quadratic','forest'];
+simple.forEach((mode,m)=>fit.checks.x.forEach((x,i)=>
+  simplePredict(fit,mode,x).forEach((v,j)=>close(v,fit.checks.y[m][i][j]))));
 for(const s of fit.scores){
   const rows=fit.predictions.filter(r=>r.disease===s.disease);
   assert.equal(rows.length,4*s.n);
@@ -24,7 +27,7 @@ for(const name of ['PSO-L-CE5','AD-L-BK22']){
   }else assert.notDeepEqual(before.state,after.state);
   const ids=T.cells.flatMap((c,i)=>isKeratinocyte(c)&&Math.hypot(c.x-700,c.y-252)<=150?[i]:[]);
   assert.ok(ids.length);
-  for(const mode of ['ridge','tree','zero','reference','partial','recovery']){
+  for(const mode of [...simple,'zero','reference','partial','recovery']){
     const b={...before},a={...after};
     if(mode==='recovery'){
       const dummy=v=>Object.fromEntries(fit.programs.map(p=>[p,T.cells.map(()=>v)]));
@@ -41,7 +44,7 @@ for(const name of ['PSO-L-CE5','AD-L-BK22']){
       if(mode==='reference')close(delta,gap);
       if(mode==='zero')close(delta,0);
     }
-    if(mode==='ridge'||mode==='tree'){
+    if(simple.includes(mode)){
       const c={...before},d={...before};
       applyReadout(fit,mode,T,c,d,700,252,150);
       assert.deepEqual(c.prog,d.prog);

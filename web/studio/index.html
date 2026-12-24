@@ -127,13 +127,34 @@ td.cv-bars div:before{content:"";position:absolute;left:var(--zero);top:-6px;bot
  .cv-card .cv-bars div{margin:0}
  .cv-card tr>*{width:auto}
 }
+#compareTop,#openCompare,#compareModels button{cursor:pointer;background:#242743;color:var(--ink);border:1px solid #555caa;border-radius:8px;font:600 14px Inter,sans-serif;padding:10px 14px}
+#compareTop{min-height:44px}
+#openCompare{width:100%;margin-top:8px}
+#compareModels{margin-top:14px;scroll-margin-top:10px}
+#compareModels summary{cursor:pointer;font:600 19px Sora,sans-serif}
+#compareModels p{margin:8px 0}
+#modelChecks,.modelActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+#modelChecks label{display:flex;align-items:center;gap:7px;border:1px solid var(--line);padding:7px 10px;border-radius:8px;font-size:14px;cursor:pointer}
+#modelChecks label:has(:checked){background:#232641;border-color:#707ace}
+#modelChecks label:has(:disabled){opacity:.55;cursor:default}
+#modelChecks input{margin:0;accent-color:var(--dapi);width:16px;height:16px}
+.modelActions select{max-width:280px;font-size:14px}
+#compareMessage{color:var(--acc)}
+#compareOutput table{width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#compareOutput caption{text-align:left;color:var(--mut);padding:6px 0}
+#compareOutput th,#compareOutput td{padding:8px;border-color:var(--line)}
+#compareOutput .focusCol{background:#242743;color:#fff}
+.modelCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin-top:14px}
+.modelCards article{background:var(--pan2);border-radius:10px;padding:14px;font-size:14px;font-variant-numeric:tabular-nums}
+.modelCards h3{margin:0 0 6px;font-size:16px}
+.modelCards canvas{display:block;width:100%;max-width:380px;margin:10px auto 0;border-radius:8px}
 </style></head><body>
 <div class="wrap">
  <header class="top"><div>
   <div class="brand"><b>SkinSignal</b> · Perturbation Studio</div>
   <h1 id="title">Predict how a skin section responds to a local intervention</h1>
   <p class="sub" id="lede">Loading Xenium sections…</p>
- </div><a id="pathmap" href="pathways/">Pathway map</a></header>
+ </div><button id="compareTop" type="button">Compare models ↓</button><a id="pathmap" href="pathways/">Pathway map</a></header>
  <details class="pan about" id="about"><summary>How to read this dashboard: data, panels, methods, limitations</summary>
  <div class="ab">
  <h3>In short</h3>
@@ -299,6 +320,7 @@ td.cv-bars div:before{content:"";position:absolute;left:var(--zero);top:-6px;bot
    <p class="hint" style="margin-top:6px">Changes the whole map and switches the measured panel below to this disease.</p>
    <label for="responseModel">Keratinocyte model</label>
    <select id="responseModel" aria-describedby="modelNote"></select>
+   <button type="button" id="openCompare">Compare models ↓</button>
    <p id="modelNote" class="hint" aria-live="polite" style="margin-top:6px"></p>
    <label for="pert">Intervention</label>
    <select id="pert"></select>
@@ -348,6 +370,21 @@ td.cv-bars div:before{content:"";position:absolute;left:var(--zero);top:-6px;bot
    <div class="rows" id="lr"></div>
   </aside>
  </div>
+ <details class="pan" id="compareModels">
+  <summary>Compare models on this section</summary>
+  <p id="compareSettings" class="fig-l"></p>
+  <div id="modelChecks" role="group" aria-label="Models to compare"></div>
+  <div class="modelActions">
+   <button id="compareAll">Select all available</button><button id="compareDefault">Reset selection</button>
+   <label for="mapProgram">Map program</label><select id="mapProgram"></select>
+   <a href="#responseModel">Edit intervention ↑</a>
+  </div>
+  <p class="fig-l" id="compareLimits">Recovery requires lesional Xenium, cell-type receptors and the matching blockade (IL-17A for psoriasis, IL-4R for AD). No change needs measured programs.</p>
+  <p class="fig-l">All models share the same cells and fields. Recovery adds a uniform shift to the circle. The diffusion card uses its own activation scale. These local simulations are separate from the whole-biopsy validation.</p>
+  <p id="compareMessage" role="status"></p>
+  <button id="compareRun" hidden>Update prediction</button>
+  <div id="compareOutput"></div>
+ </details>
  <section class="pan cmp" aria-label="Compare conditions">
   <span class="scope w">Patient data, not the model</span>
   <h2>Compare: how the communication circle changes from <span id="cref">non-lesional</span> to lesional skin</h2>
@@ -403,6 +440,9 @@ td.cv-bars div:before{content:"";position:absolute;left:var(--zero);top:-6px;bot
    <option value="reference">Non-lesional reference</option>
    <option value="ridge">Ridge regression</option>
    <option value="tree">Decision tree</option>
+   <option value="layer">Layer-specific ridge</option>
+   <option value="quadratic">Quadratic ridge</option>
+   <option value="forest">Random forest</option>
    <option value="no_change">No change</option>
   </select>
   <div id="cvCharts">Loading donor charts…</div>
@@ -411,9 +451,10 @@ td.cv-bars div:before{content:"";position:absolute;left:var(--zero);top:-6px;bot
  <details class="note" id="vbio"><summary>Original model · virtual biologics vs real treatment (full-data fit)</summary><div id="vbb">Loading…</div></details>
  <details class="note" id="mcard"><summary>Original GraphSAGE · expression accuracy on held-out donors</summary><div id="mcb">Loading…</div></details>
 </div>
-<script src="response-models.js"></script>
-<script src="therapy-charts.js?v=2"></script>
+<script src="response-models.js?v=3"></script>
+<script src="therapy-charts.js?v=3"></script>
 <script src="signal-model.js?v=gnn2"></script>
+<script src="model-comparison.js"></script>
 <script>
 {
 const NUM='en',UM=' µm';
@@ -522,17 +563,15 @@ const zc=z=>Math.max(0,Math.min(1,(z+.5)/2.5));
 // (kh = how many such sources half-occupy the receptor). The same scale for every section, so differences come from the data.
 function buildResult(T,pi,cx,cy,R,href){
  const reception=T.receptors?S.reception:'type';
- const availability=receptorWeights(T,reception);
- const net=['gnn','recovery'].includes(S.model)?responseNetwork(reception):null;
- const predict=p=>simulate(T,p,cx,cy,R,S.lam,fieldRef(S.lam),availability,net);
- const pert=PERTS[pi],b=predict(PERTS[0]),a=predict(pert),key=x=>x.lr+'|'+x.source+'|'+x.target,m=new Map();
- applyReadout(responseFit,S.model,T,b,a,cx,cy,R);
+ currentScene=sharedScenario(T,pi,cx,cy,R,S.lam,reception,responseFit);
+ const {availability}=currentScene,{b,a}=currentScene.pair(S.model);
+ const pert=PERTS[pi],key=x=>x.lr+'|'+x.source+'|'+x.target,m=new Map();
  b.inter.forEach(x=>m.set(key(x),{lr:x.lr,source:x.source,target:x.target,before:x.score,after:0}));
  a.inter.forEach(x=>{const o=m.get(key(x))||{lr:x.lr,source:x.source,target:x.target,before:0};o.after=x.score;m.set(key(x),o)});
  const r3=v=>v==null?null:Math.round(v*1000)/1000;
  // measured KC score where available: before = measured, after = measured x model ratio
- let bs=i=>T.cells[i].m!=null?T.cells[i].m:b.state[i];
- let as=i=>{const m=T.cells[i].m;if(m==null||a.state[i]==null||b.state[i]==null)return a.state[i];return Math.min(1,m*(b.state[i]>.01?a.state[i]/b.state[i]:1))};
+ let bs=i=>activationPair(T.cells[i],b,a,i)[0];
+ let as=i=>activationPair(T.cells[i],b,a,i)[1];
  let programs=null;
  if(b.prog){// Anchor program changes to measured baseline where available.
   const zb=(p,i)=>{const m=T.prog&&T.prog[p]&&T.prog[p][i];return m!=null?m:b.prog[p][i]};
@@ -892,7 +931,7 @@ function show(res,animate){publishRegion(res);D=derive(res);S.res=res;legend();f
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!animate||reduce){S.anim=1;draw();return}
  const t0=performance.now();const step=t=>{S.anim=Math.max(0,Math.min(1,(t-t0)/1100));draw();if(S.anim<1)raf=requestAnimationFrame(step)};S.anim=0;raf=requestAnimationFrame(step)}
-function pending(){S.stale=true;const b=$('#run');b.classList.add('pending');b.textContent='Run updated prediction';draw()}
+function pending(){S.stale=true;renderComparison();const b=$('#run');b.classList.add('pending');b.textContent='Run updated prediction';draw()}
 let responseFit=null;
 const modelSelect=$('#responseModel');
 for(const [key,label] of Object.entries(RESPONSE_NAMES))modelSelect.add(new Option(label,key));
@@ -925,6 +964,9 @@ function syncResponse(){
   gnn:'Two GraphSAGE layers use cell types, neighbours and five cytokine fields. Hybrid receptors select the retrained network.',
   diffusion:'Original steady-state diffusion and uptake on an 8 µm grid. D∇²c − kc − u(x)c + s(x) = 0. The fitted sigmoid gives one activation score. Its IL-13 weight is zero, so IL-4R blockade changes the field but leaves this score unchanged.',
   ridge:'Linear regression with L2 regularisation on keratinocyte layer and five receptor occupancies.',
+  layer:'Independent linear responses for basal and suprabasal cells, each using five cytokine occupancies.',
+  quadratic:'Ridge regression with five occupancies, their squares, pairwise interactions and cell layer.',
+  forest:'Average prediction of 12 shallow decision trees using layer and five cytokine occupancies.',
   tree:'A depth-5 decision tree splits cells by layer and five receptor occupancies.',
   zero:'Keeps measured keratinocyte programs fixed. Signals and other cells still respond.',
   recovery:'Original GraphSAGE change plus '+Math.round(100*cohort?.alpha)+'% of the gap to the non-lesional mean.',
@@ -940,7 +982,89 @@ modelSelect.onchange=()=>{
  S.colby='delta';setSeg('#colby',S.colby);$('#ligw').hidden=true;$('#fldw').hidden=true;
  run(false);
 };
-function run(animate){syncResponse();S.stale=false;const b=$('#run');b.classList.remove('pending');b.textContent='Run prediction';show(buildResult(tis(),S.pert,S.cx,S.cy,S.R,healthyRef()),animate)}
+const comparePanel=$('#compareModels');
+const selectedModels=new Set(['gnn','ridge','tree','quadratic']);
+let currentScene;
+const compareProgram=$('#mapProgram');
+for(const [p,name] of Object.entries(PROGL))compareProgram.add(new Option(name,p));
+const checks=new Map();
+for(const [mode,label] of Object.entries(RESPONSE_NAMES)){
+ const item=document.createElement('label'),check=document.createElement('input');
+ check.type='checkbox';check.value=mode;item.append(check,label);
+ $('#modelChecks').append(item);checks.set(mode,check);
+ check.onchange=()=>{
+  if(check.checked)selectedModels.add(mode);else selectedModels.delete(mode);
+  renderComparison();
+ };
+}
+function renderComparison(){
+ if(!comparePanel.open||!currentScene)return;
+ const scene=currentScene,{T,cx,cy,R,lam,pi,reception,ids}=scene;
+ const body=$('#compareOutput'),msg=$('#compareMessage');
+ body.replaceChildren();$('#compareRun').hidden=!S.stale;
+ $('#compareSettings').textContent=S.stale?'':T.id+' · '+PERTS[pi].label+' · centre ('+Math.round(cx)+', '+Math.round(cy)+') µm · radius '+R+' µm · range '+lam+' µm · receptors '+reception+' · '+ids.length+' keratinocytes';
+ const modes=[];
+ $('#compareAll').disabled=S.stale;
+ for(const [mode,check] of checks){
+  check.disabled=S.stale||!scene.compatible(mode);
+  check.checked=!check.disabled&&selectedModels.has(mode);
+  if(check.checked)modes.push(mode);
+ }
+ $('#compareLimits').hidden=scene.compatible('partial');
+ if(S.stale){msg.textContent='Settings changed. Update the prediction to compare this region.';return}
+ if(!ids.length){msg.textContent='No keratinocytes in this circle. Move it or increase its radius.';return}
+ msg.textContent=modes.length<2?'Select at least two available models.':'';
+ if(modes.length<2)return;
+ const program=compareProgram.value;
+ const results=compareReadouts(scene,modes,program);
+ const fmt=v=>v===0?'0':(v<0?'−':'+')+(Math.abs(v)<.001?Math.abs(v).toExponential(1):Math.abs(v).toFixed(3));
+ const progRows=results.filter(r=>!r.activation);
+ const limits=rows=>Math.max(.001,...rows.map(r=>r.map.reduce((v,x)=>Math.max(v,Math.abs(x)),0)));
+ const max=limits(progRows);
+ const wrap=document.createElement('div');wrap.style.overflowX='auto';
+ const cols=Object.keys(PROGL);
+ wrap.innerHTML='<table class="mc"><caption>Mean change inside the circle · standardised program units</caption><thead><tr><th>Model</th>'+
+  ['IL-17','TNF','IFN','Type 2'].map((p,j)=>'<th class="'+(cols[j]===program?'focusCol':'')+'">'+p+'</th>').join('')+
+  '</tr></thead><tbody>'+progRows.map(r=>'<tr><th scope="row">'+RESPONSE_NAMES[r.mode]+'</th>'+cols.map(k=>{
+    const v=r.scores[k].delta;
+    return '<td class="'+(k===program?'focusCol':'')+'">'+fmt(v)+'</td>';
+  }).join('')+'</tr>').join('')+'</tbody></table>';
+ body.append(wrap);
+ const legend=document.createElement('p');legend.className='fig-l';
+ legend.textContent=PROGL[program]+' · common scale ±'+max.toPrecision(3)+' · blue decreases, grey unchanged, red increases. Dark dots mark other cells.';
+ body.append(legend);
+ const cards=document.createElement('div');cards.className='modelCards';body.append(cards);
+ for(const row of results){
+  const val=row.scores[row.activation?'activity':program],limit=row.activation?limits([row]):max;
+  const card=document.createElement('article'),canvas=document.createElement('canvas');
+  const title=RESPONSE_NAMES[row.mode],label=fmt(val.before)+' → '+fmt(val.after)+'  (Δ '+fmt(val.delta)+')';
+  card.innerHTML='<h3>'+title+'</h3><div>'+label+'</div>';
+  canvas.width=canvas.height=480;canvas.setAttribute('aria-label',title+' · '+label);
+  drawComparison(canvas,scene,row.map,limit);card.append(canvas);
+  if(row.activation){
+   const note=document.createElement('p');note.className='fig-l';
+   note.textContent='Separate activation scale ±'+limit.toPrecision(3)+' · unitless';card.append(note);
+  }
+  cards.append(card);
+ }
+}
+compareProgram.onchange=renderComparison;
+comparePanel.ontoggle=renderComparison;
+$('#compareRun').onclick=()=>run(false);
+$('#compareAll').onclick=()=>{
+ for(const [m,c] of checks)if(!c.disabled)selectedModels.add(m);
+ renderComparison();
+};
+$('#compareDefault').onclick=()=>{
+ selectedModels.clear();for(const m of ['gnn','tree','ridge','quadratic',S.model])selectedModels.add(m);
+ renderComparison();
+};
+$('#compareTop').onclick=$('#openCompare').onclick=()=>{
+ if(S.stale)run(false);
+ selectedModels.add(S.model);compareProgram.value=S.prog;
+ comparePanel.open=true;renderComparison();comparePanel.scrollIntoView({block:'start'});
+};
+function run(animate){syncResponse();S.stale=false;const b=$('#run');b.classList.remove('pending');b.textContent='Run prediction';show(buildResult(tis(),S.pert,S.cx,S.cy,S.R,healthyRef()),animate);renderComparison()}
 const seg=(id,key,cb)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});
 const adWarn=()=>{$('#adw').hidden=tis()?.disease!=='AD'};
 const LIGS=['IL17A','IL17F','IL22','IL23A','TNF','IFNG','IL13','IL4','IL31','TSLP','CCL17','CCL20'];
@@ -972,7 +1096,7 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return
  try{const [weights,hybrid]=await Promise.all([getJ('data/gnn_model.json'),getJ('data/gnn_hybrid.json').catch(()=>null)]);
   gnnInit(weights,hybrid);mcard(weights)}catch(e){console.warn('GNN not loaded',e)}
  S.model=GNN?'gnn':'diffusion';
- try{responseFit=await getJ('data/response_models.json');$('#responseScores').innerHTML=responseScores(responseFit)}
+ try{responseFit=await getJ('data/response_models.json?v=3');$('#responseScores').innerHTML=responseScores(responseFit)}
  catch(e){$('#responseScores').textContent='Additional models unavailable.'}
  if(!hybridGNN){
   const option=$('#reception').querySelector('[value="hybrid"]');
@@ -1007,6 +1131,7 @@ const getJ=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+': '+r.status);return
   if(Object.hasOwn(RESPONSE_NAMES,query.get('model')))S.model=query.get('model');
   if(query.has('model')){S.colby='delta';setSeg('#colby',S.colby);$('#fldw').hidden=true}
   fillDs();fillSl();fillLig();run(true);adWarn();cLoad();
+  if(location.hash==='#compareModels')$('#openCompare').click();
  }catch(e){$('#lede').textContent='Could not load the Xenium sections, showing the synthetic demo. ('+e.message+')'}
  try{$('#mmsg').textContent='Loading measured communication…';MEAS=await getJ('data/cci_measured.json');
   $('#ct').innerHTML=Object.keys(MEAS).map(k=>`<option value="${esc(k)}">${esc(CTL(k))}</option>`).join('');syncMeasured();

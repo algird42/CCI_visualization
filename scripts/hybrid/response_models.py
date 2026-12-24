@@ -5,13 +5,14 @@ import numpy as np
 import pandas as pd
 import torch
 from sklearn.linear_model import Ridge
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.tree import DecisionTreeRegressor
 
 from evaluate import (WEB, OUT, INDEX, SPLITS, CACHE, PROGRAMS, PRIMARY, g, program,
                       load_net, paired_sections, scenarios, graph, design, forward)
 
 PHASE = paired_sections()
-MODELS = ['no_change', 'type', 'hybrid', 'ridge', 'tree', 'reference', 'partial', 'recovery']
+MODELS = ['no_change', 'type', 'hybrid', 'ridge', 'tree', 'layer', 'quadratic', 'forest', 'reference', 'partial', 'recovery']
 
 
 def features(z, occ):
@@ -43,12 +44,46 @@ def run_split(data, train, test, fold):
     y = np.concatenate([targets(i) for i in train])
     ridge = Ridge(alpha=1., solver='cholesky').fit(x.astype(float), y)
     tree = DecisionTreeRegressor(max_depth=5, min_samples_leaf=500, random_state=0).fit(x,y)
-    t = tree.tree_
+    def quadratic_features(xx):
+        # All squared terms and cross-products among the five occupancies.
+        i,j = np.triu_indices(xx.shape[1]-1)
+        return np.column_stack((xx,xx[:,1+i]*xx[:,1+j]))
+
+    layers = [Ridge(alpha=1., solver='cholesky').fit(x[x[:,0]==k,1:].astype(float),y[x[:,0]==k])
+              for k in range(2)]
+    quadratic = Ridge(alpha=1., solver='cholesky').fit(quadratic_features(x.astype(float)),y)
+    forest = RandomForestRegressor(n_estimators=12,max_depth=4,min_samples_leaf=500,
+                                   max_features=3,random_state=0,n_jobs=2).fit(x,y)
+
+    def export_tree(model):
+        t = model.tree_
+        return dict(left=t.children_left.tolist(),right=t.children_right.tolist(),
+                    feature=t.feature.tolist(),threshold=t.threshold.tolist(),
+                    value=t.value[:,:,0].tolist())
+
+    def export_linear(model):
+        return dict(weights=model.coef_.tolist(),bias=model.intercept_.tolist())
+
     payload = dict(fields=g.FIELDS, programs=PROGRAMS, caps=caps.tolist(),
-                   ridge=dict(weights=ridge.coef_.tolist(), bias=ridge.intercept_.tolist()),
-                   tree=dict(left=t.children_left.tolist(), right=t.children_right.tolist(),
-                             feature=t.feature.tolist(), threshold=t.threshold.tolist(),
-                             value=t.value[:,:,0].tolist()), cohorts={})
+                   ridge=export_linear(ridge), tree=export_tree(tree),
+                   layer=[export_linear(m) for m in layers], quadratic=export_linear(quadratic),
+                   forest=[export_tree(m) for m in forest.estimators_],cohorts={})
+
+    def simple_models(xx):
+        local = np.empty((len(xx),len(PROGRAMS)))
+        for k,model in enumerate(layers):
+            mask = xx[:,0]==k
+            if mask.any():
+                local[mask] = model.predict(xx[mask,1:])
+        return [ridge.predict(xx),tree.predict(xx),local,
+                quadratic.predict(quadratic_features(xx.astype(float))),forest.predict(xx)]
+
+    if full:
+        # Small deterministic feature probes for browser parity tests.
+        probes = np.random.default_rng(0).uniform(0,.15,(12,x.shape[1])).astype('f')
+        probes[:,0] = np.arange(len(probes))%2
+        payload['checks'] = dict(x=probes.tolist(),y=np.stack(simple_models(probes)).tolist())
+
     # Recompute training donors' GNN effects with THIS fold's net. Other folds'
     # saved predictions could have seen the evaluation donor.
     records = []
@@ -63,7 +98,7 @@ def run_split(data, train, test, fold):
                     o = np.minimum(arms[key],caps)
                     p = program(forward(net,design(z,o,geom)).numpy())
                     xx = features(z,o)
-                    return np.stack([p.mean(0),ridge.predict(xx).mean(0),tree.predict(xx).mean(0)])
+                    return np.stack([p.mean(0),*[v.mean(0) for v in simple_models(xx)]])
                 rec['effects'] = predict(PRIMARY[row.disease])-predict('baseline')
         records.append(rec)
     results = []
@@ -95,10 +130,11 @@ def run_split(data, train, test, fold):
                                           n=len(calibration))
         for donor in sorted(set(INDEX.iloc[test].donor) & pairs.keys()):
             assert donor not in calibration and donor not in set(nl.donor)
-            actual,gap,(gnn,linear,cart) = pairs[donor]
+            actual,gap,(gnn,linear,cart,local,quad,ensemble) = pairs[donor]
             for j,p in enumerate(PROGRAMS):
                 results.append(dict(fold=fold,disease=disease,donor=donor,program=p,
                                     observed=actual[j],type=gnn[j],ridge=linear[j],tree=cart[j],
+                                    layer=local[j],quadratic=quad[j],forest=ensemble[j],
                                     reference=gap[j],partial=partial*gap[j],recovery=gnn[j]+alpha*gap[j],
                                     alpha=alpha,partial_alpha=partial,n_calibration=len(calibration),no_change=0.))
     print(fold,payload['cohorts'],flush=True)

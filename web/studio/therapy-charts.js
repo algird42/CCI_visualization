@@ -1,7 +1,7 @@
 // Paired, out-of-fold changes. The interactive full-data network is never used here.
 function therapyCharts(changes, comparison='hybrid') {
   const labels={hybrid:'Hybrid',recovery:'GNN + recovery',partial:'Partial',reference:'Reference',
-                ridge:'Ridge',tree:'Tree',no_change:'No change'};
+                ridge:'Ridge',tree:'Tree',layer:'Layer',quadratic:'Quadratic',forest:'Forest',no_change:'No change'};
   if(!Object.hasOwn(labels,comparison))throw Error('Unknown comparison');
   const cohorts = [
     ['psoriasis','Psoriasis · week 8','IL-17A/F',4],

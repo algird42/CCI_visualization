@@ -1,18 +1,33 @@
 // The field solver is shared. Only the keratinocyte readout changes.
 const RESPONSE_NAMES = {
   gnn:'GraphSAGE', recovery:'GraphSAGE + recovery', partial:'Partial recovery', reference:'Non-lesional reference',
-  ridge:'Ridge regression', tree:'Decision tree', diffusion:'Diffusion · activation', zero:'No change'
+  ridge:'Ridge regression', tree:'Decision tree', layer:'Layer-specific ridge', quadratic:'Quadratic ridge', forest:'Random forest',
+  diffusion:'Diffusion · activation', zero:'No change'
 };
 const isEndpoint = mode => ['recovery','partial','reference'].includes(mode);
 const isKeratinocyte = c => c.type==='KCb'||c.type==='KCs';
 function simplePredict(fit, mode, x){
-  if(mode==='ridge')return fit.ridge.weights.map((w,j)=>
-    w.reduce((v,b,k)=>v+b*x[k],fit.ridge.bias[j]));
-  if(mode!=='tree')throw Error('Unknown simple model');
-  const t=fit.tree;
-  let i=0;
-  while(t.left[i]!==-1)i=Math.fround(x[t.feature[i]])<=t.threshold[i]?t.left[i]:t.right[i];
-  return t.value[i];
+  const linear=(model,features)=>model.weights.map((w,j)=>
+    w.reduce((v,b,k)=>v+b*features[k],model.bias[j]));
+  function leaf(t){
+    let i=0;
+    while(t.left[i]!==-1)i=Math.fround(x[t.feature[i]])<=t.threshold[i]?t.left[i]:t.right[i];
+    return t.value[i];
+  }
+  if(mode==='ridge')return linear(fit.ridge,x);
+  if(mode==='layer')return linear(fit.layer[x[0]],x.slice(1));
+  if(mode==='quadratic'){
+    const terms=x.slice();
+    for(let i=1;i<x.length;i++)for(let j=i;j<x.length;j++)terms.push(x[i]*x[j]);
+    return linear(fit.quadratic,terms);
+  }
+  if(mode==='tree')return leaf(fit.tree);
+  if(mode==='forest'){
+    const sum=fit.programs.map(()=>0);
+    for(const t of fit.forest)leaf(t).forEach((v,i)=>sum[i]+=v);
+    return sum.map(v=>v/fit.forest.length);
+  }
+  throw Error('Unknown simple model');
 }
 
 function applyReadout(fit,mode,T,b,a,cx,cy,R){

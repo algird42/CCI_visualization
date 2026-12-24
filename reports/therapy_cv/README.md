@@ -28,11 +28,16 @@ When given the actual post-treatment tissue, the hybrid estimated average progra
 | Hybrid GraphSAGE | 0.4853 | 0.1354 |
 | Ridge | 0.4670 | 0.1344 |
 | Decision tree | 0.4292 | 0.1339 |
+| Layer-specific ridge | 0.4672 | 0.1345 |
+| Quadratic ridge | 0.4370 | 0.1314 |
+| Random forest | 0.4534 | 0.1325 |
 | Non-lesional reference | 0.0151 | 0.0774 |
 | Partial recovery | **0.0142** | 0.0744 |
 | Original GraphSAGE + recovery | 0.0597 | **0.0740** |
 
-Ridge (L2 penalty 1) and a depth-5 regression tree (minimum 500 cells per leaf) learn the four program scores directly from layer and five occupancy values. Training uses the original type-based fields. Changing receptor availability in Studio for these two models is an input sensitivity check.
+Ridge (L2 penalty 1) and a depth-5 regression tree (minimum 500 cells per leaf) learn the four program scores directly from layer and five occupancy values. Layer-specific ridge fits separate coefficients for basal and suprabasal keratinocytes. Quadratic ridge adds the five squared occupancies and ten pairwise products to the six original features. Both use L2 penalty 1. The random forest averages 12 bootstrapped trees of depth at most four, with three candidate features per split, at least 500 cells per leaf and seed 0. Training uses the original type-based fields. Changing receptor availability in Studio for these models is an input sensitivity check.
+
+Quadratic ridge reduced MAE relative to original GraphSAGE for 3/4 psoriasis and 8/9 AD donors. Improvements were small compared with the recovery scenarios. All models were evaluated on the same primary interventions. The [interactive model comparison](https://algird42.github.io/CCI_visualization/web/studio/?section=PSO-L-CE5&block=IL17#compareModels) instead uses the full-data fits and a local intervention. It solves each field once per state and reuses the results, receptor mode and surviving keratinocytes for all selected models.
 
 For each disease and training fold, average non-lesional section scores within donor and then across donors. Call the difference between this reference and a donor's lesional baseline **g**. The reference predicts **g**, partial recovery predicts **b g**, and the combined model predicts **d + a g**, where **d** is the original GraphSAGE intervention effect. Fit a single fraction per disease across the four programs by least squares, constrained to [0, 1]. Fit **b** to measured change and **a** to measured change minus **d**. Both use only paired training donors. For calibration, recompute **d** on those donors with the same fold network. The reference and calibration exclude all sections of the evaluated donor. The original and hybrid networks were trained on expression alone.
 
@@ -79,6 +84,7 @@ node scripts/hybrid/test.cjs
 node scripts/hybrid/test_response.cjs
 node scripts/hybrid/test_charts.cjs
 node scripts/hybrid/test_models.cjs
+node scripts/hybrid/test_comparison.cjs
 ```
 
 The hybrid command also trains a separate all-section network for Studio. Evaluation exports that network to gnn_hybrid.json and the held-out comparison to therapy_cv.json. The original gnn_model.json remains unchanged.
